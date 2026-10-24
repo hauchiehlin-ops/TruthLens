@@ -118,6 +118,34 @@ class PrepareZhAdversarialTest(unittest.TestCase):
         self.assertEqual({r["group_id"] for r in rows}, {"llm-topic-1"})
         self.assertTrue(all(r["label"] == 1 for r in rows))
 
+    def test_presplit_corpus_goes_to_its_side_and_excluded_texts_are_removed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            source = _hc3_file(tmp, questions=40)
+            extra = tmp / "train.json"
+            dup = HUMAN.format(q="dup")
+            extra.write_text(json.dumps(
+                [{"text": ANSWER.format(q="m1"), "label": 1},
+                 {"text": HUMAN.format(q="m2"), "label": 0},
+                 {"text": dup, "label": 0}], ensure_ascii=False), encoding="utf-8")
+            external = tmp / "dev.json"
+            external.write_text(json.dumps([{"text": dup, "label": 0}], ensure_ascii=False), encoding="utf-8")
+            out = tmp / "out"
+            result = subprocess.run(
+                [sys.executable, "prepare_zh_adversarial.py", "--hc3", str(source),
+                 "--extra-train", str(extra), "--exclude", str(external),
+                 "--out-dir", str(out), "--min-chars", "20", "--traditional-share", "0",
+                 "--variants", "0"],
+                cwd=ROOT, check=True, capture_output=True, text=True,
+            )
+            self.assertIn("剔除與外部驗證集相同的樣本 1 筆", result.stdout)
+            texts = {r["text"] for r in json.loads((out / "train.json").read_text(encoding="utf-8"))}
+            test_texts = {json.loads(l)["text"] for l in (out / "test.jsonl").read_text(encoding="utf-8").splitlines()}
+        self.assertNotIn(dup, texts)
+        self.assertIn(ANSWER.format(q="m1"), texts)
+        # 預先切好的訓練側資料不會被重新切到測試側
+        self.assertNotIn(ANSWER.format(q="m1"), test_texts)
+
     def test_corpus_rows_require_group(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "c.jsonl"

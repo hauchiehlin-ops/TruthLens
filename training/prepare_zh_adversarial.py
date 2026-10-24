@@ -140,6 +140,34 @@ def load_llm_humanized(path: Path, min_chars: int) -> list[dict]:
     return rows
 
 
+def load_presplit(path: Path, min_chars: int) -> list[dict]:
+    """已切分好的 JSON 陣列（每筆 text、label，1 = AI），例如 NLPCC-2025 train、
+    prepare_detectrl_x_language.py 的 train/dev。直接併入指定的一側、不再重切，
+    以免破壞原作者的切分（DetectRL-X 的人機成對樣本在原切分中同側）。"""
+    rows: list[dict] = []
+    for index, record in enumerate(json.loads(path.read_text(encoding="utf-8"))):
+        text = (record.get("text") or "").strip()
+        if len(text) >= min_chars:
+            rows.append(
+                {
+                    "text": text,
+                    "label": _label(record.get("label")),
+                    "group_id": f"{path.parent.name}-{path.stem}-{index}",
+                    "family": "original",
+                }
+            )
+    return rows
+
+
+def load_texts(path: Path) -> set[str]:
+    """外部驗證集（JSON 陣列或 JSONL）的全部文字，用來排除訓練資料中的重複。"""
+    raw = path.read_text(encoding="utf-8").strip()
+    records = json.loads(raw) if raw.startswith("[") else [
+        json.loads(line) for line in raw.splitlines() if line.strip()
+    ]
+    return {(r.get("text") or "").strip() for r in records}
+
+
 def split_groups(
     rows: list[dict], dev_ratio: float, test_ratio: float, seed: int
 ) -> dict[str, list[dict]]:
@@ -250,6 +278,18 @@ def main() -> None:
     parser.add_argument("--hc3", type=Path, help="HC3-Chinese all.jsonl")
     parser.add_argument("--corpus", type=Path, action="append", default=[])
     parser.add_argument("--llm-humanized", type=Path, action="append", default=[])
+    parser.add_argument(
+        "--extra-train", type=Path, action="append", default=[],
+        help="已切分的現代語料訓練側（JSON 陣列 text/label），例如 NLPCC-2025 train.json",
+    )
+    parser.add_argument(
+        "--extra-dev", type=Path, action="append", default=[],
+        help="已切分的現代語料驗證側，例如 DetectRL-X 中文的 dev.json",
+    )
+    parser.add_argument(
+        "--exclude", type=Path, action="append", default=[],
+        help="外部校準／報告集：與其文字相同的樣本一律剔除（防止驗證污染）",
+    )
     parser.add_argument("--out-dir", type=Path, default=ROOT / "data/zh_adversarial")
     parser.add_argument("--min-chars", type=int, default=64)
     parser.add_argument(
@@ -276,9 +316,26 @@ def main() -> None:
 
     rng = random.Random(args.seed)
     splits = split_groups(rows, args.dev_ratio, args.test_ratio, args.seed)
+    for path in args.extra_train:
+        splits["train"] += load_presplit(path, args.min_chars)
+    for path in args.extra_dev:
+        splits["dev"] += load_presplit(path, args.min_chars)
     for side in splits.values():
         for row in side:
             row["text"] = row["text"].strip()
+
+    # 外部驗證集的文字不得出現在任何一側：例如 NLPCC train 與 dev 有 10 篇完全相同，
+    # 若留在訓練資料，選門檻用的 dev 就被污染了
+    excluded = set()
+    for path in args.exclude:
+        excluded |= load_texts(path)
+    if excluded:
+        removed = 0
+        for name, side in splits.items():
+            kept = [row for row in side if row["text"] not in excluded]
+            removed += len(side) - len(kept)
+            splits[name] = kept
+        print(f"已剔除與外部驗證集相同的樣本 {removed} 筆")
     for name in ("train", "dev", "test"):
         splits[name] = augment(splits[name], rng, args.variants)
         converted = to_traditional_symmetric(splits[name], args.traditional_share, rng)

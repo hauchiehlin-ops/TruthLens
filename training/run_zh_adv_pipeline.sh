@@ -10,7 +10,12 @@
 #   HC3=data/hc3_zh/all.jsonl          HC3-Chinese 原始檔
 #   HUMANIZED=path.jsonl               LLM 人類化的 AI 文本（強烈建議；見 README）
 #   BASE_MODEL=hfl/chinese-roberta-wwm-ext
-#   MAX_TRAIN=40000  EPOCHS=1
+#   MAX_TRAIN=60000  EPOCHS=1
+#   DETECTRL_ZH=data/detectrl_x/zh     prepare_detectrl_x_language.py 的輸出（選用，
+#                                      加入 DeepSeek-V3／Gemini／GPT-4o／Qwen 等現代生成器）
+#
+# 訓練一律加入 NLPCC-2025 train（現代生成器）。NLPCC dev／test 保留給第 6 步外部驗證，
+# 與它們文字相同的樣本會從訓練資料剔除。
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -51,14 +56,25 @@ print("已存到", sys.argv[1])
 FETCH
 fi
 
+NLPCC=data/nlpcc2025
+mkdir -p "${NLPCC}"
+for f in train.json dev.json test_with_label.json; do
+  if [ ! -s "${NLPCC}/${f}" ]; then
+    curl -sSL -o "${NLPCC}/${f}" "https://raw.githubusercontent.com/NLP2CT/NLPCC-2025-Task1/main/data/${f}"
+  fi
+done
+
 if [ -z "${ONLY_EXTERNAL:-}" ]; then
-echo "=== 1/6 準備資料 ==="
+echo "=== 1/6 準備資料（HC3 + NLPCC train${DETECTRL_ZH:+ + DetectRL-X}）==="
 ${PY} prepare_zh_adversarial.py --hc3 "${HC3}" --out-dir "${DATA}" \
+  --extra-train "${NLPCC}/train.json" \
+  --exclude "${NLPCC}/dev.json" --exclude "${NLPCC}/test_with_label.json" \
+  ${DETECTRL_ZH:+--extra-train "${DETECTRL_ZH}/train.json" --extra-dev "${DETECTRL_ZH}/dev.json" --exclude "${DETECTRL_ZH}/test_with_label.json"} \
   ${HUMANIZED:+--llm-humanized "${HUMANIZED}"}
 
 echo "=== 2/6 微調（${BASE_MODEL}）==="
 ${PY} -u train_zh_detector.py --base-model "${BASE_MODEL}" --data-dir "${DATA}" \
-  --out-dir "${MODEL}" --max-train "${MAX_TRAIN:-40000}" --epochs "${EPOCHS:-1}"
+  --out-dir "${MODEL}" --max-train "${MAX_TRAIN:-60000}" --epochs "${EPOCHS:-1}"
 
 echo "=== 3/6 匯出 INT8 ONNX（與 App 相同的推論合約）==="
 mkdir -p "$(dirname "${ONNX}")"
@@ -75,13 +91,6 @@ ${PY} evaluate_operating_point.py --predictions "${DATA}/predictions.jsonl" \
 fi
 
 echo "=== 6/6 外部驗證（NLPCC-2025：dev 選門檻、test 報告；未參與訓練）==="
-NLPCC=data/nlpcc2025
-mkdir -p "${NLPCC}"
-for f in dev.json test_with_label.json; do
-  if [ ! -s "${NLPCC}/${f}" ]; then
-    curl -sSL -o "${NLPCC}/${f}" "https://raw.githubusercontent.com/NLP2CT/NLPCC-2025-Task1/main/data/${f}"
-  fi
-done
 SIGNATURE="sha256:$(shasum -a 256 "${ONNX}" | cut -d' ' -f1)"
 ${PY} evaluate_zh_adversarial.py --onnx "${ONNX}" \
   --calibration-corpus "${NLPCC}/dev.json" --external-corpus "${NLPCC}/test_with_label.json" \

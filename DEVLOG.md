@@ -1,5 +1,32 @@
 # OmniTrace 開發日誌（DEVLOG）
 
+## 2026-10-25 — 中文改寫偵測模型第一版：外部驗證未通過（召回 11.5%），改以現代語料重訓
+
+使用者在 Mac（PyTorch 2.14.1、MPS、transformers 5.x）跑完 `run_zh_adv_pipeline.sh`。過程修了三個相容
+問題：macOS bash 3.2 把 `$PY：` 的全形標點讀進變數名、transformers 5 移除 `warmup_ratio`、`Trainer`
+需要 `accelerate`。
+
+**第一版（只用 HC3-Chinese，2022 ChatGPT）**
+- 同源測試（HC3 保留分割）召回 99.2%——只代表學會了 HC3，不能作為發布依據；閘門依設計為 false。
+- 外部驗證（NLPCC-2025：dev 選門檻 0.7415、test 報告，模型 INT8 103MB）：
+
+| 指標 | 數值 | |
+|---|---|---|
+| 真人誤報 | 22 / 9334 = 0.24%（Wilson 上界 0.33%） | ✅ 在 1% 預算內 |
+| 真人洗後誤報變化 | −0.04 個百分點 | ✅ 沒有學到「被洗過＝AI」 |
+| 洗滌讓召回下降 | 3.3 個百分點 | ✅ |
+| AI 召回（原文／洗過） | 12.95%／9.61%，合計 11.5% | ❌ 低於合約 50% |
+| 外部 AUROC | 0.83 | |
+
+結論：防捷徑設計有效、誤報控制良好，但只學了 2022 ChatGPT，認不出現代生成器。**不上架。**
+
+**第二版的資料修正**
+- `prepare_zh_adversarial.py` 新增 `--extra-train`／`--extra-dev`（已切分的現代語料直接併入該側、
+  不重切）與 `--exclude`（與外部驗證集文字相同者一律剔除）。實測 NLPCC train 與 dev 有 10 篇
+  完全相同，若不剔除會污染選門檻用的 dev。
+- `run_zh_adv_pipeline.sh` 預設加入 NLPCC-2025 train（32,400 篇，現代生成器），NLPCC dev／test
+  保留給第 6 步；選用 `DETECTRL_ZH` 再加入 DetectRL-X 中文。`MAX_TRAIN` 預設改為 60000。
+
 ## 2026-10-24 — 中文改寫偵測模型：訓練流程與 App 端路由就緒（模型尚未訓練）
 
 使用者決定投入訓練中文改寫偵測模型（對抗模組 D 的中文變體）。目錄中唯一的改寫偵測模型只支援
