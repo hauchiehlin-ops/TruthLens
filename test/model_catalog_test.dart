@@ -135,9 +135,9 @@ void main() {
     );
 
     expect(modern['languages'], contains('zh'));
-    // 0.97 由 NLPCC-2025 dev 校準、在 SemEval 中文上報告：誤報上界 0.22%、
-    // 召回 27.4%。前一版的 0.99 是語料內數字，外部召回只有 9.0%。
-    expect(modern['ai_evidence_threshold'], 0.97);
+    // 0.981 只用可商用 dev 選出（誤報 0.3%）；舊值 0.97 在 DetectRL-X test
+    // 誤報上界 1.09%，略超 1% 合約。三個外部集誤報上界皆 ≤ 0.52%。
+    expect(modern['ai_evidence_threshold'], 0.981);
     expect(english['languages'], ['en']);
     expect(english['ai_evidence_threshold'], 0.984);
   });

@@ -1,0 +1,88 @@
+{
+  "corpus_id": "drx_test",
+  "component": "aigc-detector-zhv3-int8",
+  "documents_scored": 12000,
+  "operating_point": 0.981,
+  "max_len": 192,
+  "human_documents": 6000,
+  "machine_documents": 6000,
+  "fpr": 0.0036666666666666666,
+  "fpr_upper_95": 0.005192971450436323,
+  "recall": 0.6708333333333333,
+  "calibration": {
+    "corpus": "data/zh_commercial3/dev.json",
+    "documents": 13298,
+    "human_documents": 10039,
+    "target_fpr": 0.003,
+    "chosen_threshold": 0.981,
+    "calibration_fpr": 0.002091841816914035,
+    "calibration_fpr_upper_95": 0.0029878789113836554,
+    "calibration_recall": 0.4182264498312366
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.5,
+      "fpr": 0.2648333333333333,
+      "fpr_upper_95": 0.27430789723791177,
+      "recall": 0.9895
+    },
+    {
+      "threshold": 0.7,
+      "fpr": 0.13083333333333333,
+      "fpr_upper_95": 0.13816106860783045,
+      "recall": 0.9721666666666666
+    },
+    {
+      "threshold": 0.8,
+      "fpr": 0.07733333333333334,
+      "fpr_upper_95": 0.08319820594403957,
+      "recall": 0.9508333333333333
+    },
+    {
+      "threshold": 0.9,
+      "fpr": 0.034833333333333334,
+      "fpr_upper_95": 0.03894147081816716,
+      "recall": 0.899
+    },
+    {
+      "threshold": 0.95,
+      "fpr": 0.015333333333333332,
+      "fpr_upper_95": 0.018169654707784977,
+      "recall": 0.8316666666666667
+    },
+    {
+      "threshold": 0.99,
+      "fpr": 0.0013333333333333333,
+      "fpr_upper_95": 0.002364775012852169,
+      "recall": 0.49666666666666665
+    },
+    {
+      "threshold": 0.999,
+      "fpr": 0.0,
+      "fpr_upper_95": 0.0004507460713588669,
+      "recall": 0.0
+    }
+  ],
+  "per_generator": {
+    "deepseek-v3": {
+      "n": 1500,
+      "above_threshold_rate": 0.55
+    },
+    "gemini-2.5-flash": {
+      "n": 1500,
+      "above_threshold_rate": 0.7126666666666667
+    },
+    "gpt-4o": {
+      "n": 1500,
+      "above_threshold_rate": 0.6846666666666666
+    },
+    "human": {
+      "n": 6000,
+      "above_threshold_rate": 0.0036666666666666666
+    },
+    "qwen-max": {
+      "n": 1500,
+      "above_threshold_rate": 0.736
+    }
+  }
+}

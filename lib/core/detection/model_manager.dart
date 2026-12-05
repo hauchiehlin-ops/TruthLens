@@ -69,11 +69,14 @@ class ModelManager extends ChangeNotifier {
               break;
             }
           }
+          // 舊版安裝紀錄沒有 sha256：版本字串相同就視為同一個檔案，
+          // 否則這些裝置永遠收不到重新校準的門檻。
           final sameFile =
               match != null &&
-              match.sha256 != null &&
-              installed.sha256 != null &&
-              match.sha256!.toLowerCase() == installed.sha256!.toLowerCase();
+              (match.sha256 != null && installed.sha256 != null
+                  ? match.sha256!.toLowerCase() ==
+                        installed.sha256!.toLowerCase()
+                  : match.version == installed.version);
           if (sameFile &&
               (match.aiEvidenceThreshold != installed.aiEvidenceThreshold ||
                   !_sameLanguages(match.languages, installed.languages) ||

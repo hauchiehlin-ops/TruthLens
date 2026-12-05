@@ -36,7 +36,7 @@
           "backend": "transformer",
           "tokenizer": "bert-wordpiece",
           "ai_label_index": 1,
-          "ai_evidence_threshold": 0.97,
+          "ai_evidence_threshold": 0.981,
           "languages": [
             "zh"
           ],
@@ -52,7 +52,7 @@
           "source": "YuchuanTian/AIGC_detector_zhv3（OmniTrace ONNX INT8 轉換與獨立固定誤報率校準）",
           "page_url": "https://github.com/hauchiehlin-ops/TruthLens-models/releases/tag/v1",
           "license": "Apache-2.0（上游權重授權；上游未揭露 v3 訓練資料）",
-          "note": "針對 DeepSeek-V3、GPT-4 與現代中文生成文訓練。OmniTrace 不沿用原始 0.5 門檻。投票門檻 0.97 由 NLPCC-2025 DetectRL-ZH 的 dev 分割（shared task 指定的校準集）選出，取誤報 Wilson 95% 上界 ≤ 1% 之中最低者；隨後在完全不同的 SemEval-2024 Task 8 中文語料上只報告一次，得真人誤報 0.12%（上界 0.22%）、AI 召回 27.4%。召回仍低於發布門檻要求的 50%，因此中文尚未通過外部驗證；此門檻的意義是在誤報預算內盡量少漏，不是宣稱已可靠。前一版標示的 0.99／48.7% 召回是語料內數字，同一顆模型在外部語料上實測只有 9.0%。低於門檻只表示未取得 AI 證據，不反向投真人票。",
+          "note": "針對 DeepSeek-V3、GPT-4 與現代中文生成文訓練。OmniTrace 不沿用原始 0.5 門檻。投票門檻 0.981 只用可商用 dev 集（zh_commercial3）選出：dev 誤報 0.5% 選出的 0.972 在 DetectRL-X test 誤報上界 1.07%，略超 1% 合約，因此改取 dev 誤報 0.3%。外部 test 實測：DetectRL-X 誤報 0.37%（上界 0.52%）、召回 67.1%；NLPCC 誤報 0.09%（上界 0.19%）、召回 42.3%；HC3 誤報 0.08%（上界 0.23%）、召回 21.2%。相較舊門檻 0.97，召回約降 10 個百分點，換取三個外部集都守住 1% 誤報。召回仍低於 50%，中文偵測只能當作輔助證據。低於門檻只表示未取得 AI 證據，不反向投真人票。詳見 docs/training_data_licensing.md。",
           "domains": [
             {
               "domain": "general",

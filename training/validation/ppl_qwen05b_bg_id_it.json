@@ -1,0 +1,50 @@
+{
+  "bg": {
+    "usable": true,
+    "auc": 0.655,
+    "sample_count": 800,
+    "human_count": 400,
+    "ai_count": 400,
+    "human_median": 29.98,
+    "ai_median": 25.06,
+    "ai_cut_5pct": 15.42,
+    "tpr_5pct": 0.0725,
+    "fpr_5pct": 0.05,
+    "ai_cut_10pct": 17.33,
+    "tpr_10pct": 0.1225,
+    "fpr_10pct": 0.1,
+    "human_cut": 38.7
+  },
+  "id": {
+    "usable": true,
+    "auc": 0.9064,
+    "sample_count": 800,
+    "human_count": 400,
+    "ai_count": 400,
+    "human_median": 20.48,
+    "ai_median": 10.2,
+    "ai_cut_5pct": 9.23,
+    "tpr_5pct": 0.3225,
+    "fpr_5pct": 0.05,
+    "ai_cut_10pct": 11.24,
+    "tpr_10pct": 0.675,
+    "fpr_10pct": 0.1,
+    "human_cut": 16.33
+  },
+  "it": {
+    "usable": true,
+    "auc": 0.9214,
+    "sample_count": 800,
+    "human_count": 400,
+    "ai_count": 400,
+    "human_median": 28.0,
+    "ai_median": 13.34,
+    "ai_cut_5pct": 13.7,
+    "tpr_5pct": 0.555,
+    "fpr_5pct": 0.05,
+    "ai_cut_10pct": 15.47,
+    "tpr_10pct": 0.7475,
+    "fpr_10pct": 0.1,
+    "human_cut": 20.4
+  }
+}
