@@ -11,10 +11,12 @@
   - Xcode 專案的 Bundle ID
   - `StoreConfig.proProductId` 與 `storekit/OmniTracePro.storekit`
   - `lib/app/app_links.dart` 的產品代號（目前為 `Kairumo`）
-- ⚠️ **訓練資料授權**：多數檢測模型用研究授權資料（HC3 等）訓練，商業發行前必須處理。盤點見 [training_data_licensing.md](training_data_licensing.md)。
-  - 可保留：3 個 Apache-2.0 模型
-  - 建議取消：`chatgpt-detector-roberta`
-  - 其餘 6 個需以可商用資料重訓，找不到資料則取消
+- ✅ **訓練資料授權**：不可商用的模型已全部移除（2026-12-05），盤點見 [training_data_licensing.md](training_data_licensing.md)。
+  - 從 catalog、App 內建資產、GitHub Releases、Hugging Face 移除
+  - 英文偵測、英文改寫偵測、英文詞彙 SVM 已換成可商用重訓版
+- 🟡 **中文能力**（方案 B，重訓中，預估 1–3 週）：目前中文只有 `aigc-detector-zhv3`（Apache-2.0）與統計、規則引擎。
+  - 中文 Transformer、中文字元 SVM、中文改寫偵測待補齊人類問答語料後重訓
+  - 重訓結果通過誤報合約才上線
 - ⚠️ **隱私權政策與支援網頁**：`https://universal-flow.net/Kairumo/<語系>/privacy|support` 須在送審前上線，內容與 App 內隱私宣告一致。
 
 ## 1. 功能
@@ -105,4 +107,5 @@
 - ⬜ Apple Developer Program 帳號、App ID、憑證、Provisioning Profile
 - ⬜ iOS／iPadOS：Archive → TestFlight 內測 → 送審
 - ⬜ macOS：Mac App Store 簽章（沙盒）→ TestFlight → 送審
-- ✅ 模型託管：GitHub Releases（catalog 內有 URL 與 sha256）
+- ✅ 模型託管：公開倉庫 [`hauchiehlin-ops/TruthLens-models`](https://github.com/hauchiehlin-ops/TruthLens-models) 的 Releases 與遠端 catalog。程式碼倉庫上架後改 private 不受影響
+- ✅ 不可商用模型已移除：主倉庫的 mBERT、XLM-R、HC3 對抗模型、中文偵測器 Release，以及重複的 `v0.5-models-commercial`。主倉庫剩下的 Release（zhv3、Qwen、DistilGPT2、Gemma）App 都不再引用

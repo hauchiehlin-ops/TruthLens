@@ -9,10 +9,10 @@
 
 | 子項 | 狀態 | 說明 |
 | :--- | :--- | :--- |
-| A. Transformer 分類器 | ✅ | `flutter_onnxruntime`（ORT 1.28）端上推論，原生背景執行緒；WordPiece＋RoBERTa BPE tokenizer。可選模型：多語言 mBERT、中文偵測器、`aigc-detector-zhv3` |
+| A. Transformer 分類器 | ✅ | `flutter_onnxruntime`（ORT 1.28）端上推論，原生背景執行緒；WordPiece＋RoBERTa BPE tokenizer。可選模型：英文偵測器（可商用重訓）、`aigc-detector-zhv3`（中文）。中文自訓偵測器待方案 B 重訓 |
 | B. 統計分析 | ✅ | Burstiness／TTR／Entropy 啟發式；已安裝困惑度模型（DistilGPT2、Qwen2.5-0.5B）時納入真 Perplexity，門檻依「模型 × 語言」查表 |
-| C. 風格特徵 | 🟡 | 規則式特徵庫（過渡詞、句式重複等）；XGBoost 未加入 |
-| D. 對抗防禦 | 🟡 | 改寫偵測分類器（`omnitrace-adversarial-distil-int8`）需下載才啟用，未安裝時回報 unavailable；中文版外部召回不足，仍在重訓 |
+| C. 風格特徵 | 🟡 | 規則式特徵庫（過渡詞、句式重複等）＋英文詞彙 SVM（DACTYL＋MAGE 重訓）。中文字元 SVM 不可商用已移除，待方案 B 重訓；XGBoost 未加入 |
+| D. 對抗防禦 | 🟡 | 英文改寫偵測（`omnitrace-en-adversarial-commercial-int8`，RAID＋DACTYL 重訓）需下載才啟用，未安裝時回報 unavailable；中文版待方案 B 重訓 |
 | 集成加權投票 | ✅ | 40／25／20／15，不可用引擎自動重分配權重 |
 | ESL 偏差修正 | ✅ | 偵測非母語寫作時降低統計引擎權重（可關） |
 | 逐句熱力分數 | ✅ | 神經模型逐句機率 |

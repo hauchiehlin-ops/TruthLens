@@ -2020,6 +2020,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get modelNameAdversarial => 'ตัวตรวจจับการเขียนใหม่ (INT8)';
 
   @override
+  String get modelNameEnDetector =>
+      'ตัวตรวจจับภาษาอังกฤษ (ข้อมูลใช้เชิงพาณิชย์ได้ · INT8)';
+
+  @override
   String get modelErrorNoSource => 'รุ่นนี้ยังไม่มีแหล่งดาวน์โหลด';
 
   @override

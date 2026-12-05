@@ -1058,6 +1058,7 @@
   "modelNameQwenPpl": "Modelo multilingue de perplexidade (Qwen2.5-0.5B · INT8)",
   "modelNameDistilgpt2Ppl": "Modelo de perplexidade DistilGPT2 (INT8)",
   "modelNameAdversarial": "Detetor de reescrita (INT8)",
+  "modelNameEnDetector": "Detector de inglês (dados de uso comercial · INT8)",
   "modelErrorNoSource": "Esta variante ainda não tem fonte de transferência.",
   "modelErrorStorageShort": "Armazenamento do navegador insuficiente — faltam cerca de {mb} MB. Remova modelos desnecessários ou liberte espaço em disco.",
   "modelErrorChecksum": "A soma de verificação não corresponde; o ficheiro pode estar danificado.",

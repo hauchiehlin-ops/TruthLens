@@ -11,12 +11,12 @@ class HelpScreen extends StatelessWidget {
   static const _officialLinkUrls = [
     'https://huggingface.co/yuchuantian/AIGC_detector_zhv3',
     'https://huggingface.co/Xenova/distilgpt2',
-    'https://github.com/hauchiehlin-ops/TruthLens/releases/tag/models-v1',
+    'https://github.com/hauchiehlin-ops/TruthLens-models/releases/tag/v1',
   ];
   static const _officialLinkNames = [
     'yuchuantian/AIGC_detector_zhv3',
     'Xenova/distilgpt2',
-    'OmniTrace GitHub Releases (models-v1)',
+    'TruthLens-models (v1)',
   ];
 
   Future<void> _openLink(String url) async {

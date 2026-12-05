@@ -51,7 +51,7 @@
 
 App 內建小型模型（`assets/models/`），未下載任何額外模型也能完整分析。較大的模型可在設定中選擇下載：
 
-- 來源：GitHub Releases 直連，支援 HTTP 206 斷點續傳，下載後驗證 sha256。
+- 來源：公開模型倉庫 [TruthLens-models](https://github.com/hauchiehlin-ops/TruthLens-models) 的 Releases，支援 HTTP 206 斷點續傳，下載後驗證 sha256。模型清單（`model_catalog.json`）也放在該倉庫，App 啟動時抓取，改清單不必更新 App。
 - 存放位置：Application Support，並排除於 iCloud／iTunes 備份。
 
 ### 隱私

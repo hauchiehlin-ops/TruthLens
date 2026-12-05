@@ -1058,6 +1058,7 @@
   "modelNameQwenPpl": "多言語パープレキシティモデル（Qwen2.5-0.5B・INT8）",
   "modelNameDistilgpt2Ppl": "DistilGPT2 パープレキシティモデル（INT8）",
   "modelNameAdversarial": "書き換え検出モデル（INT8）",
+  "modelNameEnDetector": "英語検出器（商用可データ・INT8）",
   "modelErrorNoSource": "このバリアントにはまだダウンロード元がありません。",
   "modelErrorStorageShort": "ブラウザーの保存容量が不足しています（約 {mb} MB 不足）。不要なモデルを削除するか、ディスク容量を空けてください。",
   "modelErrorChecksum": "チェックサムが一致しません。ファイルが破損している可能性があります。",

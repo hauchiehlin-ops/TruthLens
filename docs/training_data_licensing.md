@@ -269,35 +269,31 @@ NLPCC-2025（無授權）、PAN25（僅限研究）。
 
 以下依建議順序排列。標 🔒 的是我不能代做（對外發布、法律、寄信、帳號）；其餘我可以在你同意後接手。
 
-### 1. 發布英文新模型（🔒 需你同意對外上傳）
+### 1. 發布英文新模型（✅ 2026-12-05 完成）
 
-模型檔不進 git，App 從 GitHub Releases 下載。步驟：
+- 公開模型倉庫 <https://github.com/hauchiehlin-ops/TruthLens-models> 已建立。Release `v1` 內含：
+  - 英文偵測、英文對抗的 ONNX 與 tokenizer
+  - 可商用的 zhv3、Qwen2.5-0.5B
+  - 遠端 `model_catalog.json` 放在倉庫 main 的根目錄
+- 所有下載網址匿名 HEAD 皆回 200，大小與 catalog 相符。
+- catalog 新增兩個 variant：
+  - `omnitrace-en-detector-commercial-int8`：門檻 0.984，排在 transformer 第一位
+  - `omnitrace-en-adversarial-commercial-int8`：門檻 0.993
+- 舊 mbert 與 HC3 對抗模型已從 catalog 移除，並加入 `retiredVariantIds`。已安裝的舊檔會在下次啟動時刪除。
+- 程式碼倉庫另有一份同內容的 `v0.5-models-commercial` Release。App 不引用它，倉庫轉 private 後即不可見，可留可刪。
+- 🔒 **Hugging Face `hauchieh/truthlens-models` 的模型卡**把 HC3 衍生權重標為 Apache-2.0，請到網頁更正或下架。
 
-```bash
-cd training/release_staging/v0.5-models-commercial
-shasum -a 256 *.onnx *.json          # 與第六節表格核對
-gh release create v0.5-models-commercial --repo hauchiehlin-ops/TruthLens \
-  --title "v0.5 可商用重訓模型" \
-  --notes "英文偵測與對抗模型改用 DACTYL(MIT)+MAGE(Apache-2.0)+RAID(MIT) 重訓；不含 HC3/PAN25/NLPCC。" \
-  en_detector_commercial_int8.onnx en_detector_commercial_tokenizer.json \
-  en_adversarial_commercial_int8.onnx en_adversarial_commercial_tokenizer.json
-```
+### 處置紀錄（2026-12-05，使用者決定）
 
-上傳後要改的程式（你說「發布」我就一併做）：
-
-1. `assets/model_catalog.json` 新增兩個 variant：
-   - 下載網址：`https://github.com/hauchiehlin-ops/TruthLens/releases/download/v0.5-models-commercial/<檔名>`
-   - sha256 與大小照第六節
-   - `tokenizer`: `bert-wordpiece`、`languages: ["en"]`
-   - `ai_evidence_threshold`：偵測 0.984、對抗 0.993
-   - `license`：寫明資料來源與授權
-2. `lib/core/detection/model_catalog.dart` 的 `retiredVariantIds` 加入 `omnitrace-mbert-multilingual-int8`、`omnitrace-adversarial-distil-int8`。
-   已安裝的舊檔會在下次啟動時刪除，並自動切到新模型。
-3. 說明頁與 `model_display_names` 的名稱，以及 `test/model_options_localization_test.dart` 的預期 id。
-4. **App 讀的是 GitHub main 上的遠端 catalog**，所以 catalog 改完必須 push 到 main 才會生效。
-   commit 後用 `./scripts/commit_and_bump.sh "改善：英文模型改用可商用資料重訓"`。
-5. **Hugging Face `hauchieh/truthlens-models` 的模型卡**目前把 HC3 衍生的權重標為 Apache-2.0，這不正確。
-   請到 HF 網頁把舊檔標為「研究用途、不可商用」，或直接刪除；新檔上傳時再標正確來源。
+- **不可商用的模型全部刪除**：
+  - catalog：移除 mBERT、HC3 對抗模型、`omnitrace-zh-detector-int8`，三者加入 `retiredVariantIds`，已安裝的舊檔會在下次啟動時刪除
+  - App 內建：刪除 `detectrl_zh_char_svm.json` 及其 NOTICE，`OMNITRACE_ZH_DETECTOR_NOTICE.txt` 一併刪除
+  - GitHub 主倉庫 Releases：刪除 `v0.2-models-detector`（mBERT）、`v0.1-models-detector`（XLM-R，HC3）、`models-v1`（HC3 對抗）、`v0.4` 內的中文偵測器檔案
+  - Hugging Face `hauchieh/truthlens-models`：刪除 mbert、adversarial、truthlens_zh_detector 檔案，模型卡改正授權說明
+  - ⚠️ HF 的舊版本歷史仍可依 revision 下載，需要使用者執行 squash 才會徹底清除
+- **英文模型重複的 Release `v0.5-models-commercial`**：已刪除，App 只用 TruthLens-models 的 `v1`。
+- **中文採方案 B**：補齊人類問答／助理語域語料後重訓。目前中文只有 zhv3 與統計、規則引擎。
+  - `DetectRlZhCharScorer` 程式保留，重訓版放回 `assets/models/detectrl_zh_char_svm.json` 即會自動啟用
 
 ### 2. 中文模型
 

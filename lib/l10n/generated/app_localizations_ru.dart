@@ -2034,6 +2034,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get modelNameAdversarial => 'Детектор переписывания (INT8)';
 
   @override
+  String get modelNameEnDetector =>
+      'Английский детектор (данные для коммерческого использования · INT8)';
+
+  @override
   String get modelErrorNoSource =>
       'Для этого варианта пока нет источника загрузки.';
 

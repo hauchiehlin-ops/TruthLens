@@ -51,6 +51,8 @@ void main() {
       'qwen05b-ppl-int8',
       'distilgpt2-ppl-int8',
       'omnitrace-adversarial-distil-int8',
+      'omnitrace-en-detector-commercial-int8',
+      'omnitrace-en-adversarial-commercial-int8',
     ];
     final han = RegExp('[一-鿿]');
     for (final id in knownIds) {

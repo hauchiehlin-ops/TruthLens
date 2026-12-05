@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:omnitrace/core/detection/model_catalog.dart';
 import 'package:omnitrace/core/detection/model_catalog_service.dart';
 
 /// 隨 App 打包的 catalog 是模型接線的唯一真相來源，
@@ -124,20 +125,37 @@ void main() {
     }
   });
 
-  test('現代中文變體使用獨立校準門檻，舊 HC3 變體不得宣稱中文已驗證', () {
+  test('現代中文變體使用獨立校準門檻；英文可商用模型只宣稱英文', () {
     final variants = variantsOf('transformer');
     final modern = variants.firstWhere(
       (v) => v['id'] == 'aigc-detector-zhv3-int8',
     );
-    final legacy = variants.firstWhere(
-      (v) => v['id'] == 'omnitrace-mbert-multilingual-int8',
+    final english = variants.firstWhere(
+      (v) => v['id'] == 'omnitrace-en-detector-commercial-int8',
     );
 
     expect(modern['languages'], contains('zh'));
     // 0.97 由 NLPCC-2025 dev 校準、在 SemEval 中文上報告：誤報上界 0.22%、
     // 召回 27.4%。前一版的 0.99 是語料內數字，外部召回只有 9.0%。
     expect(modern['ai_evidence_threshold'], 0.97);
-    expect(legacy['languages'], isNot(contains('zh')));
+    expect(english['languages'], ['en']);
+    expect(english['ai_evidence_threshold'], 0.984);
+  });
+
+  test('以 HC3 訓練的舊變體已退役，不得出現在 catalog', () {
+    const retired = [
+      'omnitrace-mbert-multilingual-int8',
+      'omnitrace-adversarial-distil-int8',
+      'chatgpt-detector-roberta-onnx-int8',
+    ];
+    final ids = [
+      for (final role in ['transformer', 'statistical', 'adversarial'])
+        for (final v in variantsOf(role)) v['id'],
+    ];
+    for (final id in retired) {
+      expect(ids, isNot(contains(id)));
+      expect(retiredVariantIds, contains(id));
+    }
   });
 
   test('多語言變體排在英文專用變體之前（品質優先）', () {
@@ -176,7 +194,7 @@ void main() {
           if (uri.host == 'github.com') {
             expect(
               uri.pathSegments,
-              contains('TruthLens'),
+              anyOf(contains('TruthLens-models'), contains('TruthLens')),
               reason: '${variant['id']} 的 $key 不得再指向改名前的 OmniTrace release',
             );
           }
@@ -185,8 +203,9 @@ void main() {
     }
   });
 
-  test('遠端 catalog 來源必須指向目前 TruthLens repo', () {
-    expect(ModelCatalogService.remoteUrl, contains('/TruthLens/'));
+  test('遠端 catalog 來源必須指向公開的 TruthLens-models repo', () {
+    // 程式碼倉庫 TruthLens 上架後改為 private，raw 檔與 Releases 都會無法匿名讀取。
+    expect(ModelCatalogService.remoteUrl, contains('/TruthLens-models/'));
     expect(ModelCatalogService.remoteUrl, isNot(contains('/OmniTrace/')));
   });
 }

@@ -2015,6 +2015,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modelNameAdversarial => 'Rewrite detector (INT8)';
 
   @override
+  String get modelNameEnDetector => 'English detector (commercial data · INT8)';
+
+  @override
   String get modelErrorNoSource => 'This variant has no download source yet.';
 
   @override

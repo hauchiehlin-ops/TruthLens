@@ -1965,6 +1965,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get modelNameAdversarial => '書き換え検出モデル（INT8）';
 
   @override
+  String get modelNameEnDetector => '英語検出器（商用可データ・INT8）';
+
+  @override
   String get modelErrorNoSource => 'このバリアントにはまだダウンロード元がありません。';
 
   @override

@@ -10,10 +10,10 @@ import 'services/huggingface_hub_explorer.dart';
 /// 載入模型 catalog。優先抓遠端「目前最新」清單（GitHub raw / CDN，無需後端），
 /// 失敗時回退至隨 App 打包的 assets/model_catalog.json。
 class ModelCatalogService {
-  /// 遠端 catalog URL。指向專案發佈頁的 raw 檔；改版時只更新此檔即可推新模型，
-  /// 不必更新 App（對應 plan 第八節的無伺服器更新機制）。
+  /// 遠端 catalog URL。放在公開的模型倉庫（程式碼倉庫上架後會改為 private，
+  /// raw 檔將無法匿名讀取）；改版時只更新此檔即可推新模型，不必更新 App。
   static const remoteUrl =
-      'https://raw.githubusercontent.com/hauchiehlin-ops/TruthLens/main/assets/model_catalog.json';
+      'https://raw.githubusercontent.com/hauchiehlin-ops/TruthLens-models/main/model_catalog.json';
 
   static const _asset = 'assets/model_catalog.json';
 

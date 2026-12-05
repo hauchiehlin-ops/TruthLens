@@ -2050,6 +2050,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get modelNameAdversarial => 'Umschreibungs-Detektor (INT8)';
 
   @override
+  String get modelNameEnDetector =>
+      'Englischer Detektor (kommerziell nutzbare Daten · INT8)';
+
+  @override
   String get modelErrorNoSource =>
       'Für diese Variante gibt es noch keine Download-Quelle.';
 

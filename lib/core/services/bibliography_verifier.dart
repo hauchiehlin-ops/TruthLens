@@ -1067,7 +1067,7 @@ class BibliographyVerifier {
               uri,
               headers: {
                 'User-Agent':
-                    'OmniTrace/1.0 (https://github.com/hauchiehlin-ops/TruthLens; mailto:support@omnitrace.app)',
+                    'OmniTrace/1.0 (https://universal-flow.net/Kairumo/en/support; mailto:support@omnitrace.app)',
               },
             )
             .timeout(timeout);

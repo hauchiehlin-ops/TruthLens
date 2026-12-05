@@ -148,6 +148,13 @@ class ModelVariant {
 const Set<String> retiredVariantIds = {
   // 上游未宣告授權，且以 HC3（含 CC-BY-NC 子集）訓練。
   'chatgpt-detector-roberta-onnx-int8',
+  // 以 HC3 訓練，不可商業發行；已由可商用資料重訓的英文模型取代
+  // （omnitrace-en-detector-commercial-int8、omnitrace-en-adversarial-commercial-int8）。
+  'omnitrace-mbert-multilingual-int8',
+  'omnitrace-adversarial-distil-int8',
+  // 訓練語料含 NLPCC-2025（無授權）與 HC3-Chinese（含 CC-BY-NC 子集），不可商業發行；
+  // 待以可商用中文語料重訓（docs/training_data_licensing.md 方案 B）。
+  'omnitrace-zh-detector-int8',
 };
 
 class CatalogModel {

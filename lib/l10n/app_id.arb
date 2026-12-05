@@ -1058,6 +1058,7 @@
   "modelNameQwenPpl": "Model perpleksitas multibahasa (Qwen2.5-0.5B · INT8)",
   "modelNameDistilgpt2Ppl": "Model perpleksitas DistilGPT2 (INT8)",
   "modelNameAdversarial": "Detektor penulisan ulang (INT8)",
+  "modelNameEnDetector": "Detektor bahasa Inggris (data komersial · INT8)",
   "modelErrorNoSource": "Varian ini belum memiliki sumber unduhan.",
   "modelErrorStorageShort": "Penyimpanan peramban tidak cukup — kurang sekitar {mb} MB. Hapus model yang tidak diperlukan atau kosongkan ruang disk.",
   "modelErrorChecksum": "Checksum tidak cocok — berkas mungkin rusak.",

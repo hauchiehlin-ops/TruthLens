@@ -1058,6 +1058,7 @@
   "modelNameQwenPpl": "Modèle de perplexité multilingue (Qwen2.5-0.5B · INT8)",
   "modelNameDistilgpt2Ppl": "Modèle de perplexité DistilGPT2 (INT8)",
   "modelNameAdversarial": "Détecteur de réécriture (INT8)",
+  "modelNameEnDetector": "Détecteur anglais (données à usage commercial · INT8)",
   "modelErrorNoSource": "Cette variante n'a pas encore de source de téléchargement.",
   "modelErrorStorageShort": "Stockage du navigateur insuffisant : il manque environ {mb} Mo. Supprimez les modèles inutiles ou libérez de l'espace disque.",
   "modelErrorChecksum": "La somme de contrôle ne correspond pas ; le fichier est peut-être corrompu.",

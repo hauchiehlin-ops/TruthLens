@@ -20,6 +20,8 @@ String localizedModelName(
   'qwen05b-ppl-int8' => l10n.modelNameQwenPpl,
   'distilgpt2-ppl-int8' => l10n.modelNameDistilgpt2Ppl,
   'omnitrace-adversarial-distil-int8' => l10n.modelNameAdversarial,
+  'omnitrace-en-detector-commercial-int8' => l10n.modelNameEnDetector,
+  'omnitrace-en-adversarial-commercial-int8' => l10n.modelNameAdversarial,
   'gemma-2-2b-it-q4km' => l10n.modelNameGemma2Llm,
   _ => catalogName ?? variantId,
 };

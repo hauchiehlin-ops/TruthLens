@@ -1949,6 +1949,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modelNameAdversarial => '改寫偵測模型（INT8）';
 
   @override
+  String get modelNameEnDetector => '英文偵測器（可商用資料・INT8）';
+
+  @override
   String get modelErrorNoSource => '此變體尚未提供下載來源。';
 
   @override
@@ -5844,6 +5847,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get modelNameAdversarial => '改写检测模型（INT8）';
 
   @override
+  String get modelNameEnDetector => '英文检测器（可商用数据・INT8）';
+
+  @override
   String get modelErrorNoSource => '此变体尚未提供下载来源。';
 
   @override
@@ -9737,6 +9743,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get modelNameAdversarial => '改寫偵測模型（INT8）';
+
+  @override
+  String get modelNameEnDetector => '英文偵測器（可商用資料・INT8）';
 
   @override
   String get modelErrorNoSource => '此變體尚未提供下載來源。';

@@ -2034,6 +2034,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get modelNameAdversarial => 'Detektor penulisan ulang (INT8)';
 
   @override
+  String get modelNameEnDetector =>
+      'Detektor bahasa Inggris (data komersial · INT8)';
+
+  @override
   String get modelErrorNoSource => 'Varian ini belum memiliki sumber unduhan.';
 
   @override

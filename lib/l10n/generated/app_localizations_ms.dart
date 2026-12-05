@@ -2032,6 +2032,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get modelNameAdversarial => 'Pengesan tulisan semula (INT8)';
 
   @override
+  String get modelNameEnDetector =>
+      'Pengesan bahasa Inggeris (data komersial · INT8)';
+
+  @override
   String get modelErrorNoSource =>
       'Varian ini belum mempunyai sumber muat turun.';
 

@@ -2039,6 +2039,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get modelNameAdversarial => 'Detetor de reescrita (INT8)';
 
   @override
+  String get modelNameEnDetector =>
+      'Detector de inglês (dados de uso comercial · INT8)';
+
+  @override
   String get modelErrorNoSource =>
       'Esta variante ainda não tem fonte de transferência.';
 

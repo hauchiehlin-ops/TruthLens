@@ -11,7 +11,7 @@
   Qwen 中 11.26、英 12.03。
 - MATTR：現代語料上 AI 詞彙多樣性反而較高（AUC 英 0.379、中 0.267），低於 0.65 自動停用；ESL 判斷改看 `hasRecord`。
 - 英文 Transformer 與英文對抗模型以 DACTYL＋MAGE、RAID（11 種攻擊）＋DACTYL CPT 重訓，暫存在
-  `training/release_staging/v0.5-models-commercial/`，**尚未發布**（需使用者同意上傳 GitHub Release）。
+  `training/release_staging/v0.5-models-commercial/`，已上傳 GitHub Release `v0.5-models-commercial`。
   對抗模型 RAID test 誤報上界 0.88%、召回 52.5%，通過合約；舊 HC3 模型同條件召回 0%。
 - 中文 Transformer／字元 SVM 以 DetectRL-X＋WildChat＋Wikipedia＋FineWeb-2＋CSL 重訓，DetectRL-X test 通過，
   但外部 HC3 問答體誤報 12.8%、NLPCC 3.3%，**不發布**；App 中文模型未更動，字元 SVM NOTICE 補列 HC3-Chinese 並標「不可商業發行」。
@@ -25,7 +25,7 @@
   補人類問答語料前，中文無法用可商用資料達到 1% 誤報合約。
 
 **未處理**
-- 發布英文模型、catalog 新增 variant、舊 mbert／adversarial 加入 `retiredVariantIds`（等使用者決定）。
+- 英文模型已上傳 `TruthLens` release `v0.5-models-commercial`（sha256 核對一致）。catalog 指向的 `TruthLens-models` 倉庫尚未建立，搬遷完成前下載會 404。
 - 中文人類問答語料、C-ReD 授權申請、律師確認（見報告第七節）。
 
 ## 2026-12-05 — 清除同步帶回的舊檔＋修復 5 個失敗測試
@@ -91,6 +91,73 @@
 
 **建議**：取消 chatgpt-detector-roberta；其餘不可商用者改用上述資料重訓（直接取消會讓英文失去 Transformer、
 中英文失去詞彙指紋與改寫偵測）。最低成本的第一步是以 RAID／DACTYL 自訓 PAN25 同規格 SVM。
+
+## 2026-12-05 — 刪除所有不可商用模型；中文偵測改走方案 B
+
+**決策**（使用者）：
+- 不可商用的模型一律刪除，不留備援
+- 主倉庫重複的 `v0.5-models-commercial` 刪除
+- 中文偵測器採方案 B：補齊人類語料後重訓
+
+**改動**：
+- catalog：移除 `omnitrace-zh-detector-int8`，加入 `retiredVariantIds`。transformer 剩英文偵測器與 zhv3。公開倉庫的遠端 catalog 已同步。
+- App 內建：刪除 `assets/models/detectrl_zh_char_svm.json` 與 `DETECTRL_ZH_SVM_NOTICE.txt`、`OMNITRACE_ZH_DETECTOR_NOTICE.txt`。
+  - `StylometryEngine` 原本就會吞掉資產載入錯誤，中文改只用規則特徵。
+  - `DetectRlZhCharScorer` 與其測試保留；資產缺席時測試略過，重訓版放回即啟用。
+  - 英文詞彙 SVM（`pan25_tfidf_svm.json`）已是 DACTYL＋MAGE 重訓版，保留。
+- GitHub 主倉庫 Releases：
+  - 刪除 `v0.5-models-commercial`、`v0.2-models-detector`、`v0.1-models-detector`、`models-v1`，連同 tag
+  - 刪除 `v0.4` 內的中文偵測器檔案
+- Hugging Face `hauchieh/truthlens-models`：刪除 6 個不可商用檔案，模型卡改寫為只列 Apache-2.0 模型。
+  - 舊 revision 仍可下載。squash 歷史屬不可逆操作，被權限擋下，待使用者決定。
+
+**Android 工具鏈**：Flutter 3.50.2 要求較新的 Gradle 與 AGP，Android 原本建置不起來，一併升級：
+- Gradle 9.1.0 → 9.5.0
+- AGP 8.11.1 → 9.3.1
+- Kotlin 2.3.20 → 2.4.20
+- `file_picker` 11 → 13：改用 `pickFile()`／`readAsBytes()`；`saveFile()` 改回傳 URI，並傳 mimeType
+- `package_info_plus` 8 → 10（`file_picker` 13 需要 win32 6）
+
+**驗證**：
+- `flutter analyze` 0 error
+- `flutter test` 全數通過，中文字元 SVM 測試因資產缺席而略過
+- 建置成功：iOS release（`--no-codesign`）、macOS release、Android debug APK
+
+## 2026-12-05 — 模型改放公開倉庫 TruthLens-models；英文模型換成可商用重訓版
+
+**背景**：App 上架後程式碼倉庫 `TruthLens` 會改為 private。屆時：
+- Releases 下載網址與 raw catalog 對未登入者都會回 404
+- 使用者將無法下載任何可選模型，也收不到模型清單更新
+
+App 內建模型仍可完整分析，推論速度不受影響。
+
+**決策**（使用者選定）：另建只放模型的公開倉庫
+[hauchiehlin-ops/TruthLens-models](https://github.com/hauchiehlin-ops/TruthLens-models)。
+- 倉庫內容：`model_catalog.json`、README、NOTICE
+- Release `v1`：只放可商業發行的模型
+  - 中文 `aigc-detector-zhv3`、`qwen05b-ppl`（Apache-2.0）
+  - 兩個用 DACTYL／MAGE／RAID 重訓的英文模型
+- 程式碼仍留在 private 倉庫
+
+**改動**：
+- `ModelCatalogService.remoteUrl` 改指向新倉庫的 raw catalog
+- catalog 中 zhv3、Qwen 的網址改到新 Release
+- 新增 `omnitrace-en-detector-commercial-int8`（門檻 0.984），排在 transformer 第一位，作為一般預設
+- 新增 `omnitrace-en-adversarial-commercial-int8`（門檻 0.993）
+- HC3 訓練的 `omnitrace-mbert-multilingual-int8`、`omnitrace-adversarial-distil-int8` 從 catalog 移除，並加入 `retiredVariantIds`：已安裝的舊檔會在下次啟動時刪除
+- 新增 l10n 鍵 `modelNameEnDetector`（14 語系）
+- 說明頁連結改到新 Release
+- Crossref User-Agent 改用支援網址，不再暴露將轉 private 的倉庫
+
+**驗證**：
+- 所有下載網址匿名 HEAD 皆回 200，大小與 catalog 相符；sha256 上傳前已逐檔核對
+- 遠端 raw catalog 可讀
+- `flutter analyze` 0 error；`flutter test` 781 項全數通過
+
+**待辦**：
+- `omnitrace-zh-detector-int8` 仍指向主倉庫且不可商用。主倉庫改 private 前必須擇一：退役（授權盤點的方案 A），或換成可商用重訓版（方案 B）
+- 移除 mbert 後，catalog 裡沒有「多語」transformer。中英以外的語言只能靠統計、風格、對抗引擎
+- 日後改 catalog 要同時更新 `assets/model_catalog.json` 與 TruthLens-models 的 `model_catalog.json`
 
 ## 2026-12-05 — Phase 7：改為原生 App（iOS 為主＋iPadOS／macOS／Android／Windows），取消 Web 版
 

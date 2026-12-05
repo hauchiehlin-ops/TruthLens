@@ -194,14 +194,6 @@ void main() {
     ModelVariant variant(String id) =>
         catalog.forRole('transformer')!.variants.firstWhere((v) => v.id == id);
 
-    test('中文偵測器的實測紀錄可解析且數字對得上 validation 檔', () {
-      final zh = variant('omnitrace-zh-detector-int8');
-      final general = zh.domains.where((d) => d.domain == 'general').toList();
-      expect(general, hasLength(3));
-      expect(general.every((d) => d.usableForRanking), isTrue);
-      expect(zh.domains.where((d) => d.domain == 'academic').single.recall, 0);
-    });
-
     test('zhv3 的 DetectRL-X 紀錄超出誤報預算，不得用於排序', () {
       final zhv3 = variant('aigc-detector-zhv3-int8');
       final detectrl = zhv3.domains.firstWhere(

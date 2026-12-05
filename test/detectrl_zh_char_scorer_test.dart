@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omnitrace/core/detection/detectrl_zh_char_scorer.dart';
 
@@ -26,46 +28,57 @@ const _humanTraditional =
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  // 舊版字元 SVM 以 NLPCC＋HC3-Chinese 訓練、不可商用，已自 App 移除；
+  // 可商用重訓版（方案 B）放回同一路徑前，這組測試略過。
+  // 資產缺席時 StylometryEngine 會吞掉載入錯誤，只用規則特徵。
+  final assetMissing = !File(DetectRlZhCharScorer.assetPath).existsSync();
+
   setUp(DetectRlZhCharScorer.resetForTesting);
 
-  test('短中文片段不產生不可靠的作者方向', () async {
-    final scorer = await DetectRlZhCharScorer.load();
-    expect(scorer.score('這是一句太短、無法穩定判讀的文字。'), isNull);
-  });
+  group(
+    'DetectRlZhCharScorer',
+    skip: assetMissing ? '中文字元 SVM 資產尚未放回（待方案 B 重訓）' : null,
+    () {
+      test('短中文片段不產生不可靠的作者方向', () async {
+        final scorer = await DetectRlZhCharScorer.load();
+        expect(scorer.score('這是一句太短、無法穩定判讀的文字。'), isNull);
+      });
 
-  test('機器語域的中文可跨過保守 AI 證據門檻', () async {
-    final scorer = await DetectRlZhCharScorer.load();
+      test('機器語域的中文可跨過保守 AI 證據門檻', () async {
+        final scorer = await DetectRlZhCharScorer.load();
 
-    final result = scorer.score(_machineTraditional);
-    expect(result, isNotNull);
-    expect(result!.supportsAi, isTrue);
-    expect(result.decision, greaterThanOrEqualTo(result.aiDecisionCut));
-  });
+        final result = scorer.score(_machineTraditional);
+        expect(result, isNotNull);
+        expect(result!.supportsAi, isTrue);
+        expect(result.decision, greaterThanOrEqualTo(result.aiDecisionCut));
+      });
 
-  test('人類敘事不跨門檻，且低分不反向投人類票', () async {
-    final scorer = await DetectRlZhCharScorer.load();
+      test('人類敘事不跨門檻，且低分不反向投人類票', () async {
+        final scorer = await DetectRlZhCharScorer.load();
 
-    final result = scorer.score(_humanTraditional);
-    expect(result, isNotNull);
-    expect(result!.supportsAi, isFalse);
-    expect(result.decision, lessThan(result.aiDecisionCut));
-  });
+        final result = scorer.score(_humanTraditional);
+        expect(result, isNotNull);
+        expect(result!.supportsAi, isFalse);
+        expect(result.decision, lessThan(result.aiDecisionCut));
+      });
 
-  test('繁簡同一文本走同一證據流程並得到一致結論', () async {
-    // 匯出腳本以 OpenCC s2t/t2s 雙向增強訓練，因此字形不該改變判定。
-    // 這條守的是那個保證：只換字形時結論與分數都必須貼齊。
-    final scorer = await DetectRlZhCharScorer.load();
+      test('繁簡同一文本走同一證據流程並得到一致結論', () async {
+        // 匯出腳本以 OpenCC s2t/t2s 雙向增強訓練，因此字形不該改變判定。
+        // 這條守的是那個保證：只換字形時結論與分數都必須貼齊。
+        final scorer = await DetectRlZhCharScorer.load();
 
-    final traditional = scorer.score(_machineTraditional);
-    final simplified = scorer.score(_machineSimplified);
+        final traditional = scorer.score(_machineTraditional);
+        final simplified = scorer.score(_machineSimplified);
 
-    expect(traditional, isNotNull);
-    expect(simplified, isNotNull);
-    expect(simplified!.supportsAi, traditional!.supportsAi);
-    expect(
-      (simplified.decision - traditional.decision).abs(),
-      lessThan(0.05),
-      reason: '繁簡只差字形，判定邊界不該因此漂移',
-    );
-  });
+        expect(traditional, isNotNull);
+        expect(simplified, isNotNull);
+        expect(simplified!.supportsAi, traditional!.supportsAi);
+        expect(
+          (simplified.decision - traditional.decision).abs(),
+          lessThan(0.05),
+          reason: '繁簡只差字形，判定邊界不該因此漂移',
+        );
+      });
+    },
+  );
 }

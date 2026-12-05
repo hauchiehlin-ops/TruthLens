@@ -2048,6 +2048,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get modelNameAdversarial => 'Détecteur de réécriture (INT8)';
 
   @override
+  String get modelNameEnDetector =>
+      'Détecteur anglais (données à usage commercial · INT8)';
+
+  @override
   String get modelErrorNoSource =>
       'Cette variante n\'a pas encore de source de téléchargement.';
 

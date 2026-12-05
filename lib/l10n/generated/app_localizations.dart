@@ -3227,6 +3227,12 @@ abstract class AppLocalizations {
   /// **'Rewrite detector (INT8)'**
   String get modelNameAdversarial;
 
+  /// No description provided for @modelNameEnDetector.
+  ///
+  /// In en, this message translates to:
+  /// **'English detector (commercial data · INT8)'**
+  String get modelNameEnDetector;
+
   /// No description provided for @modelErrorNoSource.
   ///
   /// In en, this message translates to:

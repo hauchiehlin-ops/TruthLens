@@ -1400,16 +1400,12 @@ class _PickedFile {
 }
 
 Future<_PickedFile?> _pickFile({required List<String> extensions}) async {
-  final result = await FilePicker.pickFiles(
+  // file_picker 13：取消時回傳 null；內容一律經 readAsBytes()（支援 content:// 等非檔案 URI）。
+  final file = await FilePicker.pickFile(
     type: FileType.custom,
     allowedExtensions: extensions,
-    withData: true,
   );
-  final file = result?.files.singleOrNull;
   if (file == null) return null;
-  final bytes =
-      file.bytes ??
-      (file.path == null ? null : await File(file.path!).readAsBytes());
-  if (bytes == null) return null;
+  final bytes = await file.readAsBytes();
   return _PickedFile(name: file.name, path: file.path, bytes: bytes);
 }

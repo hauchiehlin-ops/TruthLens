@@ -1058,6 +1058,7 @@
   "modelNameQwenPpl": "โมเดลความยากหลายภาษา (Qwen2.5-0.5B · INT8)",
   "modelNameDistilgpt2Ppl": "โมเดลความยาก DistilGPT2 (INT8)",
   "modelNameAdversarial": "ตัวตรวจจับการเขียนใหม่ (INT8)",
+  "modelNameEnDetector": "ตัวตรวจจับภาษาอังกฤษ (ข้อมูลใช้เชิงพาณิชย์ได้ · INT8)",
   "modelErrorNoSource": "รุ่นนี้ยังไม่มีแหล่งดาวน์โหลด",
   "modelErrorStorageShort": "พื้นที่จัดเก็บของเบราว์เซอร์ไม่พอ ขาดอีกประมาณ {mb} MB โปรดลบโมเดลที่ไม่ต้องการหรือเพิ่มพื้นที่ดิสก์",
   "modelErrorChecksum": "ค่าตรวจสอบไม่ตรงกัน ไฟล์อาจเสียหาย",

@@ -27,6 +27,7 @@
 | 去 Web | ✅ 刪除 `*_web.dart`、條件匯入、`kIsWeb`、Vercel 代理、ghproxy 鏡像、PWA、SEO、Gemini／本地伺服器 OCR、`web/`、`api/`、部署腳本 |
 | 審核修改 | ✅ PrivacyInfo.xcprivacy（iOS/macOS）、刪除未用的定位權限字串、模型目錄排除備份、macOS Release 移除 library-validation 例外、隱私權政策／支援網址入口 |
 | 文件／隱私宣告 | ✅ README 改寫為原生 App；App 內隱私宣告（14 語系）依平台顯示並移除 Web 內容；Web／LLM 舊文件（部署、14 語系快速入門、FAQ、疑難排解、LLM 指南等 24 份）移至 `docs/archive/`；`release_checklist.md`、`plan_status.md` 改寫為原生 App 現況 |
+| 模型託管 | ✅ 新建公開倉庫 `TruthLens-models`（Release `v1`＋遠端 catalog）；英文偵測／改寫偵測換成可商用重訓版，所有不可商用模型（含中文偵測器、內建中文字元 SVM）已自 catalog、App、GitHub Releases、Hugging Face 移除。中文改走方案 B 重訓 |
 | 建置驗證 | iOS ✅（debug＋release，`--no-codesign`）；macOS ✅ debug＋release（升級 Flutter 3.50.2 解決 Xcode 27 `lipo` 不相容）；Android ✅ debug APK；Windows 未驗證（需 Windows 機器或 CI）；`flutter analyze` 0 error；`flutter test` 剩 5 項失敗皆為改動前既有 |
 | 未完成 | 7 天試用＋專業版買斷（StoreKit）；可商用訓練資料；正式名稱；iPad 版面驗收；商店素材 |
 

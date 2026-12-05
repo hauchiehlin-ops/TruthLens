@@ -2049,6 +2049,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get modelNameAdversarial => 'Detector de reescritura (INT8)';
 
   @override
+  String get modelNameEnDetector =>
+      'Detector de inglés (datos de uso comercial · INT8)';
+
+  @override
   String get modelErrorNoSource =>
       'Esta variante todavía no tiene fuente de descarga.';
 
