@@ -3946,4 +3946,57 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get proOneTimeNote => 'Apple ID に請求される一回限りの支払いです。サブスクリプションではありません。';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return '分析モデルを自動ダウンロード中（$done/$total）：$name';
+  }
+
+  @override
+  String get modelCellularPromptTitle => 'モバイル通信でモデルをダウンロードしますか？';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return '約 $size の分析モデルをダウンロードする必要があります（以後はオフラインで使えます）。現在モバイル通信です。今すぐダウンロードしますか？それとも Wi‑Fi 接続時に自動でダウンロードしますか？';
+  }
+
+  @override
+  String get modelCellularPromptNow => '今すぐダウンロード';
+
+  @override
+  String get modelCellularPromptWait => 'Wi‑Fi を待つ';
+
+  @override
+  String get modelOptionalPromptTitle => '拡張モデルをダウンロードしますか？';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '「$name」（$size）は、このような文書の判定精度を高めます。バックグラウンドでダウンロードされ、今回の分析には影響しません。後からモデルページでもダウンロードできます。';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => 'ダウンロード';
+
+  @override
+  String get modelOptionalPromptSkip => '今はしない';
+
+  @override
+  String get modelListOptionalChip => '任意';
+
+  @override
+  String get modelListAutoPending => '自動でダウンロードされます';
+
+  @override
+  String get modelListAutoIntro =>
+      '必須モデルは、端末と文書の言語に応じてアプリが自動でインストール・更新・選択します。「任意」と表示されたモデルは容量の大きい拡張モデルで、ダウンロードするかどうかを選べます。';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return '$languagesの段落（本文の約 $percent%）は「$model」で判定しました。';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return '$languagesの段落（$count ブロック）には適用できるモデルがないため、このエンジンでは判定せず、スコアに含めていません。';
+  }
 }

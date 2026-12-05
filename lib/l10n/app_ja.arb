@@ -1590,5 +1590,19 @@
   "proRestoreSuccess": "購入を復元しました。Pro が有効です。",
   "proRestoreNone": "この Apple ID で以前の Pro の購入は見つかりませんでした。",
   "proRestoreFailed": "購入を復元できませんでした。接続と Apple ID を確認してもう一度お試しください。",
-  "proOneTimeNote": "Apple ID に請求される一回限りの支払いです。サブスクリプションではありません。"
+  "proOneTimeNote": "Apple ID に請求される一回限りの支払いです。サブスクリプションではありません。",
+  "modelAutoDownloadingBanner": "分析モデルを自動ダウンロード中（{done}/{total}）：{name}",
+  "modelCellularPromptTitle": "モバイル通信でモデルをダウンロードしますか？",
+  "modelCellularPromptBody": "約 {size} の分析モデルをダウンロードする必要があります（以後はオフラインで使えます）。現在モバイル通信です。今すぐダウンロードしますか？それとも Wi‑Fi 接続時に自動でダウンロードしますか？",
+  "modelCellularPromptNow": "今すぐダウンロード",
+  "modelCellularPromptWait": "Wi‑Fi を待つ",
+  "modelOptionalPromptTitle": "拡張モデルをダウンロードしますか？",
+  "modelOptionalPromptBody": "「{name}」（{size}）は、このような文書の判定精度を高めます。バックグラウンドでダウンロードされ、今回の分析には影響しません。後からモデルページでもダウンロードできます。",
+  "modelOptionalPromptDownload": "ダウンロード",
+  "modelOptionalPromptSkip": "今はしない",
+  "modelListOptionalChip": "任意",
+  "modelListAutoPending": "自動でダウンロードされます",
+  "modelListAutoIntro": "必須モデルは、端末と文書の言語に応じてアプリが自動でインストール・更新・選択します。「任意」と表示されたモデルは容量の大きい拡張モデルで、ダウンロードするかどうかを選べます。",
+  "engineSegmentRouted": "{languages}の段落（本文の約 {percent}%）は「{model}」で判定しました。",
+  "engineSegmentUncovered": "{languages}の段落（{count} ブロック）には適用できるモデルがないため、このエンジンでは判定せず、スコアに含めていません。"
 }

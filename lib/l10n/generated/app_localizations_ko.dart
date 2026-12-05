@@ -3962,4 +3962,57 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get proOneTimeNote => 'Apple ID로 청구되는 일회성 결제입니다. 구독이 아닙니다.';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return '분석 모델 자동 다운로드 중 ($done/$total): $name';
+  }
+
+  @override
+  String get modelCellularPromptTitle => '모바일 데이터로 모델을 다운로드할까요?';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return '약 $size의 분석 모델을 다운로드해야 합니다. 이후에는 오프라인으로 사용할 수 있습니다. 현재 모바일 데이터에 연결되어 있습니다. 지금 다운로드할까요, 아니면 Wi‑Fi 연결 시 자동으로 다운로드할까요?';
+  }
+
+  @override
+  String get modelCellularPromptNow => '지금 다운로드';
+
+  @override
+  String get modelCellularPromptWait => 'Wi‑Fi 대기';
+
+  @override
+  String get modelOptionalPromptTitle => '향상 모델을 다운로드할까요?';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '“$name”($size)은 이런 문서의 판정 정확도를 높입니다. 백그라운드에서 다운로드되며 이번 분석에는 영향을 주지 않습니다. 나중에 모델 페이지에서도 다운로드할 수 있습니다.';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => '다운로드';
+
+  @override
+  String get modelOptionalPromptSkip => '나중에';
+
+  @override
+  String get modelListOptionalChip => '선택';
+
+  @override
+  String get modelListAutoPending => '자동으로 다운로드됩니다';
+
+  @override
+  String get modelListAutoIntro =>
+      '필수 모델은 기기와 문서 언어에 따라 앱이 자동으로 설치·업데이트·선택합니다. “선택”으로 표시된 모델은 용량이 큰 향상 모델로, 다운로드 여부를 직접 정할 수 있습니다.';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return '$languages 단락(전체의 약 $percent%)은 「$model」로 판독했습니다.';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return '$languages 단락($count개 블록)은 적용 가능한 모델이 없어 이 엔진에서 판독하지 않았고 점수에도 포함하지 않았습니다.';
+  }
 }

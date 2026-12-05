@@ -3725,7 +3725,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Chaque document utilise le modèle adapté à sa langue, son genre et ses performances mesurées ; en manuel, vous pouvez en épingler un';
 
   @override
-  String get modelListAutoChip => 'Auto';
+  String get modelListAutoChip => 'Automatique';
 
   @override
   String get modelListPinnedChip => 'Épinglé';
@@ -4119,4 +4119,58 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get proOneTimeNote =>
       'Paiement unique débité sur votre identifiant Apple. Ce n’est pas un abonnement.';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return 'Téléchargement automatique des modèles d’analyse ($done/$total) : $name';
+  }
+
+  @override
+  String get modelCellularPromptTitle =>
+      'Télécharger les modèles via le réseau mobile ?';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'L’app doit télécharger environ $size de modèles d’analyse ; ensuite elle fonctionne hors ligne. Vous êtes sur le réseau mobile. Télécharger maintenant, ou attendre le Wi‑Fi pour un téléchargement automatique ?';
+  }
+
+  @override
+  String get modelCellularPromptNow => 'Télécharger maintenant';
+
+  @override
+  String get modelCellularPromptWait => 'Attendre le Wi‑Fi';
+
+  @override
+  String get modelOptionalPromptTitle => 'Télécharger un modèle amélioré ?';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '« $name » ($size) améliore la précision pour ce type de document. Il se télécharge en arrière-plan sans retarder cette analyse. Vous pourrez aussi le télécharger plus tard depuis la page Modèles.';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => 'Télécharger';
+
+  @override
+  String get modelOptionalPromptSkip => 'Pas maintenant';
+
+  @override
+  String get modelListOptionalChip => 'Facultatif';
+
+  @override
+  String get modelListAutoPending => 'Sera téléchargé automatiquement';
+
+  @override
+  String get modelListAutoIntro =>
+      'Les modèles requis sont installés, mis à jour et choisis automatiquement par l’app selon votre appareil et la langue de chaque document. Les modèles « Facultatif » sont des améliorations plus volumineuses que vous pouvez télécharger si vous le souhaitez.';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return 'Les passages en $languages (environ $percent % du texte) ont été lus par $model.';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return 'Aucun modèle adapté n’est installé pour les passages en $languages ($count blocs) ; ce moteur ne les a pas notés.';
+  }
 }

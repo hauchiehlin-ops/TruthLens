@@ -5830,7 +5830,7 @@ abstract class AppLocalizations {
   /// No description provided for @modelListAutoChip.
   ///
   /// In en, this message translates to:
-  /// **'Auto'**
+  /// **'Automatic'**
   String get modelListAutoChip;
 
   /// No description provided for @modelListPinnedChip.
@@ -6413,6 +6413,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One-time payment charged to your Apple ID. Not a subscription.'**
   String get proOneTimeNote;
+
+  /// No description provided for @modelAutoDownloadingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading analysis models automatically ({done}/{total}): {name}'**
+  String modelAutoDownloadingBanner(int done, int total, String name);
+
+  /// No description provided for @modelCellularPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download models over cellular?'**
+  String get modelCellularPromptTitle;
+
+  /// No description provided for @modelCellularPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app needs to download about {size} of analysis models; after that it works offline. You are on a cellular connection. Download now, or wait for Wi‑Fi and download automatically?'**
+  String modelCellularPromptBody(String size);
+
+  /// No description provided for @modelCellularPromptNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Download now'**
+  String get modelCellularPromptNow;
+
+  /// No description provided for @modelCellularPromptWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for Wi‑Fi'**
+  String get modelCellularPromptWait;
+
+  /// No description provided for @modelOptionalPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download an enhanced model?'**
+  String get modelOptionalPromptTitle;
+
+  /// No description provided for @modelOptionalPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” ({size}) improves accuracy for documents like this one. It downloads in the background and does not delay this analysis. You can also download it later on the Models page.'**
+  String modelOptionalPromptBody(String name, String size);
+
+  /// No description provided for @modelOptionalPromptDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get modelOptionalPromptDownload;
+
+  /// No description provided for @modelOptionalPromptSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get modelOptionalPromptSkip;
+
+  /// No description provided for @modelListOptionalChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get modelListOptionalChip;
+
+  /// No description provided for @modelListAutoPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Will download automatically'**
+  String get modelListAutoPending;
+
+  /// No description provided for @modelListAutoIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Required models are installed, updated and chosen by the app automatically, based on your device and each document’s language. Models marked “Optional” are larger enhancements you can choose to download.'**
+  String get modelListAutoIntro;
+
+  /// No description provided for @engineSegmentRouted.
+  ///
+  /// In en, this message translates to:
+  /// **'{languages} passages (about {percent}% of the text) were read by {model}.'**
+  String engineSegmentRouted(String languages, int percent, String model);
+
+  /// No description provided for @engineSegmentUncovered.
+  ///
+  /// In en, this message translates to:
+  /// **'{languages} passages ({count} chunks) have no suitable model installed, so this engine did not score them.'**
+  String engineSegmentUncovered(String languages, int count);
 }
 
 class _AppLocalizationsDelegate

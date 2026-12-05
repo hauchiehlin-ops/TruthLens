@@ -3127,7 +3127,7 @@
   "routingSeeModelManager": "Better-suited models are available in Model management",
   "modelListAutoSelectTitle": "Choose models automatically (recommended)",
   "modelListAutoSelectSubtitle": "Each document uses the model that fits its language, genre and measured performance; switch to manual to pin one",
-  "modelListAutoChip": "Auto",
+  "modelListAutoChip": "Automatic",
   "modelListPinnedChip": "Pinned",
   "modelListPinButton": "Pin this model",
   "modelListDefaultChip": "Default",
@@ -3477,5 +3477,72 @@
   "proRestoreSuccess": "Purchase restored. Pro is unlocked.",
   "proRestoreNone": "No previous Pro purchase was found for this Apple ID.",
   "proRestoreFailed": "Could not restore purchases. Check your connection and Apple ID, then try again.",
-  "proOneTimeNote": "One-time payment charged to your Apple ID. Not a subscription."
+  "proOneTimeNote": "One-time payment charged to your Apple ID. Not a subscription.",
+  "modelAutoDownloadingBanner": "Downloading analysis models automatically ({done}/{total}): {name}",
+  "@modelAutoDownloadingBanner": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelCellularPromptTitle": "Download models over cellular?",
+  "modelCellularPromptBody": "The app needs to download about {size} of analysis models; after that it works offline. You are on a cellular connection. Download now, or wait for Wi‑Fi and download automatically?",
+  "@modelCellularPromptBody": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "modelCellularPromptNow": "Download now",
+  "modelCellularPromptWait": "Wait for Wi‑Fi",
+  "modelOptionalPromptTitle": "Download an enhanced model?",
+  "modelOptionalPromptBody": "“{name}” ({size}) improves accuracy for documents like this one. It downloads in the background and does not delay this analysis. You can also download it later on the Models page.",
+  "@modelOptionalPromptBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "modelOptionalPromptDownload": "Download",
+  "modelOptionalPromptSkip": "Not now",
+  "modelListOptionalChip": "Optional",
+  "modelListAutoPending": "Will download automatically",
+  "modelListAutoIntro": "Required models are installed, updated and chosen by the app automatically, based on your device and each document’s language. Models marked “Optional” are larger enhancements you can choose to download.",
+  "engineSegmentRouted": "{languages} passages (about {percent}% of the text) were read by {model}.",
+  "@engineSegmentRouted": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "engineSegmentUncovered": "{languages} passages ({count} chunks) have no suitable model installed, so this engine did not score them.",
+  "@engineSegmentUncovered": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

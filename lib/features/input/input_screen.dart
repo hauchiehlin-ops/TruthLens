@@ -15,12 +15,10 @@ import '../../core/services/ocr_service.dart';
 import '../../core/services/preferences_service.dart';
 import '../../core/utils/app_version.dart';
 import '../../core/utils/ocr_post_processor.dart';
-import '../../core/utils/language_id.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/analysis_plan_card.dart';
 import '../../shared/widgets/app_copyright_footer.dart';
 import '../../shared/widgets/workspace_navigation.dart';
-import '../onboarding/model_prompt.dart';
 import '../paywall/paywall_screen.dart';
 import '../settings/settings_screen.dart' show AppLinksTiles, ModelManagerScreen;
 import '../settings/engine_weight_settings.dart';
@@ -97,30 +95,7 @@ class _InputScreenState extends State<InputScreen> {
       return;
     }
 
-    // 需模型分析：核心偵測模型未安裝且使用者未關閉提醒時，再次說明必要性
-    final prefs = context.read<PreferencesService>();
-    final manager = context.read<ModelManager>();
-    await manager.refreshInstallStates();
-    if (!manager.isInstalled('transformer') && !prefs.modelPromptSuppressed) {
-      if (!mounted) return;
-      final choice = await showModelDownloadPrompt(context);
-      if (!mounted) return;
-      if (choice == ModelPromptResult.download) {
-        context.push('/models'); // 前往下載，不繼續本次分析
-        return;
-      }
-      // skip / dismissed → 以現有引擎（統計/風格）繼續分析
-    }
-    if (detectLanguage(text).code == 'zh' &&
-        !manager.isVariantInstalled('transformer', modernChineseDetectorId)) {
-      if (!mounted) return;
-      final choice = await showModernChineseModelPrompt(context);
-      if (!mounted) return;
-      if (choice == ModelPromptResult.download) {
-        context.push('/models');
-        return;
-      }
-    }
+    // 模型由 App 自動安裝與依語言選用；分析頁會在需要時詢問選用的增強模型。
     if (!mounted) return;
     if (!await ensureCanAnalyze(context)) return;
     if (!mounted) return;

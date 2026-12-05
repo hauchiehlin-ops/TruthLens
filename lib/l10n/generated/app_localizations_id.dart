@@ -4080,4 +4080,57 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get proOneTimeNote =>
       'Pembayaran satu kali yang ditagihkan ke Apple ID Anda. Bukan langganan.';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return 'Mengunduh model analisis secara otomatis ($done/$total): $name';
+  }
+
+  @override
+  String get modelCellularPromptTitle => 'Unduh model melalui data seluler?';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'Aplikasi perlu mengunduh sekitar $size model analisis; setelah itu dapat dipakai offline. Anda sedang memakai data seluler. Unduh sekarang, atau tunggu Wi‑Fi dan unduh otomatis?';
+  }
+
+  @override
+  String get modelCellularPromptNow => 'Unduh sekarang';
+
+  @override
+  String get modelCellularPromptWait => 'Tunggu Wi‑Fi';
+
+  @override
+  String get modelOptionalPromptTitle => 'Unduh model yang ditingkatkan?';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '“$name” ($size) meningkatkan akurasi untuk dokumen seperti ini. Diunduh di latar belakang dan tidak menunda analisis ini. Anda juga dapat mengunduhnya nanti di halaman Model.';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => 'Unduh';
+
+  @override
+  String get modelOptionalPromptSkip => 'Nanti saja';
+
+  @override
+  String get modelListOptionalChip => 'Opsional';
+
+  @override
+  String get modelListAutoPending => 'Akan diunduh otomatis';
+
+  @override
+  String get modelListAutoIntro =>
+      'Model yang diperlukan dipasang, diperbarui, dan dipilih otomatis oleh aplikasi berdasarkan perangkat dan bahasa dokumen. Model bertanda “Opsional” adalah peningkatan berukuran besar yang dapat Anda pilih untuk diunduh.';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return 'Bagian berbahasa $languages (sekitar $percent% teks) dibaca oleh $model.';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return 'Bagian berbahasa $languages ($count blok) tidak memiliki model yang sesuai, sehingga mesin ini tidak menilainya.';
+  }
 }

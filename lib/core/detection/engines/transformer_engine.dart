@@ -12,6 +12,7 @@ import '../model_manager.dart';
 import '../model_display_names.dart';
 import '../analysis_profile.dart';
 import '../variant_router.dart';
+import '../language_segments.dart';
 import '../chunk_screening.dart';
 import '../onnx_detector.dart';
 
@@ -81,9 +82,6 @@ class TransformerEngine
       language: language,
       domain: domain,
       mixedScripts: mixedScripts,
-      userActiveVariantId: modelManager.isManualSelection('transformer')
-          ? active
-          : null,
       defaultVariantId: active,
     );
   }
@@ -144,11 +142,25 @@ class TransformerEngine
   ///   於 0.60，不跨過融合層 0.62 的支持門檻。長文件逐塊比對本來就會累積
   ///   零星誤觸的機會，兩個以上獨立區塊才算超出偶然。
   @visibleForTesting
-  static double documentProbability(List<double> perChunk, double threshold) {
+  static double documentProbability(List<double> perChunk, double threshold) =>
+      documentProbabilityPerChunk(
+        perChunk,
+        List.filled(perChunk.length, threshold),
+      );
+
+  /// 同 [documentProbability]，但每個區塊用自己的門檻——混合語言文件的
+  /// 各語言段落由不同變體判讀，各變體的分數尺度與操作點不同。
+  static double documentProbabilityPerChunk(
+    List<double> perChunk,
+    List<double> thresholds,
+  ) {
     if (perChunk.isEmpty) return 0;
     final avg = perChunk.reduce((a, b) => a + b) / perChunk.length;
     final maxChunk = perChunk.reduce(math.max);
-    final strongChunks = perChunk.where((score) => score >= threshold).toList();
+    final strongChunks = [
+      for (var i = 0; i < perChunk.length; i++)
+        if (perChunk[i] >= thresholds[i]) perChunk[i],
+    ];
     if (strongChunks.isEmpty) {
       final averageMargin = (avg - 0.5).clamp(0.0, 0.1) / 0.1;
       final peakMargin = (maxChunk - 0.5).clamp(0.0, 0.1) / 0.1;
@@ -226,6 +238,14 @@ class TransformerEngine
       mixedScripts: text.language.mixedScripts,
       domain: AnalysisProfile.domainOf(text.raw).name,
     );
+    if (variantId == null) {
+      final domain = AnalysisProfile.domainOf(text.raw).name;
+      final plan = LanguageSegments.plan(
+        text,
+        (lang) => routeFor(lang, domain: domain),
+      );
+      if (plan != null) return _analyzeSegmented(text, l10n, plan, onProgress);
+    }
 
     OnnxDetector? detector;
     try {
@@ -359,6 +379,96 @@ class TransformerEngine
           ),
       ],
       sentenceScores: perSentence,
+    );
+  }
+
+  /// 混合語言文件：每個語言段落各自用最適用的變體判讀，再合併。
+  Future<EngineScore> _analyzeSegmented(
+    PreprocessedText text,
+    AppLocalizations l10n,
+    SegmentPlan plan,
+    EngineProgressCallback? onProgress,
+  ) async {
+    SegmentedScreening screening;
+    try {
+      screening = await LanguageSegments.classify(
+        text: text,
+        plan: plan,
+        classifierFor: (group) async {
+          _choice = group.choice;
+          return (await _ensureLoaded(l10n))?.classifySentences;
+        },
+        thresholdFor: (group) => group.variant.aiEvidenceThreshold,
+        fastScreening: fastScreeningEnabled,
+        onProgress: (p) => onProgress?.call(0.12 + p.clamp(0.0, 1.0) * 0.86),
+      );
+    } catch (e) {
+      debugPrint('[TransformerEngine] 逐段推論失敗，啟動自動修復: $e');
+      releaseResources();
+      _repairMessage = await _repairActiveVariant(l10n);
+      _loadError = _repairMessage;
+      return _unavailable(l10n);
+    }
+    _choice = plan.primary.choice;
+    final stats = LanguageSegments.stats(text, screening);
+    if (stats.chunkScores.isEmpty) return _unavailable(l10n);
+    final probability = documentProbabilityPerChunk(
+      stats.chunkScores,
+      stats.thresholds,
+    );
+    final fit = LanguageSegments.combinedFit(plan);
+    final validatedShare = LanguageSegments.validatedShare(plan);
+    onProgress?.call(1);
+    return EngineScore(
+      engineId: id,
+      engineName: name(l10n),
+      aiProbability: probability,
+      weight: defaultWeight,
+      hasEvidence: stats.strongChunkCount > 0,
+      applicability: switch (fit) {
+        LanguageFit.validated => EngineApplicability.validated,
+        LanguageFit.plausible => EngineApplicability.plausible,
+        LanguageFit.unknown => EngineApplicability.unknown,
+        LanguageFit.unsupported => EngineApplicability.unsupported,
+      },
+      calibrationReliability: 0.62 + 0.20 * validatedShare,
+      features: {
+        'ai_sentence_ratio': stats.strongSentenceRatio,
+        'ai_analysis_chunk_ratio': stats.strongChunkRatio,
+        'analysis_chunk_count': stats.chunkScores.length.toDouble(),
+        'measured_analysis_chunk_count': screening.measuredCount.toDouble(),
+        'uncovered_analysis_chunk_count': plan.uncoveredChunks.length
+            .toDouble(),
+        'language_segment_groups': plan.groups.length.toDouble(),
+        'raw_avg_prob': stats.average,
+        'calibrated_prob': probability,
+        ..._choice.routingFeatures,
+      },
+      modules: [
+        for (final g in plan.groups)
+          localizedModelName(g.variant.variantId, g.variant.name, l10n),
+      ],
+      reasons: [
+        ...LanguageSegments.notes(plan, text, l10n),
+        if (screening.screened)
+          l10n.engineReasonFastScreening(
+            screening.measuredCount,
+            stats.chunkScores.length,
+          ),
+        if (stats.strongChunkCount == 0)
+          l10n.engineReasonTransformerNoStrongSentence(
+            plan.primary.variant.variantId,
+            stats.scoredSentenceCount,
+            (probability * 100).round(),
+          )
+        else
+          l10n.engineReasonTransformerResult(
+            plan.primary.variant.variantId,
+            stats.strongSentenceCount,
+            stats.scoredSentenceCount,
+          ),
+      ],
+      sentenceScores: stats.perSentence,
     );
   }
 

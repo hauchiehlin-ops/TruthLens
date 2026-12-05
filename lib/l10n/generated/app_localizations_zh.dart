@@ -3537,7 +3537,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modelListAutoSelectSubtitle => '每份文件依語言、文體與實測表現選用；改為手動後可鎖定其中一顆';
 
   @override
-  String get modelListAutoChip => '自動';
+  String get modelListAutoChip => '自動安裝';
 
   @override
   String get modelListPinnedChip => '已鎖定';
@@ -3900,6 +3900,59 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get proOneTimeNote => '一次性付款，由你的 Apple ID 扣款，非訂閱制。';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return '正在自動下載分析模型（$done/$total）：$name';
+  }
+
+  @override
+  String get modelCellularPromptTitle => '使用行動網路下載模型？';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'App 需要下載約 $size 的分析模型，下載後即可離線使用。目前使用的是行動網路，要現在下載，還是等連上 Wi‑Fi 再自動下載？';
+  }
+
+  @override
+  String get modelCellularPromptNow => '現在下載';
+
+  @override
+  String get modelCellularPromptWait => '等 Wi‑Fi';
+
+  @override
+  String get modelOptionalPromptTitle => '下載增強模型？';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '「$name」（$size）可提升這類文件的判讀準確度。會在背景下載，不影響這次分析；之後也可以在模型頁下載。';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => '下載';
+
+  @override
+  String get modelOptionalPromptSkip => '暫不需要';
+
+  @override
+  String get modelListOptionalChip => '選用';
+
+  @override
+  String get modelListAutoPending => '將自動下載';
+
+  @override
+  String get modelListAutoIntro =>
+      '必要模型由 App 依裝置與文件語言自動安裝、更新與選用，不需要手動設定。標示「選用」的是容量較大的增強模型，可自行決定是否下載。';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return '$languages段落（約占全文 $percent%）由「$model」判讀。';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return '$languages段落（$count 個區塊）沒有適用的模型，本引擎未判讀、不計入分數。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7435,7 +7488,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get modelListAutoSelectSubtitle => '每份文件依语言、文体与实测表现选用；改为手动后可锁定其中一个';
 
   @override
-  String get modelListAutoChip => '自动';
+  String get modelListAutoChip => '自动安装';
 
   @override
   String get modelListPinnedChip => '已锁定';
@@ -7798,6 +7851,59 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get proOneTimeNote => '一次性付款，由你的 Apple ID 扣款，非订阅制。';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return '正在自动下载分析模型（$done/$total）：$name';
+  }
+
+  @override
+  String get modelCellularPromptTitle => '使用移动网络下载模型？';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'App 需要下载约 $size 的分析模型，下载后即可离线使用。当前使用的是移动网络，要现在下载，还是等连上 Wi‑Fi 再自动下载？';
+  }
+
+  @override
+  String get modelCellularPromptNow => '现在下载';
+
+  @override
+  String get modelCellularPromptWait => '等 Wi‑Fi';
+
+  @override
+  String get modelOptionalPromptTitle => '下载增强模型？';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '「$name」（$size）可提升这类文件的判读准确度。会在后台下载，不影响这次分析；之后也可以在模型页下载。';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => '下载';
+
+  @override
+  String get modelOptionalPromptSkip => '暂不需要';
+
+  @override
+  String get modelListOptionalChip => '选用';
+
+  @override
+  String get modelListAutoPending => '将自动下载';
+
+  @override
+  String get modelListAutoIntro =>
+      '必要模型由 App 根据设备与文件语言自动安装、更新与选用，不需要手动设置。标示「选用」的是容量较大的增强模型，可自行决定是否下载。';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return '$languages段落（约占全文 $percent%）由「$model」判读。';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return '$languages段落（$count 个区块）没有适用的模型，本引擎未判读、不计入分数。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -11333,7 +11439,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get modelListAutoSelectSubtitle => '每份文件依語言、文體與實測表現選用；改為手動後可鎖定其中一顆';
 
   @override
-  String get modelListAutoChip => '自動';
+  String get modelListAutoChip => '自動安裝';
 
   @override
   String get modelListPinnedChip => '已鎖定';
@@ -11696,4 +11802,57 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get proOneTimeNote => '一次性付款，由你的 Apple ID 扣款，非訂閱制。';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return '正在自動下載分析模型（$done/$total）：$name';
+  }
+
+  @override
+  String get modelCellularPromptTitle => '使用行動網路下載模型？';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'App 需要下載約 $size 的分析模型，下載後即可離線使用。目前使用的是行動網路，要現在下載，還是等連上 Wi‑Fi 再自動下載？';
+  }
+
+  @override
+  String get modelCellularPromptNow => '現在下載';
+
+  @override
+  String get modelCellularPromptWait => '等 Wi‑Fi';
+
+  @override
+  String get modelOptionalPromptTitle => '下載增強模型？';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '「$name」（$size）可提升這類文件的判讀準確度。會在背景下載，不影響這次分析；之後也可以在模型頁下載。';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => '下載';
+
+  @override
+  String get modelOptionalPromptSkip => '暫不需要';
+
+  @override
+  String get modelListOptionalChip => '選用';
+
+  @override
+  String get modelListAutoPending => '將自動下載';
+
+  @override
+  String get modelListAutoIntro =>
+      '必要模型由 App 依裝置與文件語言自動安裝、更新與選用，不需要手動設定。標示「選用」的是容量較大的增強模型，可自行決定是否下載。';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return '$languages段落（約占全文 $percent%）由「$model」判讀。';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return '$languages段落（$count 個區塊）沒有適用的模型，本引擎未判讀、不計入分數。';
+  }
 }

@@ -4057,4 +4057,58 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get proOneTimeNote =>
       'ชำระเงินครั้งเดียวผ่าน Apple ID ของคุณ ไม่ใช่การสมัครสมาชิก';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return 'กำลังดาวน์โหลดโมเดลวิเคราะห์อัตโนมัติ ($done/$total): $name';
+  }
+
+  @override
+  String get modelCellularPromptTitle =>
+      'ดาวน์โหลดโมเดลผ่านเครือข่ายมือถือหรือไม่?';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'แอปต้องดาวน์โหลดโมเดลวิเคราะห์ประมาณ $size หลังจากนั้นใช้งานออฟไลน์ได้ ขณะนี้ใช้เครือข่ายมือถือ จะดาวน์โหลดตอนนี้ หรือรอ Wi‑Fi แล้วดาวน์โหลดอัตโนมัติ?';
+  }
+
+  @override
+  String get modelCellularPromptNow => 'ดาวน์โหลดตอนนี้';
+
+  @override
+  String get modelCellularPromptWait => 'รอ Wi‑Fi';
+
+  @override
+  String get modelOptionalPromptTitle => 'ดาวน์โหลดโมเดลเสริมหรือไม่?';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '“$name” ($size) ช่วยเพิ่มความแม่นยำสำหรับเอกสารลักษณะนี้ ดาวน์โหลดเบื้องหลังโดยไม่ทำให้การวิเคราะห์ครั้งนี้ล่าช้า และดาวน์โหลดภายหลังได้ที่หน้าโมเดล';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => 'ดาวน์โหลด';
+
+  @override
+  String get modelOptionalPromptSkip => 'ไม่ใช่ตอนนี้';
+
+  @override
+  String get modelListOptionalChip => 'ไม่บังคับ';
+
+  @override
+  String get modelListAutoPending => 'จะดาวน์โหลดอัตโนมัติ';
+
+  @override
+  String get modelListAutoIntro =>
+      'แอปติดตั้ง อัปเดต และเลือกโมเดลที่จำเป็นให้อัตโนมัติตามอุปกรณ์และภาษาของเอกสาร โมเดลที่ระบุว่า “ไม่บังคับ” เป็นโมเดลเสริมขนาดใหญ่ที่คุณเลือกดาวน์โหลดเองได้';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return 'ย่อหน้าภาษา$languages (ประมาณ $percent% ของข้อความ) วิเคราะห์ด้วย $model';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return 'ย่อหน้าภาษา$languages ($count ช่วง) ไม่มีโมเดลที่เหมาะสม เอนจินนี้จึงไม่ได้ให้คะแนน';
+  }
 }

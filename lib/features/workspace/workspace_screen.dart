@@ -400,24 +400,12 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     final history = context.read<HistoryRepository>();
     final calibration = context.read<CalibrationService>();
     await manager.refreshInstallStates();
-    if (!manager.isInstalled('transformer') && !prefs.modelPromptSuppressed) {
+    // 必要模型由 App 自動安裝；只有容量大、能提升這份文件判讀的選用模型才詢問
+    // 一次，且在背景下載、不擋這次分析。
+    final language = detectLanguage(text);
+    if (!language.isUndetermined) {
       if (!mounted) return;
-      final choice = await showModelDownloadPrompt(context);
-      if (!mounted) return;
-      if (choice == ModelPromptResult.download) {
-        context.push('/models');
-        return;
-      }
-    }
-    if (detectLanguage(text).code == 'zh' &&
-        !manager.isVariantInstalled('transformer', modernChineseDetectorId)) {
-      if (!mounted) return;
-      final choice = await showModernChineseModelPrompt(context);
-      if (!mounted) return;
-      if (choice == ModelPromptResult.download) {
-        context.push('/models');
-        return;
-      }
+      await offerOptionalModelIfUseful(context, language.code);
     }
 
     // 試用結束且未購買專業版（僅 Apple 平台）：導向付費牆，不開始分析。

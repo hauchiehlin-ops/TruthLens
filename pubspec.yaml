@@ -57,6 +57,7 @@ dependencies:
   archive: ^4.0.9
   lucide_icons_flutter: ^3.1.15
   flutter_onnxruntime: ^1.10.0
+  connectivity_plus: ^7.3.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -3700,7 +3700,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Setiap dokumen menggunakan model yang sesuai dengan bahasa, genre dan prestasi terukurnya; mod manual membolehkan anda mengunci satu';
 
   @override
-  String get modelListAutoChip => 'Auto';
+  String get modelListAutoChip => 'Automatik';
 
   @override
   String get modelListPinnedChip => 'Dikunci';
@@ -4086,4 +4086,58 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get proOneTimeNote =>
       'Bayaran sekali yang dicaj ke Apple ID anda. Bukan langganan.';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return 'Memuat turun model analisis secara automatik ($done/$total): $name';
+  }
+
+  @override
+  String get modelCellularPromptTitle =>
+      'Muat turun model melalui data mudah alih?';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'Aplikasi perlu memuat turun kira-kira $size model analisis; selepas itu boleh digunakan luar talian. Anda sedang menggunakan data mudah alih. Muat turun sekarang, atau tunggu Wi‑Fi dan muat turun secara automatik?';
+  }
+
+  @override
+  String get modelCellularPromptNow => 'Muat turun sekarang';
+
+  @override
+  String get modelCellularPromptWait => 'Tunggu Wi‑Fi';
+
+  @override
+  String get modelOptionalPromptTitle => 'Muat turun model dipertingkat?';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '“$name” ($size) meningkatkan ketepatan untuk dokumen seperti ini. Ia dimuat turun di latar belakang dan tidak melambatkan analisis ini. Anda juga boleh memuat turunnya kemudian di halaman Model.';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => 'Muat turun';
+
+  @override
+  String get modelOptionalPromptSkip => 'Bukan sekarang';
+
+  @override
+  String get modelListOptionalChip => 'Pilihan';
+
+  @override
+  String get modelListAutoPending => 'Akan dimuat turun secara automatik';
+
+  @override
+  String get modelListAutoIntro =>
+      'Model yang diperlukan dipasang, dikemas kini dan dipilih secara automatik oleh aplikasi berdasarkan peranti dan bahasa dokumen. Model bertanda “Pilihan” ialah peningkatan bersaiz besar yang boleh anda pilih untuk dimuat turun.';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return 'Petikan dalam $languages (kira-kira $percent% teks) dibaca oleh $model.';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return 'Petikan dalam $languages ($count blok) tiada model yang sesuai, jadi enjin ini tidak menilainya.';
+  }
 }

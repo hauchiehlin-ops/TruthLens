@@ -3702,7 +3702,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Для каждого документа выбирается модель по языку, жанру и измеренной точности; в ручном режиме можно закрепить одну';
 
   @override
-  String get modelListAutoChip => 'Авто';
+  String get modelListAutoChip => 'Автоматически';
 
   @override
   String get modelListPinnedChip => 'Закреплено';
@@ -4096,4 +4096,58 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get proOneTimeNote => 'Разовый платёж с вашего Apple ID. Не подписка.';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return 'Автоматическая загрузка моделей анализа ($done/$total): $name';
+  }
+
+  @override
+  String get modelCellularPromptTitle =>
+      'Загрузить модели через мобильную сеть?';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'Приложению нужно загрузить около $size моделей анализа, после этого оно работает офлайн. Сейчас используется мобильная сеть. Загрузить сейчас или дождаться Wi‑Fi и загрузить автоматически?';
+  }
+
+  @override
+  String get modelCellularPromptNow => 'Загрузить сейчас';
+
+  @override
+  String get modelCellularPromptWait => 'Дождаться Wi‑Fi';
+
+  @override
+  String get modelOptionalPromptTitle => 'Загрузить расширенную модель?';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '«$name» ($size) повышает точность для подобных документов. Загрузка идёт в фоне и не задерживает этот анализ. Позже модель можно загрузить и на странице моделей.';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => 'Загрузить';
+
+  @override
+  String get modelOptionalPromptSkip => 'Не сейчас';
+
+  @override
+  String get modelListOptionalChip => 'Необязательно';
+
+  @override
+  String get modelListAutoPending => 'Будет загружено автоматически';
+
+  @override
+  String get modelListAutoIntro =>
+      'Необходимые модели приложение устанавливает, обновляет и выбирает автоматически — с учётом устройства и языка документа. Модели с пометкой «Необязательно» — более крупные улучшения, которые можно загрузить по желанию.';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return 'Фрагменты на языке $languages (около $percent% текста) проанализированы моделью $model.';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return 'Для фрагментов на языке $languages ($count блоков) нет подходящей модели, поэтому этот модуль их не оценивал.';
+  }
 }

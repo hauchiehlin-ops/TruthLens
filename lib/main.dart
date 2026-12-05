@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import 'app/router.dart';
 import 'app/theme.dart';
+import 'core/detection/model_auto_installer.dart';
 import 'core/detection/model_catalog_service.dart';
 import 'core/detection/model_manager.dart';
 import 'core/detection/model_provisioner.dart';
@@ -40,10 +41,12 @@ Future<void> main() async {
   ]);
   await modelManager.refreshInstallStates();
 
-  // 首次啟動且核心偵測模型未安裝時「提示」而不是「攔截」：一律先進首頁，
-  // 讓使用者看到自己要用的東西，再由首頁詢問是否前往模型頁。
-  final needsModelPrompt =
-      !prefs.firstRunHandled && !modelManager.isInstalled('transformer');
+  // 必要模型由 App 自動下載與更新，使用者不必挑選；首頁啟動後在背景進行。
+  final installer = ModelAutoInstaller(
+    modelManager: modelManager,
+    catalogService: catalogService,
+    prefs: prefs,
+  );
 
   runApp(
     OmniTraceApp(
@@ -53,7 +56,7 @@ Future<void> main() async {
       calibration: calibration,
       entitlement: entitlement,
       initialLocation: '/',
-      promptModelOnFirstRun: needsModelPrompt,
+      installer: installer,
     ),
   );
 }
@@ -66,8 +69,8 @@ class OmniTraceApp extends StatelessWidget {
   final EntitlementService entitlement;
   final String initialLocation;
 
-  /// 首次啟動且尚未安裝偵測模型：首頁顯示一次性提示，詢問是否前往模型頁。
-  final bool promptModelOnFirstRun;
+  /// 自動安裝與更新模型；測試可不提供。
+  final ModelAutoInstaller? installer;
 
   const OmniTraceApp({
     super.key,
@@ -77,14 +80,13 @@ class OmniTraceApp extends StatelessWidget {
     required this.calibration,
     required this.entitlement,
     required this.initialLocation,
-    this.promptModelOnFirstRun = false,
+    this.installer,
   });
 
   @override
   Widget build(BuildContext context) {
     final router = createRouter(
       initialLocation: initialLocation,
-      promptModelOnFirstRun: promptModelOnFirstRun,
       entitlement: entitlement,
     );
     return MultiProvider(
@@ -95,6 +97,7 @@ class OmniTraceApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: entitlement),
         Provider.value(value: provisioner),
         Provider.value(value: provisioner.catalogService),
+        if (installer != null) ChangeNotifierProvider.value(value: installer!),
         Provider(
           create: (_) => EnsembleOrchestrator(modelManager: modelManager),
         ),

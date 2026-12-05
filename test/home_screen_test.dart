@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -6,6 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:omnitrace/core/detection/device_capabilities.dart';
+import 'package:omnitrace/core/detection/model_auto_installer.dart';
 import 'package:omnitrace/core/detection/model_catalog_service.dart';
 import 'package:omnitrace/core/detection/model_manager.dart';
 import 'package:omnitrace/core/detection/model_provisioner.dart';
@@ -75,65 +79,28 @@ void main() {
     },
   );
 
-  testWidgets('首次啟動先進主畫面，提示內直接列出待下載模型並預先勾選', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(1400, 900));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    SharedPreferences.setMockInitialValues({});
-    final prefs = PreferencesService();
-    await prefs.load();
-    expect(prefs.firstRunHandled, isFalse);
-
-    await tester.pumpWidget(_testApp(prefs, promptModelOnFirstRun: true));
-    await _pumpUntilPromptLoaded(tester);
-
-    // 主畫面必須已經在後面渲染——提示是覆蓋層，不是攔截頁。
-    expect(find.text('Analysis telemetry'), findsOneWidget);
-    expect(find.text('Add a detection model?'), findsOneWidget);
-    expect(find.text('Models to download'), findsOneWidget);
-
-    // 首次啟動的使用者不知道哪些 role 必要，所以清單要預先勾好核心模型；
-    final tiles = tester
-        .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
-        .toList();
-    expect(tiles, isNotEmpty);
-    expect(
-      find.textContaining('Gemma 2'),
-      findsNothing,
-      reason: 'App 版不提供端上 LLM，不得列入下載清單',
-    );
-    expect(
-      tiles.where((t) => t.value == true),
-      isNotEmpty,
-      reason: '核心偵測模型應預先勾選，否則清單等於要使用者自己認',
-    );
-  });
-
-  testWidgets('取消時說明之後自行下載的路徑，而不是靜默關閉', (tester) async {
+  testWidgets('行動網路下有必要模型待下載時只詢問一次，不讓使用者挑模型', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     SharedPreferences.setMockInitialValues({});
     final prefs = PreferencesService();
     await prefs.load();
 
-    await tester.pumpWidget(_testApp(prefs, promptModelOnFirstRun: true));
-    await _pumpUntilPromptLoaded(tester);
+    await tester.pumpWidget(_testApp(prefs, network: NetworkKind.cellular));
+    await _pumpUntil(tester, () => find.byType(AlertDialog).evaluate().isNotEmpty);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Add a detection model?'), findsNothing);
-    expect(find.text('Downloading models later'), findsOneWidget);
-    // 只說「可以稍後下載」而不說去哪，等於要使用者自己在設定裡翻找。
-    expect(find.textContaining('AI Model Management'), findsOneWidget);
-
-    await tester.tap(find.text('Got it'));
-    await tester.pumpAndSettle();
+    // 主畫面已在後面渲染——提示是覆蓋層，不是攔截頁。
     expect(find.text('Analysis telemetry'), findsOneWidget);
-    // 婉拒也算處理過：下次啟動不再打擾。
-    expect(prefs.firstRunHandled, isTrue);
+    expect(find.byType(CheckboxListTile), findsNothing,
+        reason: '模型由 App 自動決定，不得要使用者勾選');
+
+    await tester.tap(find.byType(TextButton).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(prefs.cellularModelDownloadAllowed, isFalse);
   });
 
-  testWidgets('未要求提示時首次啟動不出現任何對話框', (tester) async {
+  testWidgets('沒有自動安裝器時首次啟動不出現任何對話框', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     SharedPreferences.setMockInitialValues({});
@@ -148,17 +115,11 @@ void main() {
   });
 }
 
-/// 等首次啟動提示把清單載出來。
-///
-/// 這裡不能用 pumpAndSettle：內容備妥前畫面上是 CircularProgressIndicator，
-/// 它每一幀都排下一幀，而 pumpAndSettle 的內圈不讓出真正的事件迴圈——
-/// DeviceCapabilities 那次 MethodChannel 往返的回覆因此永遠抵達不了，
-/// 結果是穩定逾時而不是穩定通過。runAsync 才會真的推進真實的非同步。
-Future<void> _pumpUntilPromptLoaded(WidgetTester tester) async {
+/// 推進真實的非同步（asset 讀取、MethodChannel 回覆）直到條件成立。
+/// pumpAndSettle 的內圈不讓出真正的事件迴圈，所以要搭配 runAsync。
+Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40; i++) {
-    if (find.byType(CheckboxListTile).evaluate().isNotEmpty) return;
-    // runAsync 讓真正的非同步（asset 讀取、MethodChannel 回覆）推進，
-    // pump 才把回來的結果畫成一幀——只做其中一樣都會停在載入中。
+    if (done()) return;
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
@@ -166,10 +127,7 @@ Future<void> _pumpUntilPromptLoaded(WidgetTester tester) async {
   }
 }
 
-Widget _testApp(
-  PreferencesService prefs, {
-  bool promptModelOnFirstRun = false,
-}) {
+Widget _testApp(PreferencesService prefs, {NetworkKind? network}) {
   // 明確共用同一組實例：catalog 若沒拿到 MockClient 就會去打真實網路
   // （8 秒逾時），首次啟動提示的載入時間會跟著變成不可預測。
   final modelManager = _FakeModelManager();
@@ -187,6 +145,21 @@ Widget _testApp(
       ChangeNotifierProvider<ModelManager>.value(value: modelManager),
       Provider.value(value: catalogService),
       Provider.value(value: provisioner),
+      if (network != null)
+        ChangeNotifierProvider<ModelAutoInstaller?>.value(
+          value: ModelAutoInstaller(
+            modelManager: modelManager,
+            catalogService: catalogService,
+            prefs: prefs,
+            network: _FixedNetwork(network),
+            detectDevice: () async => DeviceCapabilities(
+              totalRamMb: 16384,
+              processors: 8,
+              platform: 'ios',
+              ramMeasured: true,
+            ),
+          ),
+        ),
     ],
     child: MaterialApp(
       locale: const Locale('en'),
@@ -197,15 +170,29 @@ Widget _testApp(
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: HomeScreen(promptModelOnFirstRun: promptModelOnFirstRun),
+      home: const HomeScreen(),
     ),
   );
 }
 
 class _FakeModelManager extends ModelManager {
   _FakeModelManager()
-    : super(client: MockClient((_) async => http.Response('', 404)));
+    : super(
+        client: MockClient((_) async => http.Response('', 404)),
+        modelsDir: Directory.systemTemp.createTempSync('truthlens_home_'),
+      );
 
   @override
   Future<void> checkForUpdates(ModelCatalogService catalogService) async {}
+}
+
+class _FixedNetwork implements NetworkProbe {
+  final NetworkKind kind;
+  _FixedNetwork(this.kind);
+
+  @override
+  Future<NetworkKind> current() async => kind;
+
+  @override
+  Stream<NetworkKind> get changes => const Stream.empty();
 }

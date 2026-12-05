@@ -3675,7 +3675,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Each document uses the model that fits its language, genre and measured performance; switch to manual to pin one';
 
   @override
-  String get modelListAutoChip => 'Auto';
+  String get modelListAutoChip => 'Automatic';
 
   @override
   String get modelListPinnedChip => 'Pinned';
@@ -4065,4 +4065,57 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get proOneTimeNote =>
       'One-time payment charged to your Apple ID. Not a subscription.';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return 'Downloading analysis models automatically ($done/$total): $name';
+  }
+
+  @override
+  String get modelCellularPromptTitle => 'Download models over cellular?';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'The app needs to download about $size of analysis models; after that it works offline. You are on a cellular connection. Download now, or wait for Wi‑Fi and download automatically?';
+  }
+
+  @override
+  String get modelCellularPromptNow => 'Download now';
+
+  @override
+  String get modelCellularPromptWait => 'Wait for Wi‑Fi';
+
+  @override
+  String get modelOptionalPromptTitle => 'Download an enhanced model?';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '“$name” ($size) improves accuracy for documents like this one. It downloads in the background and does not delay this analysis. You can also download it later on the Models page.';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => 'Download';
+
+  @override
+  String get modelOptionalPromptSkip => 'Not now';
+
+  @override
+  String get modelListOptionalChip => 'Optional';
+
+  @override
+  String get modelListAutoPending => 'Will download automatically';
+
+  @override
+  String get modelListAutoIntro =>
+      'Required models are installed, updated and chosen by the app automatically, based on your device and each document’s language. Models marked “Optional” are larger enhancements you can choose to download.';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return '$languages passages (about $percent% of the text) were read by $model.';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return '$languages passages ($count chunks) have no suitable model installed, so this engine did not score them.';
+  }
 }

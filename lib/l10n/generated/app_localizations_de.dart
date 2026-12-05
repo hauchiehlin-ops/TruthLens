@@ -3716,7 +3716,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jedes Dokument nutzt das Modell, das zu Sprache, Textsorte und gemessener Leistung passt; manuell lässt sich eines festlegen';
 
   @override
-  String get modelListAutoChip => 'Auto';
+  String get modelListAutoChip => 'Automatisch';
 
   @override
   String get modelListPinnedChip => 'Festgelegt';
@@ -4109,4 +4109,57 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get proOneTimeNote =>
       'Einmalzahlung über deine Apple-ID. Kein Abonnement.';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return 'Analysemodelle werden automatisch geladen ($done/$total): $name';
+  }
+
+  @override
+  String get modelCellularPromptTitle => 'Modelle über Mobilfunk laden?';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'Die App muss etwa $size Analysemodelle laden; danach funktioniert sie offline. Sie sind über Mobilfunk verbunden. Jetzt laden oder auf WLAN warten und dann automatisch laden?';
+  }
+
+  @override
+  String get modelCellularPromptNow => 'Jetzt laden';
+
+  @override
+  String get modelCellularPromptWait => 'Auf WLAN warten';
+
+  @override
+  String get modelOptionalPromptTitle => 'Erweitertes Modell laden?';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '„$name“ ($size) verbessert die Genauigkeit bei Dokumenten wie diesem. Der Download läuft im Hintergrund und verzögert diese Analyse nicht. Sie können es auch später auf der Modellseite laden.';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => 'Laden';
+
+  @override
+  String get modelOptionalPromptSkip => 'Nicht jetzt';
+
+  @override
+  String get modelListOptionalChip => 'Optional';
+
+  @override
+  String get modelListAutoPending => 'Wird automatisch geladen';
+
+  @override
+  String get modelListAutoIntro =>
+      'Erforderliche Modelle werden von der App je nach Gerät und Dokumentsprache automatisch installiert, aktualisiert und ausgewählt. Als „Optional“ markierte Modelle sind größere Erweiterungen, die Sie selbst laden können.';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return '$languages Abschnitte (etwa $percent % des Textes) wurden mit $model gelesen.';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return 'Für $languages Abschnitte ($count Blöcke) ist kein geeignetes Modell installiert; diese Engine hat sie nicht bewertet.';
+  }
 }

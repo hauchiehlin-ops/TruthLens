@@ -417,31 +417,6 @@ class ModelManager extends ChangeNotifier {
     return p.join((await _modelsDir()).path, installed!.tokenizerFileName!);
   }
 
-  /// 切換使用中變體（應用程式運行前可自由更換模型）
-  /// 鎖定 [variantId]：此後該角色優先使用它，路由只在它不適用時才改選
-  Future<void> setActive(String role, String variantId) async {
-    final r = _roles[role];
-    if (r == null || !r.installed.containsKey(variantId)) return;
-    _roles[role] = r.copyWith(
-      activeVariantId: variantId,
-      manualSelection: true,
-    );
-    await _persist();
-    notifyListeners();
-  }
-
-  /// 回到自動：每份文件依語言、文體與實測表現選模型
-  Future<void> setAutoSelect(String role) async {
-    final r = _roles[role];
-    if (r == null || !r.manualSelection) return;
-    _roles[role] = r.copyWith(manualSelection: false);
-    await _persist();
-    notifyListeners();
-  }
-
-  /// 該角色是否由使用者鎖定變體
-  bool isManualSelection(String role) => _roles[role]?.manualSelection ?? false;
-
   Future<String> repairActiveVariant(String role, AppLocalizations l10n) async {
     final active = activeVariant(role);
     if (active == null) {
@@ -483,7 +458,10 @@ class ModelManager extends ChangeNotifier {
   bool hasUpdate(String role, ModelVariant catalogVariant) {
     final installed = _roles[role]?.installed[catalogVariant.id];
     if (installed == null) return false;
-    // 正規化版本號（將 1.0.0 與 1.0 視為相同）
+    final a = installed.sha256?.toLowerCase();
+    final b = catalogVariant.sha256?.toLowerCase();
+    if (a != null && b != null) return a != b;
+    // 舊安裝紀錄沒有雜湊時退回比對版本號（將 1.0.0 與 1.0 視為相同）
     final v1 = installed.version.replaceAll('.0', '');
     final v2 = catalogVariant.version.replaceAll('.0', '');
     return v1 != v2;
@@ -543,18 +521,22 @@ class ModelManager extends ChangeNotifier {
       if (variant.tokenizerUrl != null) {
         tokenizerFileName = '${role}__${variant.id}.tokenizer.json';
         final tokFile = File(p.join(dir.path, tokenizerFileName));
-        if (tokFile.existsSync()) await tokFile.delete();
-        await _streamDownload(variant.tokenizerUrl!, tokFile);
+        // 先下載到暫存檔、驗證後才替換：自動更新失敗時舊版仍完整可用
+        final tokTmp = File('${tokFile.path}.part');
+        if (tokTmp.existsSync()) await tokTmp.delete();
+        await _streamDownload(variant.tokenizerUrl!, tokTmp);
 
         // 驗證 Tokenizer JSON 檔格式完整性
         try {
-          final content = await tokFile.readAsString();
+          final content = await tokTmp.readAsString();
           jsonDecode(content);
         } catch (e) {
-          if (tokFile.existsSync()) await tokFile.delete();
+          if (tokTmp.existsSync()) await tokTmp.delete();
           if (tmp.existsSync()) await tmp.delete();
           throw FormatException('下載之 Tokenizer JSON 格式不完整或網路斷傳: $e');
         }
+        if (tokFile.existsSync()) await tokFile.delete();
+        await tokTmp.rename(tokFile.path);
       }
 
       if (target.existsSync()) await target.delete();
@@ -572,6 +554,8 @@ class ModelManager extends ChangeNotifier {
         aiEvidenceThreshold: variant.aiEvidenceThreshold,
         version: variant.version,
         sizeBytes: variant.sizeBytes,
+        // 記下雜湊：之後 catalog 換了檔案（sha256 不同）才算真正需要更新
+        sha256: variant.sha256,
         // 安裝當下記下推論所需的額外輸入規格與語言涵蓋，
         // 執行期不必再抓 catalog——離線也要能正確路由
         runtimeJson: variant.runtimeJson,

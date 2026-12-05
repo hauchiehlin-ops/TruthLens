@@ -9,13 +9,11 @@ import '../../core/detection/model_provisioner.dart';
 import '../../core/detection/model_display_names.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// 共用的模型選項清單：每個 role 列出所有變體，標示硬體推薦、安裝與使用中狀態，
-/// 提供下載 / 刪除 / 更新 / 鎖定使用 / 查看模型頁面。
+/// 模型清單（設定的模型頁）：列出各角色的模型與安裝狀態。
 ///
-/// 預設為「自動選擇」：每份文件依語言、文體與實測表現挑模型，使用者不必知道
-/// 哪顆適合哪種文件。手動鎖定是進階選項——按下「鎖定使用」或關掉自動開關才會
-/// 進入，並且隨時可以切回自動。
-/// 供首次啟動引導與設定的模型管理頁共用。
+/// 必要模型由 [ModelAutoInstaller] 自動安裝、更新，分析時依文件語言與文體自動
+/// 選用，使用者不能也不必手動挑選或鎖定。只有標為選用（容量大、效能較佳）的
+/// 增強模型提供下載與刪除按鈕。
 class ModelOptionsList extends StatelessWidget {
   final List<ProvisionPlan> plans;
   const ModelOptionsList({super.key, required this.plans});
@@ -64,8 +62,19 @@ class ModelOptionsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
-      children: [for (final plan in plans) _roleSection(context, plan)],
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+          child: Text(
+            l10n.modelListAutoIntro,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        for (final plan in plans) _roleSection(context, plan),
+      ],
     );
   }
 
@@ -100,52 +109,11 @@ class ModelOptionsList extends StatelessWidget {
                 ),
               ],
             ),
-            if (_routesAutomatically(plan.role))
-              _AutoSelectSwitch(role: plan.role),
             const SizedBox(height: 10),
             for (final v in plan.variants) _VariantTile(plan: plan, variant: v),
           ],
         ),
       ),
-    );
-  }
-}
-
-/// 會依文件逐份挑選變體的角色；LLM 只負責報告文字，不參與路由
-bool _routesAutomatically(String role) =>
-    role == 'transformer' || role == 'statistical' || role == 'adversarial';
-
-class _AutoSelectSwitch extends StatelessWidget {
-  final String role;
-  const _AutoSelectSwitch({required this.role});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Consumer<ModelManager>(
-      builder: (context, manager, _) {
-        final installed = manager.installedVariants(role);
-        final manual = manager.isManualSelection(role);
-        return SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          value: !manual,
-          title: Text(l10n.modelListAutoSelectTitle),
-          subtitle: Text(l10n.modelListAutoSelectSubtitle),
-          // 關掉自動＝鎖定目前的預設；沒有已安裝模型時沒有東西可鎖
-          onChanged: installed.isEmpty
-              ? null
-              : (auto) {
-                  if (auto) {
-                    manager.setAutoSelect(role);
-                  } else {
-                    final active =
-                        manager.activeVariant(role) ?? installed.first;
-                    manager.setActive(role, active.variantId);
-                  }
-                },
-        );
-      },
     );
   }
 }
@@ -169,17 +137,14 @@ class _VariantTile extends StatelessWidget {
       builder: (context, manager, _) {
         final rs = manager.roleState(plan.role);
         final installed = manager.isVariantInstalled(plan.role, variant.id);
-        final isActive = rs?.activeVariantId == variant.id;
-        final manual = rs?.manualSelection ?? false;
-        final routed = _routesAutomatically(plan.role);
+        final isActive = installed;
+        final optional = variant.installPolicy == InstallPolicy.optional;
         final downloadingThis =
             rs?.transientState == InstallState.downloading &&
             rs?.downloadingVariantId == variant.id;
         final failedThis =
             rs?.transientState == InstallState.failed &&
             rs?.downloadingVariantId == variant.id;
-        final hasUpdate = installed && manager.hasUpdate(plan.role, variant);
-        final recommended = plan.isRecommended(variant);
         final scheme = Theme.of(context).colorScheme;
 
         return Container(
@@ -192,8 +157,6 @@ class _VariantTile extends StatelessWidget {
             border: Border.all(
               color: isActive
                   ? scheme.primary
-                  : recommended
-                  ? scheme.primary.withValues(alpha: 0.45)
                   : scheme.outlineVariant,
               width: isActive ? 2 : 1,
             ),
@@ -210,33 +173,17 @@ class _VariantTile extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
-                  if (isActive)
-                    Chip(
-                      avatar: Icon(
-                        routed && manual
-                            ? LucideIcons.pin
-                            : LucideIcons.checkCircle,
-                        size: 16,
-                      ),
-                      // 自動模式下「使用中」只是語言不明時的預設，不是每份文件
-                      // 都用它；照實標成「預設」，避免使用者以為已被鎖定
-                      label: Text(
-                        !routed
-                            ? l10n.modelListActiveChip
-                            : manual
-                            ? l10n.modelListPinnedChip
-                            : l10n.modelListDefaultChip,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                    )
-                  else if (recommended)
-                    Chip(
-                      label: Text(l10n.modelListRecommendedChip),
-                      visualDensity: VisualDensity.compact,
-                      backgroundColor: Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.15),
+                  Chip(
+                    avatar: installed
+                        ? const Icon(LucideIcons.checkCircle, size: 16)
+                        : null,
+                    label: Text(
+                      optional
+                          ? l10n.modelListOptionalChip
+                          : l10n.modelListAutoChip,
                     ),
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ],
               ),
               const SizedBox(height: 2),
@@ -284,9 +231,7 @@ class _VariantTile extends StatelessWidget {
                   manager,
                   l10n,
                   installed: installed,
-                  isActive: isActive,
-                  pinned: isActive && (manual || !routed),
-                  hasUpdate: hasUpdate,
+                  optional: optional,
                   failed: failedThis,
                   error: rs?.error,
                 ),
@@ -302,9 +247,7 @@ class _VariantTile extends StatelessWidget {
     ModelManager manager,
     AppLocalizations l10n, {
     required bool installed,
-    required bool isActive,
-    required bool pinned,
-    required bool hasUpdate,
+    required bool optional,
     required bool failed,
     String? error,
   }) {
@@ -316,7 +259,14 @@ class _VariantTile extends StatelessWidget {
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (!installed && variant.isDownloadable)
+        // 必要模型：自動下載，不提供按鈕
+        if (!installed && variant.isDownloadable && !optional && fits)
+          Text(
+            l10n.modelListAutoPending,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        // 選用增強模型：由使用者決定是否下載
+        if (!installed && variant.isDownloadable && optional)
           FilledButton.tonalIcon(
             onPressed: () =>
                 provisioner.downloadVariant(plan.role, variant, l10n: l10n),
@@ -329,29 +279,7 @@ class _VariantTile extends StatelessWidget {
           ),
         if (!installed && !variant.isDownloadable)
           Chip(label: Text(l10n.modelListComingSoonChip)),
-        if (installed && !pinned)
-          OutlinedButton.icon(
-            onPressed: () => manager.setActive(plan.role, variant.id),
-            icon: Icon(
-              _routesAutomatically(plan.role)
-                  ? LucideIcons.pin
-                  : LucideIcons.arrowLeftRight,
-              size: 18,
-            ),
-            label: Text(
-              _routesAutomatically(plan.role)
-                  ? l10n.modelListPinButton
-                  : l10n.modelListSetActiveButton,
-            ),
-          ),
-        if (hasUpdate)
-          FilledButton.tonalIcon(
-            onPressed: () =>
-                provisioner.downloadVariant(plan.role, variant, l10n: l10n),
-            icon: Icon(LucideIcons.download, size: 18),
-            label: Text(l10n.modelListUpdateButton),
-          ),
-        if (installed)
+        if (installed && optional)
           IconButton(
             icon: Icon(LucideIcons.trash),
             tooltip: l10n.modelListDeleteTooltip,

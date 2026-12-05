@@ -140,7 +140,7 @@ void main() {
     });
   });
 
-  test('多變體並存並可切換使用中', () async {
+  test('多變體並存；刪除使用中變體會改用其餘變體', () async {
     await manager.downloadVariant(
       'transformer',
       _variant('a', url: 'https://x/a.onnx'),
@@ -152,21 +152,6 @@ void main() {
 
     expect(manager.installedVariants('transformer').length, 2);
     expect(manager.activeVariant('transformer')?.variantId, 'a'); // 首個
-
-    await manager.setActive('transformer', 'b');
-    expect(manager.activeVariant('transformer')?.variantId, 'b');
-  });
-
-  test('刪除使用中變體會改用其餘變體', () async {
-    await manager.downloadVariant(
-      'transformer',
-      _variant('a', url: 'https://x/a.onnx'),
-    );
-    await manager.downloadVariant(
-      'transformer',
-      _variant('b', url: 'https://x/b.onnx'),
-    );
-    await manager.setActive('transformer', 'a');
 
     await manager.removeVariant('transformer', 'a');
 

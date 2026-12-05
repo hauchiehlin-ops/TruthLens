@@ -1590,5 +1590,19 @@
   "proRestoreSuccess": "Pembelian dipulihkan. Pro aktif.",
   "proRestoreNone": "Tidak ditemukan pembelian Pro sebelumnya untuk Apple ID ini.",
   "proRestoreFailed": "Tidak dapat memulihkan pembelian. Periksa koneksi dan Apple ID Anda, lalu coba lagi.",
-  "proOneTimeNote": "Pembayaran satu kali yang ditagihkan ke Apple ID Anda. Bukan langganan."
+  "proOneTimeNote": "Pembayaran satu kali yang ditagihkan ke Apple ID Anda. Bukan langganan.",
+  "modelAutoDownloadingBanner": "Mengunduh model analisis secara otomatis ({done}/{total}): {name}",
+  "modelCellularPromptTitle": "Unduh model melalui data seluler?",
+  "modelCellularPromptBody": "Aplikasi perlu mengunduh sekitar {size} model analisis; setelah itu dapat dipakai offline. Anda sedang memakai data seluler. Unduh sekarang, atau tunggu Wi‑Fi dan unduh otomatis?",
+  "modelCellularPromptNow": "Unduh sekarang",
+  "modelCellularPromptWait": "Tunggu Wi‑Fi",
+  "modelOptionalPromptTitle": "Unduh model yang ditingkatkan?",
+  "modelOptionalPromptBody": "“{name}” ({size}) meningkatkan akurasi untuk dokumen seperti ini. Diunduh di latar belakang dan tidak menunda analisis ini. Anda juga dapat mengunduhnya nanti di halaman Model.",
+  "modelOptionalPromptDownload": "Unduh",
+  "modelOptionalPromptSkip": "Nanti saja",
+  "modelListOptionalChip": "Opsional",
+  "modelListAutoPending": "Akan diunduh otomatis",
+  "modelListAutoIntro": "Model yang diperlukan dipasang, diperbarui, dan dipilih otomatis oleh aplikasi berdasarkan perangkat dan bahasa dokumen. Model bertanda “Opsional” adalah peningkatan berukuran besar yang dapat Anda pilih untuk diunduh.",
+  "engineSegmentRouted": "Bagian berbahasa {languages} (sekitar {percent}% teks) dibaca oleh {model}.",
+  "engineSegmentUncovered": "Bagian berbahasa {languages} ({count} blok) tidak memiliki model yang sesuai, sehingga mesin ini tidak menilainya."
 }

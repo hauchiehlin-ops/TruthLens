@@ -9,7 +9,7 @@
 
 | 子項 | 狀態 | 說明 |
 | :--- | :--- | :--- |
-| A. Transformer 分類器 | ✅ | `flutter_onnxruntime`（ORT 1.28）端上推論，原生背景執行緒；WordPiece＋RoBERTa BPE tokenizer。可選模型：英文偵測器（可商用重訓）、`aigc-detector-zhv3`（中文）。中文自訓偵測器待方案 B 重訓 |
+| A. Transformer 分類器 | ✅ | `flutter_onnxruntime`（ORT 1.28）端上推論，原生背景執行緒；WordPiece＋RoBERTa BPE tokenizer。模型：英文偵測器（可商用重訓）、`aigc-detector-zhv3`（中文），自動安裝。混合語言文件逐段路由：各語言段落用各自的模型，沒有適用模型的語言段落不計分並在報告註明。中文自訓偵測器待方案 B 重訓 |
 | B. 統計分析 | ✅ | Burstiness／TTR／Entropy 啟發式；已安裝困惑度模型（DistilGPT2、Qwen2.5-0.5B）時納入真 Perplexity，門檻依「模型 × 語言」查表 |
 | C. 風格特徵 | 🟡 | 規則式特徵庫（過渡詞、句式重複等）＋英文詞彙 SVM（DACTYL＋MAGE 重訓）。中文字元 SVM 不可商用已移除，待方案 B 重訓；XGBoost 未加入 |
 | D. 對抗防禦 | 🟡 | 英文改寫偵測（`omnitrace-en-adversarial-commercial-int8`，RAID＋DACTYL 重訓）需下載才啟用，未安裝時回報 unavailable；中文版待方案 B 重訓 |
@@ -41,7 +41,7 @@
 | :--- | :--- |
 | SQLite 歷史紀錄 | ✅（Windows 用 sqflite_common_ffi） |
 | 偏好設定 | ✅ |
-| 模型管理（選擇性下載、HTTP 206 續傳、sha256、多變體、硬體選型、更新／刪除／切換） | ✅ 存於 Application Support，排除於備份 |
+| 模型管理（自動安裝與更新、HTTP 206 續傳、sha256、多變體、硬體選型） | ✅ 必要模型首次啟動自動下載（行動網路先問一次），catalog 換檔即自動更新；只有大型增強模型（Qwen）在分析相關文件時詢問一次。使用者不必挑模型。存於 Application Support，排除於備份 |
 | 匯出（PDF／CSV／JSON／PNG 摘要卡） | ✅ |
 | 自訂 ONNX 模型匯入 | 🟡 `ModelManager.importLocalModel` 與測試存在，目前沒有 UI 入口 |
 

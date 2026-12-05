@@ -52,7 +52,7 @@ assets/templates/ # 報告版面模板
 - **模型下載**：HTTP 206 Partial Content 續傳支援（斷點重連）
 - **UI 佈局**：InputScreen 主區 + endDrawer 設定面板（取代專用設定頁）
 - **版本號**：AppBar 標題內顯示（TruthLens v${displayVersion}）
-- 模型選擇性下載（公開倉庫 `hauchiehlin-ops/TruthLens-models` 的 Releases 直連 + sha256 驗證；遠端 catalog 也在該倉庫，只放可商用模型。程式碼倉庫上架後改 private），存於 Application Support 並排除於備份（準則 2.23）；未下載時 App 仍可用內建小模型與啟發式引擎完整分析
+- 模型自動安裝與更新（使用者不挑模型；catalog 每個變體標 `install: auto|optional`，auto 首次啟動自動下載、optional 的大型增強模型才詢問；公開倉庫 `hauchiehlin-ops/TruthLens-models` 的 Releases 直連 + sha256 驗證；遠端 catalog 也在該倉庫，只放可商用模型。程式碼倉庫上架後改 private），存於 Application Support 並排除於備份（準則 2.23）；未下載時 App 仍可用內建小模型與啟發式引擎完整分析
 - 隱私權政策／支援網址：`https://universal-flow.net/<產品代號>/<語系>/privacy|support`（見 `lib/app/app_links.dart`）
 - 效能目標：500 字 < 5 秒、冷啟動 < 3 秒、記憶體峰值 < 2GB
 

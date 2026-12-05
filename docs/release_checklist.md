@@ -25,7 +25,7 @@
 - ✅ 分析：四引擎集成投票（Transformer 40／統計 25／風格 20／對抗 15），不可用引擎自動重分配權重；ESL 修正
 - ✅ 報告：確定性模板（`ReportComposer`），逐句理由；匯出 PDF／CSV／JSON／PNG 摘要卡
 - ✅ 歷史：本機 SQLite
-- ✅ 模型管理：選擇性下載（GitHub Releases、HTTP 206 續傳、sha256 驗證），未下載時用內建小模型與啟發式引擎完整分析
+- ✅ 模型管理：必要模型自動下載與更新（GitHub Releases、HTTP 206 續傳、sha256 驗證；行動網路先問一次），使用者不必挑模型；大型增強模型才詢問。未下載完成時用內建小模型與啟發式引擎完整分析
 - ✅ 系統 OCR：Vision（iOS／iPadOS／macOS）、ML Kit（Android）、Windows.Media.Ocr（Windows）
 - ✅ 已移除端上 LLM、遠端 LLM、Web 版
 - 🟡 收費（Apple 平台）：StoreKit 2 已實作，尚未在 Sandbox／TestFlight 驗證，見第 3 節
@@ -68,7 +68,7 @@
   - 連線只送版本號、網址、DOI，不與使用者身分連結
   - 送審前請再核對所有第三方套件
 - ✅ 出口合規（加密）：只使用 HTTPS，可申報豁免。iOS 與 macOS 的 Info.plist 皆已設 `ITSAppUsesNonExemptEncryption` = NO
-- ⬜ 審核備註：說明 App 離線運作、模型為選擇性下載、試用與內購機制
+- ⬜ 審核備註：說明 App 離線運作、首次啟動自動下載分析模型（約 460 MB，行動網路先詢問）、試用與內購機制
 
 ## 5. 商店資產
 

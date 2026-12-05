@@ -66,7 +66,6 @@ class _AnalysisPlanCardState extends State<AnalysisPlanCard> {
     final modelsKey = Object.hashAll([
       for (final role in const ['transformer', 'statistical', 'adversarial'])
         Object.hash(
-          manager.isManualSelection(role),
           manager.activeVariant(role)?.variantId,
           Object.hashAll(
             manager.installedVariants(role).map((m) => m.variantId),
@@ -230,8 +229,7 @@ class _RoleRow extends StatelessWidget {
                       if (variant != null)
                         TextSpan(
                           text:
-                              ' · ${localizedModelName(variant.variantId, variant.name, l10n)}'
-                              '${plan.manual ? ' · ${l10n.modelListPinnedChip}' : ''}',
+                              ' · ${localizedModelName(variant.variantId, variant.name, l10n)}',
                         ),
                     ],
                   ),

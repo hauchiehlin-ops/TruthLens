@@ -1590,5 +1590,19 @@
   "proRestoreSuccess": "กู้คืนการซื้อแล้ว Pro ปลดล็อกแล้ว",
   "proRestoreNone": "ไม่พบการซื้อ Pro ก่อนหน้านี้สำหรับ Apple ID นี้",
   "proRestoreFailed": "ไม่สามารถกู้คืนการซื้อได้ โปรดตรวจสอบการเชื่อมต่อและ Apple ID แล้วลองอีกครั้ง",
-  "proOneTimeNote": "ชำระเงินครั้งเดียวผ่าน Apple ID ของคุณ ไม่ใช่การสมัครสมาชิก"
+  "proOneTimeNote": "ชำระเงินครั้งเดียวผ่าน Apple ID ของคุณ ไม่ใช่การสมัครสมาชิก",
+  "modelAutoDownloadingBanner": "กำลังดาวน์โหลดโมเดลวิเคราะห์อัตโนมัติ ({done}/{total}): {name}",
+  "modelCellularPromptTitle": "ดาวน์โหลดโมเดลผ่านเครือข่ายมือถือหรือไม่?",
+  "modelCellularPromptBody": "แอปต้องดาวน์โหลดโมเดลวิเคราะห์ประมาณ {size} หลังจากนั้นใช้งานออฟไลน์ได้ ขณะนี้ใช้เครือข่ายมือถือ จะดาวน์โหลดตอนนี้ หรือรอ Wi‑Fi แล้วดาวน์โหลดอัตโนมัติ?",
+  "modelCellularPromptNow": "ดาวน์โหลดตอนนี้",
+  "modelCellularPromptWait": "รอ Wi‑Fi",
+  "modelOptionalPromptTitle": "ดาวน์โหลดโมเดลเสริมหรือไม่?",
+  "modelOptionalPromptBody": "“{name}” ({size}) ช่วยเพิ่มความแม่นยำสำหรับเอกสารลักษณะนี้ ดาวน์โหลดเบื้องหลังโดยไม่ทำให้การวิเคราะห์ครั้งนี้ล่าช้า และดาวน์โหลดภายหลังได้ที่หน้าโมเดล",
+  "modelOptionalPromptDownload": "ดาวน์โหลด",
+  "modelOptionalPromptSkip": "ไม่ใช่ตอนนี้",
+  "modelListOptionalChip": "ไม่บังคับ",
+  "modelListAutoPending": "จะดาวน์โหลดอัตโนมัติ",
+  "modelListAutoIntro": "แอปติดตั้ง อัปเดต และเลือกโมเดลที่จำเป็นให้อัตโนมัติตามอุปกรณ์และภาษาของเอกสาร โมเดลที่ระบุว่า “ไม่บังคับ” เป็นโมเดลเสริมขนาดใหญ่ที่คุณเลือกดาวน์โหลดเองได้",
+  "engineSegmentRouted": "ย่อหน้าภาษา{languages} (ประมาณ {percent}% ของข้อความ) วิเคราะห์ด้วย {model}",
+  "engineSegmentUncovered": "ย่อหน้าภาษา{languages} ({count} ช่วง) ไม่มีโมเดลที่เหมาะสม เอนจินนี้จึงไม่ได้ให้คะแนน"
 }

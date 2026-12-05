@@ -57,6 +57,8 @@ class HuggingFaceHubExplorer {
             pageUrl: 'https://huggingface.co/$modelId',
             tokenizer: 'roberta-bpe',
             aiLabelIndex: 1,
+            // 社群模型授權未經核實：絕不自動安裝
+            installPolicy: InstallPolicy.optional,
           ),
         );
       }

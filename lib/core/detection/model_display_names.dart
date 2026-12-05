@@ -61,8 +61,31 @@ String localizedLanguageName(String? code, AppLocalizations l10n) =>
       null || '' || 'und' => l10n.analysisPlanLanguageUnknown,
       'zh' => l10n.languageNameZh,
       'en' => l10n.languageNameEn,
-      _ => code.toUpperCase(),
+      // 其餘語言用各自的自稱（autonym），任何介面語系都看得懂
+      final other => _autonyms[other] ?? other.toUpperCase(),
     };
+
+const _autonyms = {
+  'ja': '日本語',
+  'ko': '한국어',
+  'de': 'Deutsch',
+  'fr': 'Français',
+  'es': 'Español',
+  'pt': 'Português',
+  'it': 'Italiano',
+  'nl': 'Nederlands',
+  'ru': 'Русский',
+  'uk': 'Українська',
+  'th': 'ไทย',
+  'vi': 'Tiếng Việt',
+  'id': 'Bahasa Indonesia',
+  'ms': 'Bahasa Melayu',
+  'ar': 'العربية',
+  'ur': 'اردو',
+  'hi': 'हिन्दी',
+  'tr': 'Türkçe',
+  'pl': 'Polski',
+};
 
 /// 路由原因的白話說明，報告與分析前預覽共用同一份措辭
 String routingBasisText(VariantChoice choice, AppLocalizations l10n) {

@@ -3723,7 +3723,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cada documento usa el modelo adecuado a su idioma, género y rendimiento medido; en manual puedes fijar uno';
 
   @override
-  String get modelListAutoChip => 'Auto';
+  String get modelListAutoChip => 'Automático';
 
   @override
   String get modelListPinnedChip => 'Fijado';
@@ -4116,4 +4116,58 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proOneTimeNote =>
       'Pago único cargado a tu Apple ID. No es una suscripción.';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return 'Descargando automáticamente los modelos de análisis ($done/$total): $name';
+  }
+
+  @override
+  String get modelCellularPromptTitle =>
+      '¿Descargar los modelos con datos móviles?';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'La app necesita descargar unos $size de modelos de análisis; después funciona sin conexión. Estás usando datos móviles. ¿Descargar ahora o esperar al Wi‑Fi y descargar automáticamente?';
+  }
+
+  @override
+  String get modelCellularPromptNow => 'Descargar ahora';
+
+  @override
+  String get modelCellularPromptWait => 'Esperar al Wi‑Fi';
+
+  @override
+  String get modelOptionalPromptTitle => '¿Descargar un modelo mejorado?';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '«$name» ($size) mejora la precisión con documentos como este. Se descarga en segundo plano y no retrasa este análisis. También puedes descargarlo más tarde en la página de modelos.';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => 'Descargar';
+
+  @override
+  String get modelOptionalPromptSkip => 'Ahora no';
+
+  @override
+  String get modelListOptionalChip => 'Opcional';
+
+  @override
+  String get modelListAutoPending => 'Se descargará automáticamente';
+
+  @override
+  String get modelListAutoIntro =>
+      'La app instala, actualiza y elige automáticamente los modelos necesarios según tu dispositivo y el idioma de cada documento. Los marcados como «Opcional» son mejoras más grandes que puedes decidir descargar.';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return 'Los pasajes en $languages (cerca del $percent% del texto) se leyeron con $model.';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return 'No hay un modelo adecuado para los pasajes en $languages ($count bloques), así que este motor no los puntuó.';
+  }
 }

@@ -7,7 +7,6 @@ import '../features/help/help_screen.dart';
 import '../features/help/privacy_policy_screen.dart';
 import '../features/history/history_screen.dart';
 import '../features/home/home_screen.dart';
-import '../features/onboarding/onboarding_screen.dart';
 import '../features/paywall/paywall_screen.dart';
 import '../features/report/report_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -24,7 +23,6 @@ String? paywallRedirect(EntitlementService? entitlement, String location) {
 
 GoRouter createRouter({
   required String initialLocation,
-  bool promptModelOnFirstRun = false,
   EntitlementService? entitlement,
 }) => GoRouter(
   initialLocation: initialLocation,
@@ -35,9 +33,8 @@ GoRouter createRouter({
     GoRoute(
       path: '/',
       builder: (_, _) =>
-          HomeScreen(promptModelOnFirstRun: promptModelOnFirstRun),
+          const HomeScreen(),
     ),
-    GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
     GoRoute(
       path: '/analysis',
       builder: (_, state) {

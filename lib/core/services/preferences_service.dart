@@ -19,8 +19,9 @@ class PreferencesService extends ChangeNotifier {
   };
   static const _kThemeMode = 'theme_mode';
   static const _kEslCorrection = 'esl_correction';
-  static const _kFirstRunHandled = 'first_run_handled';
   static const _kModelPromptSuppressed = 'model_prompt_suppressed';
+  static const _kCellularModelDownload = 'cellular_model_download';
+  static const _kDeclinedOptionalModels = 'declined_optional_models';
   static const _kDisabledEngines = 'disabled_engines';
   static const _kLinkVerificationEnabled = 'link_verification_enabled';
   static const _kFastScreeningEnabled = 'fast_screening_enabled';
@@ -34,8 +35,11 @@ class PreferencesService extends ChangeNotifier {
 
   ThemeMode themeMode = ThemeMode.system;
   bool eslCorrectionEnabled = true;
-  bool firstRunHandled = false; // 首次啟動的模型引導是否已處理（下載或略過）
   bool modelPromptSuppressed = false; // 使用者選擇「不再提醒下載模型」
+  // 必要模型在行動網路下是否可自動下載／更新；null＝尚未詢問。
+  bool? cellularModelDownloadAllowed;
+  // 使用者婉拒的選用增強模型（只問一次，之後可在模型頁手動下載）。
+  Set<String> declinedOptionalModels = {};
   // 是否允許連線驗證文件中的超連結／期刊引用是否真實存在；核心 AI 推論仍完全
   // 在裝置端執行，但此為主動分析所需的必要連線功能，預設開啟，使用者可在設定關閉。
   bool linkVerificationEnabled = true;
@@ -59,8 +63,11 @@ class PreferencesService extends ChangeNotifier {
       orElse: () => ThemeMode.system,
     );
     eslCorrectionEnabled = _prefs!.getBool(_kEslCorrection) ?? true;
-    firstRunHandled = _prefs!.getBool(_kFirstRunHandled) ?? false;
     modelPromptSuppressed = _prefs!.getBool(_kModelPromptSuppressed) ?? false;
+    cellularModelDownloadAllowed = _prefs!.getBool(_kCellularModelDownload);
+    declinedOptionalModels = {
+      ...?_prefs!.getStringList(_kDeclinedOptionalModels),
+    };
     linkVerificationEnabled =
         _prefs!.getBool(_kLinkVerificationEnabled) ?? true;
     fastScreeningEnabled = _prefs!.getBool(_kFastScreeningEnabled) ?? true;
@@ -172,9 +179,18 @@ class PreferencesService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setFirstRunHandled() async {
-    firstRunHandled = true;
-    await _prefs?.setBool(_kFirstRunHandled, true);
+  Future<void> setCellularModelDownloadAllowed(bool value) async {
+    cellularModelDownloadAllowed = value;
+    await _prefs?.setBool(_kCellularModelDownload, value);
+    notifyListeners();
+  }
+
+  Future<void> declineOptionalModel(String variantId) async {
+    declinedOptionalModels = {...declinedOptionalModels, variantId};
+    await _prefs?.setStringList(
+      _kDeclinedOptionalModels,
+      declinedOptionalModels.toList(),
+    );
     notifyListeners();
   }
 

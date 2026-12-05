@@ -217,7 +217,7 @@ void main() {
     });
   });
 
-  group('手動／自動模式與分析計畫', () {
+  group('分析計畫', () {
     late Directory dir;
     setUp(() => dir = Directory.systemTemp.createTempSync('routing_'));
     tearDown(() => dir.deleteSync(recursive: true));
@@ -246,38 +246,6 @@ void main() {
       return mm;
     }
 
-    test('舊版紀錄沒有 manual 欄位時預設為自動', () async {
-      final mm = await manager({'zh-strong': _strong}, active: 'zh-strong');
-      expect(mm.isManualSelection('transformer'), isFalse);
-    });
-
-    test('鎖定後重啟仍為手動，切回自動後解除', () async {
-      final mm = await manager({
-        'zh-strong': _strong,
-        'zh-weak': _weak,
-      }, active: 'zh-strong');
-      await mm.setActive('transformer', 'zh-weak');
-      expect(mm.isManualSelection('transformer'), isTrue);
-
-      final restarted = ModelManager(modelsDir: dir);
-      await restarted.refreshInstallStates();
-      expect(restarted.isManualSelection('transformer'), isTrue);
-      expect(restarted.activeVariant('transformer')?.variantId, 'zh-weak');
-
-      await restarted.setAutoSelect('transformer');
-      expect(restarted.isManualSelection('transformer'), isFalse);
-    });
-
-    test('刪除鎖定中的模型會回到自動', () async {
-      final mm = await manager(
-        {'zh-strong': _strong, 'zh-weak': _weak},
-        active: 'zh-weak',
-        manual: true,
-      );
-      await mm.removeVariant('transformer', 'zh-weak');
-      expect(mm.isManualSelection('transformer'), isFalse);
-    });
-
     test('分析計畫與引擎走同一路由：自動模式選實測較佳者', () async {
       final mm = await manager({
         'zh-weak': _weak,
@@ -292,7 +260,6 @@ void main() {
       expect(plan.domain, AnalysisDomain.academic);
       expect(plan.sourceFormat, 'docx');
       expect(plan.roles.single.choice.variant?.variantId, 'zh-strong');
-      expect(plan.roles.single.manual, isFalse);
     });
 
     test('有更適合但未安裝的模型時提出下載建議', () async {
@@ -313,6 +280,7 @@ void main() {
                 'size_bytes': 100,
                 'min_ram_mb': 1,
                 'tier': 'low',
+                'install': 'optional',
                 'url': 'https://example.invalid/zh.onnx',
               },
             ],
