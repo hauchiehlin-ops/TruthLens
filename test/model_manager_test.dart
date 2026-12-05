@@ -255,6 +255,51 @@ void main() {
     expect(manager.canRunEngine('nonexistent'), isFalse);
   });
 
+  test('舊版安裝紀錄沒有 sha256 時，版本相同仍會同步新門檻', () async {
+    await manager.downloadVariant(
+      'transformer',
+      _variant('a', url: 'https://x/a.onnx', aiEvidenceThreshold: 0.97),
+    );
+    expect(manager.activeVariant('transformer')?.sha256, isNull);
+
+    ModelCatalogService catalogWith(String version) => ModelCatalogService(
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'models': [
+              {
+                'role': 'transformer',
+                'name': 'Transformer',
+                'variants': [
+                  {
+                    'id': 'a',
+                    'name': 'a',
+                    'backend': 'transformer',
+                    'languages': ['en'],
+                    'quant': 'int8',
+                    'size_bytes': 2048,
+                    'min_ram_mb': 4096,
+                    'tier': 'high',
+                    'version': version,
+                    'ai_evidence_threshold': 0.981,
+                  },
+                ],
+              },
+            ],
+          }),
+          200,
+        ),
+      ),
+    );
+
+    // 版本不同：可能是另一個檔案，不能只換門檻
+    await manager.syncCalibrationFromCatalog(catalogWith('2.0'));
+    expect(manager.activeVariant('transformer')?.aiEvidenceThreshold, 0.97);
+
+    await manager.syncCalibrationFromCatalog(catalogWith('1.0'));
+    expect(manager.activeVariant('transformer')?.aiEvidenceThreshold, 0.981);
+  });
+
   group('checkForUpdates（主動連線比對 catalog 版本）', () {
     ModelCatalogService catalogServiceReturning(String version) {
       final client = MockClient(

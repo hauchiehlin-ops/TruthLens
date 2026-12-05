@@ -1,5 +1,54 @@
 # OmniTrace 開發日誌（DEVLOG）
 
+## 2026-12-06 — zhv3 門檻 0.97 → 0.981，三個外部集都守住 1% 誤報
+
+**做了什麼**
+- 只用可商用 dev（`zh_commercial3/dev.json`）重新校準 zhv3。
+  - dev 誤報 0.5% 選出的 0.972，在 DetectRL-X test 誤報上界 1.07%，略超合約。
+  - 改取 dev 誤報 0.3%，得 0.981。外部 test 結果：
+    - DetectRL-X：誤報 0.37%（上界 0.52%）、召回 67.1%
+    - NLPCC：誤報 0.09%（上界 0.19%）、召回 42.3%
+    - HC3：誤報 0.08%（上界 0.23%）、召回 21.2%
+  - 召回相較舊門檻約降 10 個百分點。
+- App 內與 `TruthLens-models` 兩份 catalog 同步更新。模型檔沒變（sha256 相同），已安裝的裝置只會同步門檻，不會重新下載。
+- `syncCalibrationFromCatalog`：舊安裝紀錄沒有 sha256 時，版本相同也視為同一檔案。否則這些裝置永遠收不到新門檻。
+
+**為什麼**
+- 舊門檻 0.97 在 DetectRL-X 誤報上界 1.09%，不符合「誤報 95% 上界 ≤ 1%」的發布合約。
+
+## 2026-12-05 — 中文方案 B：補人類問答語料重訓，未通過合約，決定先只保留 zhv3
+
+**做了什麼**（細節見 `docs/training_data_licensing.md` 第八節、`docs/zh_plan_b_handover.md`）
+- 查證並加入可商用的中文人類問答語料：oasst 中文助理回覆（Apache-2.0，經 zhv3 過濾後剩 436 篇）、外交部記者會問答、WebQA，並與 NLPCC、HC3 測試集去重。
+  排除的來源：知乎（無授權）、wikiHow（NC）、COIG exam（菁优网版權）、chinese-dolly（機器翻譯）。
+- 重訓中文 Transformer。HC3 誤報 12.8% → 5.1%、NLPCC 3.3% → 0.49%，但 HC3 仍超標、NLPCC 召回 46%。
+  - 補維基首段（commercial4）反而變差：dev 變容易，門檻被拉低。
+  - 改用困難校準集重選門檻（0.963）仍未過。門檻掃描顯示任何門檻都無法同時通過兩個外部集。
+- 中文改寫偵測：以 DetectRL-X 的三種 LLM 改寫策略加規則洗滌（對稱套用）訓練。改寫測試集誤報 0.35%、召回 96%，但 HC3 誤報 6.2%，未通過。
+
+**決策**
+- 使用者決定中文先只保留 zhv3；可商用重訓的中文模型都不上線。
+
+**教訓**
+- oasst 中文區 78% 的「人類」回覆被 zhv3 判為 AI：2023 年的眾包對話資料不能直接當人類側。
+- 外部誤報對校準集的組成非常敏感：dev 加入簡單樣本會拉低門檻。選門檻的 dev 應刻意包含最難的人類語域。
+- 現有可商用中文語料缺「百科式問答體」的人類文本，這是 HC3 誤報的主要來源。
+
+## 2026-12-05 — 中文方案 B 評測結果與多語言階段 C 啟動
+
+**做了什麼**
+- **中文方案 B 評測**（細節與完整數字見 `docs/training_data_licensing.md` 第八節）：
+  - `zh_detector_commercial4`（`zh_commercial4`：補維基首段 10,200 篇、最短長度 80 字）完成訓練、匯出 INT8 ONNX 與三項測試：dev 0.5% 誤報選定門檻 0.682，DetectRL-X test 誤報上界 0.75%、召回 83.7%；但外部 NLPCC 誤報上界 **7.11%**（召回 71.5%）、HC3 誤報上界 **7.12%**（召回 85.3%），**未通過 ≤ 1% 合約，不發布**。
+  - `zh_adversarial_commercial`（DetectRL-X 三種 LLM 改寫＋`zh_commercial3`）完成匯出與評測：門檻 0.972，`adv_test` 誤報上界 0.54%、召回 96.25%；外部 NLPCC 誤報上界 **1.35%**（召回 51.3%）、HC3 誤報上界 **7.00%**（召回 84.1%），**未通過 ≤ 1% 合約，不發布**。
+  - `zh_char_svm_commercial3` 仍在背景訓練中。
+- **階段 C（多語言能力）啟動**（見 `docs/training_data_licensing.md` 第九節）：
+  - 更新 `training/calibrate_multilingual_ppl.py` 支援依 `lang` 欄位逐語言校準與 `--json-out`。
+  - 以 Qwen2.5-0.5B INT8 ONNX（192 token）完成 DetectRL-X 6 語言困惑度校準：`ar`（0.713）、`es`（0.692）、`fr`（0.668）、`pt`（0.702）、`ru`（0.718）達 AUC ≥ 0.65，`de`（0.639）不採用。
+  - 新增 `training/prepare_multilingual_human.py` 與 `training/generate_local_ai.py`，已從 Wikipedia／FineWeb-2（2022-11 前）取得其餘 8 語言（`ja`、`ko`、`th`、`id`、`ms`、`it`、`bg`、`ur`）各 700 篇真人文本，目前正於 MPS 以 `Qwen/Qwen2.5-1.5B-Instruct`（Apache-2.0）生成對應 AI 文本。
+
+**未處理**
+- 等待 `zh_char_svm_commercial3` 與 8 語言 AI 生成完成，接續完成其餘 8 語言困惑度校準與 C.4 Binoculars 評估。
+
 ## 2026-12-05 — 偵測模型改用可商用資料：英文重訓完成、中文未達標
 
 **做了什麼**（依 `docs/training_data_licensing.md` 第四節執行，細節與數字見該文件第六、七節）

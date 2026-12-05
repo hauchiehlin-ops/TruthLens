@@ -43,22 +43,25 @@ def language_of(text: str) -> str:
     return "zh" if len(CJK.findall(text)) / max(len(text), 1) > 0.15 else "en"
 
 
-def load_cells(n: int, seed: int = 20260818, data: Path | None = None):
-    """data：JSONL（每列 text、label，1 = AI）。預設沿用舊的 HC3 train.jsonl；
-    商業發行請改用 build_ppl_calibration_set.py 產出的可商用語料。"""
-    cells = {(lang, label): [] for lang in ("zh", "en") for label in (0, 1)}
+def load_cells(n: int, seed: int = 20260818, data: Path | None = None, min_chars: int = 200):
+    """data：JSONL（每列 text、label，1 = AI；可選 lang 欄位）。
+    若有 lang 欄位則依 lang 分組，否則以字元比例分為 zh／en。"""
     path = data or (BASE / "data" / "train.jsonl")
     rows = [json.loads(l) for l in path.open(encoding="utf-8")]
+    has_lang = any(row.get("lang") for row in rows[:50])
     random.Random(seed).shuffle(rows)
+    cells: dict[tuple[str, int], list[str]] = {}
     for row in rows:
         text = " ".join(row["text"].split())
-        if len(text) < 200:
+        if len(text) < min_chars:
             continue
-        key = (language_of(text), row["label"])
-        if len(cells[key]) < n:
-            cells[key].append(text)
-        if all(len(v) >= n for v in cells.values()):
-            break
+        lang = row.get("lang") if has_lang else language_of(text)
+        if not lang:
+            continue
+        key = (lang, int(row["label"]))
+        bucket = cells.setdefault(key, [])
+        if len(bucket) < n:
+            bucket.append(text)
     return cells
 
 
@@ -143,7 +146,9 @@ def main() -> None:
     ap.add_argument("--tokenizer", help="ONNX 模式的 tokenizer／config 目錄")
     ap.add_argument("--n", type=int, default=150)
     ap.add_argument("--max-length", type=int, default=384)
-    ap.add_argument("--data", type=Path, help="校準語料 JSONL（text、label）；預設為 HC3 的 data/train.jsonl")
+    ap.add_argument("--min-chars", type=int, default=200)
+    ap.add_argument("--data", type=Path, help="校準語料 JSONL（text、label、可選 lang）；預設為 HC3 的 data/train.jsonl")
+    ap.add_argument("--json-out", type=Path, help="選填：輸出 JSON 結果路徑")
     args = ap.parse_args()
 
     if args.onnx:
@@ -168,38 +173,81 @@ def main() -> None:
                 loss = model(ids, labels=ids).loss
             return math.exp(loss.item())
 
-    cells = load_cells(args.n, data=args.data)
+    cells = load_cells(args.n, data=args.data, min_chars=args.min_chars)
+    langs = sorted({lang for (lang, _) in cells})
+    lang_names = {"zh": "中文", "en": "英文"}
+
     print()
-    print(f"{'語言':<6}{'真人中位數':>12}{'AI 中位數':>12}{'AUC':>8}   採用判定")
-    print("-" * 60)
+    print(f"{'語言':<8}{'樣本數':>8}{'真人中位數':>12}{'AI 中位數':>12}{'AUC':>8}   採用判定")
+    print("-" * 68)
     results = {}
-    for lang, title in (("zh", "中文"), ("en", "英文")):
-        human = [v for v in (ppl(t) for t in cells[(lang, 0)]) if not math.isnan(v)]
-        ai = [v for v in (ppl(t) for t in cells[(lang, 1)]) if not math.isnan(v)]
+    json_records = {}
+    for lang in langs:
+        title = lang_names.get(lang, lang)
+        h_texts = cells.get((lang, 0), [])
+        a_texts = cells.get((lang, 1), [])
+        if not h_texts or not a_texts:
+            print(f"{title:<8}{len(h_texts)+len(a_texts):>8}   缺少真人或 AI 樣本，跳過")
+            continue
+        human = [v for v in (ppl(t) for t in h_texts) if not math.isnan(v)]
+        ai = [v for v in (ppl(t) for t in a_texts) if not math.isnan(v)]
+        if not human or not ai:
+            continue
         a = auc_lower_is_ai(human, ai)
         verdict = "✅ 可採用" if a >= MIN_USABLE_AUC else f"❌ 未達 {MIN_USABLE_AUC}"
+        n_total = len(human) + len(ai)
         print(
-            f"{title:<6}{statistics.median(human):>12.1f}"
+            f"{title:<8}{n_total:>8}{statistics.median(human):>12.1f}"
             f"{statistics.median(ai):>12.1f}{a:>8.3f}   {verdict}"
         )
         results[lang] = (human, ai, a)
 
     print("\n可採用語言的建議門檻（依偽陽性預算）")
-    print("-" * 60)
-    for lang, title in (("zh", "中文"), ("en", "英文")):
-        human, ai, a = results[lang]
-        if a < MIN_USABLE_AUC:
-            print(f"{title}：鑑別力不足，不列門檻")
+    print("-" * 68)
+    for lang in langs:
+        if lang not in results:
             continue
-        for budget in (0.05, 0.10):
-            cut, tpr, fpr = operating_point(human, ai, budget)
-            print(
-                f"{title}　偽陽性預算 {budget:>4.0%} → aiCut {cut:>7.2f}"
-                f"　命中 {tpr:>5.1%}　實際誤傷 {fpr:>5.1%}"
-            )
+        title = lang_names.get(lang, lang)
+        human, ai, a = results[lang]
         ai_sorted = sorted(ai)
-        human_cut = ai_sorted[int(len(ai_sorted) * 0.95)]
+        human_cut = ai_sorted[min(len(ai_sorted) - 1, int(len(ai_sorted) * 0.95))]
+        cut5, tpr5, fpr5 = operating_point(human, ai, 0.05)
+        cut10, tpr10, fpr10 = operating_point(human, ai, 0.10)
+        json_records[lang] = {
+            "usable": a >= MIN_USABLE_AUC,
+            "auc": round(a, 4),
+            "sample_count": len(human) + len(ai),
+            "human_count": len(human),
+            "ai_count": len(ai),
+            "human_median": round(statistics.median(human), 2),
+            "ai_median": round(statistics.median(ai), 2),
+            "ai_cut_5pct": None if math.isnan(cut5) else round(cut5, 2),
+            "tpr_5pct": round(tpr5, 4),
+            "fpr_5pct": round(fpr5, 4),
+            "ai_cut_10pct": None if math.isnan(cut10) else round(cut10, 2),
+            "tpr_10pct": round(tpr10, 4),
+            "fpr_10pct": round(fpr10, 4),
+            "human_cut": round(human_cut, 2),
+        }
+        if a < MIN_USABLE_AUC:
+            print(f"{title}：鑑別力不足（AUC {a:.3f}），不採用")
+            continue
+        print(
+            f"{title}　偽陽性預算  5% → aiCut {cut5:>7.2f}"
+            f"　命中 {tpr5:>5.1%}　實際誤傷 {fpr5:>5.1%}"
+        )
+        print(
+            f"{title}　偽陽性預算 10% → aiCut {cut10:>7.2f}"
+            f"　命中 {tpr10:>5.1%}　實際誤傷 {fpr10:>5.1%}"
+        )
         print(f"{title}　humanCut {human_cut:.2f}（僅 5% 的 AI 樣本高於此值）")
+
+    if args.json_out:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(
+            json.dumps(json_records, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
 
 
 if __name__ == "__main__":

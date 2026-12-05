@@ -103,6 +103,26 @@ def load_wiki(data_dir: Path, target: int, lo: int, hi: int, rng: random.Random)
     return rows
 
 
+def load_wiki_leads(data_dir: Path, target: int, lo: int, hi: int, skip: int):
+    """Lead paragraphs of Wikipedia articles (short definitional prose,
+    "X 是指…"). The body chunks from load_wiki are ≥150 chars from anywhere in
+    an article, so short encyclopedic definitions were missing on the human
+    side and got flagged as AI. Articles used by load_wiki are skipped."""
+    rows = []
+    for k, row in enumerate(read_parquet_rows(str(data_dir / "wiki_zh" / "*.parquet"),
+                                              ["id", "text"], 10_000_000)):
+        if k < skip:
+            continue
+        paras = [p.strip() for p in re.split(r"\n\s*\n|\n", row["text"]) if p.strip()]
+        lead = paras[0] if paras else ""
+        if lo <= len(lead) <= hi and han_ratio(lead) > 0.5:
+            rows.append({"text": lead, "label": 0, "source": "wikipedia_zh_lead",
+                         "group": f"wiki-{row['id']}"})
+        if len(rows) >= target:
+            break
+    return rows
+
+
 def load_fineweb(data_dir: Path, target: int, lo: int, hi: int, rng: random.Random):
     rows = []
     cols = ["id", "text", "dump"]
@@ -257,6 +277,7 @@ def main() -> None:
     ap.add_argument("--oasst-scored", type=Path, default=Path("data/commercial/oasst_zh_scored.jsonl"))
     ap.add_argument("--oasst", type=int, default=0, help="oasst zh human assistant replies")
     ap.add_argument("--oasst-max-ai", type=float, default=0.5)
+    ap.add_argument("--wiki-leads", type=int, default=0, help="Wikipedia lead paragraphs (60–400 chars)")
     ap.add_argument("--mfa", type=int, default=0, help="MFA press-conference Q&A")
     ap.add_argument("--webqa", type=int, default=0, help="WebQA evidence passages (medium risk)")
     ap.add_argument("--exclude", type=Path, action="append", default=[],
@@ -274,6 +295,7 @@ def main() -> None:
         + load_fineweb(args.data_dir, args.fineweb, args.min_chars, args.max_chars, rng)
         + load_csl(args.data_dir, args.csl, args.min_chars, rng)
         + load_oasst(args.oasst_scored, args.oasst_max_ai, args.oasst, rng)
+        + load_wiki_leads(args.data_dir, args.wiki_leads, 60, 400, skip=args.wiki * 3)
         + load_mfa(args.data_dir, args.mfa, args.min_chars, args.max_chars, rng)
         + load_webqa(args.data_dir, args.webqa, args.min_chars, args.max_chars, rng)
     )
