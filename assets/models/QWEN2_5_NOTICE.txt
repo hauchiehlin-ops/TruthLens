@@ -1,0 +1,12 @@
+Qwen2.5-0.5B perplexity model notice
+
+Model: qwen05b_ppl_int8.onnx (downloaded on demand, runs on device)
+Upstream: https://huggingface.co/Qwen/Qwen2.5-0.5B
+ONNX build: https://huggingface.co/onnx-community/Qwen2.5-0.5B
+Copyright: Alibaba Cloud (Qwen team)
+License: Apache License 2.0 (full text in APACHE-2.0.txt)
+
+OmniTrace uses the base model unmodified as a language model to compute
+perplexity; it is not fine-tuned. INT8 quantisation and the decision
+thresholds are OmniTrace work and are not representations made by the
+upstream authors.

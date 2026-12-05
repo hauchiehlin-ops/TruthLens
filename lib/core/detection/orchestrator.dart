@@ -21,7 +21,6 @@ import 'engines/statistical_engine.dart';
 import 'engines/stylometry_engine.dart';
 import 'engines/transformer_engine.dart';
 import 'model_manager.dart';
-import 'web_runtime.dart';
 
 /// 分析協調器：驅動四個子模型，先依獨立證據家族去除重複訊號，再融合判讀。
 ///
@@ -155,14 +154,7 @@ class EnsembleOrchestrator extends ChangeNotifier {
       return score;
     }
 
-    final runSequentially =
-        sequentialExecutionOverride ?? isConstrainedMobileWebRuntime;
-    if (runSequentially) {
-      debugPrint(
-        '[Ensemble] Constrained mobile Web runtime detected; '
-        'running engines sequentially to reduce peak memory.',
-      );
-    }
+    final runSequentially = sequentialExecutionOverride ?? false;
     final scores = <EngineScore>[];
     if (runSequentially) {
       for (final engine in engines) {
@@ -266,7 +258,9 @@ class EnsembleOrchestrator extends ChangeNotifier {
   bool _detectEslStyle(PreprocessedText text) {
     if (text.allTokens.length < 80) return false;
     if (text.language.isUndetermined) return false;
-    if (LexicalCalibration.of(text.language.code) == null) return false;
+    // 只看「此語言的 MATTR 尺度量測過」，不看可分性：MATTR 已不作為 AI
+    // 證據（現代語料 AUC < 0.5），但 ESL 修正用的是另一個方向的判斷。
+    if (!LexicalCalibration.hasRecord(text.language.code)) return false;
     return text.movingAverageTypeTokenRatio < 0.60 && text.burstiness > 0.45;
   }
 

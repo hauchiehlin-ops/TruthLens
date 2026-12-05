@@ -1,13 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/services/preferences_service.dart';
 import '../../core/utils/app_version.dart';
-import '../../core/utils/public_locale_codes.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 const List<(Locale?, String)> kSupportedLanguageOptions = [
@@ -26,32 +22,6 @@ const List<(Locale?, String)> kSupportedLanguageOptions = [
   (Locale('fr'), 'Français'),
   (Locale('pt'), 'Português'),
 ];
-
-const _publicPageOrigin = 'https://truthlens.vercel.app';
-
-enum PublicSeoEntryPoint {
-  freeDetector('/free-ai-detector'),
-  zhDetector('/zh/ai-article-detector'),
-  localVsCloud('/privacy/local-ai-detector-vs-cloud-upload'),
-  pdfLimits('/formats/pdf-ai-detection-limitations'),
-  docxEvidence('/formats/docx-editing-history-ai-evidence'),
-  lowBurstiness('/ai-writing-signs/low-burstiness'),
-  fakeCitations('/ai-writing-signs/fake-citations');
-
-  final String path;
-
-  const PublicSeoEntryPoint(this.path);
-
-  String label(AppLocalizations l10n) => switch (this) {
-    PublicSeoEntryPoint.freeDetector => l10n.publicGuideFreeDetector,
-    PublicSeoEntryPoint.zhDetector => l10n.publicGuideZhDetector,
-    PublicSeoEntryPoint.localVsCloud => l10n.publicGuideLocalVsCloud,
-    PublicSeoEntryPoint.pdfLimits => l10n.publicGuidePdfLimits,
-    PublicSeoEntryPoint.docxEvidence => l10n.publicGuideDocxEvidence,
-    PublicSeoEntryPoint.lowBurstiness => l10n.publicGuideLowBurstiness,
-    PublicSeoEntryPoint.fakeCitations => l10n.publicGuideFakeCitations,
-  };
-}
 
 class AppIdentityTitle extends StatelessWidget {
   const AppIdentityTitle({super.key});
@@ -159,18 +129,6 @@ class AppOverflowMenu extends StatelessWidget {
           ],
           child: Text(l10n.workspaceLanguageMenuTitle),
         ),
-        SubmenuButton(
-          leadingIcon: Icon(LucideIcons.globe),
-          menuChildren: [
-            for (final entry in PublicSeoEntryPoint.values)
-              MenuItemButton(
-                leadingIcon: Icon(LucideIcons.externalLink),
-                onPressed: () => unawaited(_openPublicPage(entry.path, l10n)),
-                child: Text(entry.label(l10n)),
-              ),
-          ],
-          child: Text(l10n.publicGuideMenuTitle),
-        ),
         MenuItemButton(
           leadingIcon: Icon(LucideIcons.history),
           onPressed: onHistory,
@@ -211,13 +169,4 @@ class AppOverflowMenu extends StatelessWidget {
         WorkspaceMode.evidenceCanvas => l10n.workspaceModeEvidence,
       };
 
-  static Future<void> _openPublicPage(
-    String path,
-    AppLocalizations l10n,
-  ) async {
-    final uri = Uri.parse('$_publicPageOrigin$path').replace(
-      queryParameters: {'lang': publicLocaleCodeFromTag(l10n.localeName)},
-    );
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
 }

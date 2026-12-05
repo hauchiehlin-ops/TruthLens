@@ -9,6 +9,7 @@ import '../model_manager.dart';
 import '../model_display_names.dart';
 import '../analysis_profile.dart';
 import '../variant_router.dart';
+import '../language_segments.dart';
 import '../chunk_screening.dart';
 import '../onnx_detector.dart';
 
@@ -77,9 +78,6 @@ class AdversarialEngine
       language: language,
       domain: domain,
       mixedScripts: mixedScripts,
-      userActiveVariantId: modelManager.isManualSelection('adversarial')
-          ? active
-          : null,
       defaultVariantId: active,
     );
   }
@@ -228,6 +226,14 @@ class AdversarialEngine
       mixedScripts: text.language.mixedScripts,
       domain: AnalysisProfile.domainOf(text.raw).name,
     );
+    if (variantId == null) {
+      final domain = AnalysisProfile.domainOf(text.raw).name;
+      final plan = LanguageSegments.plan(
+        text,
+        (lang) => routeFor(lang, domain: domain),
+      );
+      if (plan != null) return _analyzeSegmented(text, l10n, plan, onProgress);
+    }
 
     OnnxDetector? detector;
     try {
@@ -354,6 +360,111 @@ class AdversarialEngine
             strongSentenceCount,
             scoredSentenceCount,
             (calibratedProbability * 100).round(),
+          ),
+      ],
+    );
+  }
+
+  /// 混合語言文件：每個語言段落各自用最適用的變體判讀，再合併。
+  Future<EngineScore> _analyzeSegmented(
+    PreprocessedText text,
+    AppLocalizations l10n,
+    SegmentPlan plan,
+    EngineProgressCallback? onProgress,
+  ) async {
+    SegmentedScreening screening;
+    try {
+      screening = await LanguageSegments.classify(
+        text: text,
+        plan: plan,
+        classifierFor: (group) async {
+          _choice = group.choice;
+          try {
+            return (await _ensureLoaded(l10n))?.classifySentences;
+          } catch (_) {
+            return null;
+          }
+        },
+        thresholdFor: (group) => group.variant.aiEvidenceThreshold,
+        fastScreening: fastScreeningEnabled,
+        onProgress: (p) => onProgress?.call(0.12 + p.clamp(0.0, 1.0) * 0.86),
+      );
+    } catch (e) {
+      debugPrint('[AdversarialEngine] 逐段推論失敗，啟動自動修復: $e');
+      releaseResources();
+      _repairMessage = await _repairActiveVariant(l10n);
+      _loadError = _repairMessage;
+      return _unavailable(l10n);
+    }
+    _choice = plan.primary.choice;
+    final stats = LanguageSegments.stats(text, screening);
+    if (stats.chunkScores.isEmpty) return _unavailable(l10n);
+    double probability;
+    if (stats.strongChunkCount == 0) {
+      final peak = stats.chunkScores.reduce((a, b) => a > b ? a : b);
+      final averageMargin = (stats.average - 0.5).clamp(0.0, 0.1) / 0.1;
+      final peakMargin = (peak - 0.5).clamp(0.0, 0.1) / 0.1;
+      probability = (averageMargin * 0.07) + (peakMargin * 0.03);
+    } else {
+      final strong = [
+        for (var i = 0; i < stats.chunkScores.length; i++)
+          if (stats.chunkScores[i] >= stats.thresholds[i]) stats.chunkScores[i],
+      ];
+      final strongAverage = strong.reduce((a, b) => a + b) / strong.length;
+      probability = (stats.strongChunkRatio * 0.7) + (strongAverage * 0.3);
+    }
+    probability = probability.clamp(0.0, 1.0);
+    final fit = LanguageSegments.combinedFit(plan);
+    final validatedShare = LanguageSegments.validatedShare(plan);
+    onProgress?.call(1);
+    return EngineScore(
+      engineId: id,
+      engineName: name(l10n),
+      aiProbability: probability,
+      weight: defaultWeight,
+      // 沒偵測到改寫時視為沉默，理由同整份文件路徑
+      hasEvidence: stats.strongChunkCount > 0,
+      applicability: switch (fit) {
+        LanguageFit.validated => EngineApplicability.validated,
+        LanguageFit.plausible => EngineApplicability.plausible,
+        LanguageFit.unknown => EngineApplicability.unknown,
+        LanguageFit.unsupported => EngineApplicability.unsupported,
+      },
+      modules: [
+        for (final g in plan.groups)
+          localizedModelName(g.variant.variantId, g.variant.name, l10n),
+      ],
+      calibrationReliability: 0.55 + 0.23 * validatedShare,
+      sentenceScores: stats.perSentence,
+      features: {
+        'strong_sentence_ratio': stats.strongSentenceRatio,
+        'strong_analysis_chunk_ratio': stats.strongChunkRatio,
+        'analysis_chunk_count': stats.chunkScores.length.toDouble(),
+        'measured_analysis_chunk_count': screening.measuredCount.toDouble(),
+        'uncovered_analysis_chunk_count': plan.uncoveredChunks.length
+            .toDouble(),
+        'language_segment_groups': plan.groups.length.toDouble(),
+        'raw_avg_prob': stats.average,
+        'calibrated_prob': probability,
+        ..._choice.routingFeatures,
+      },
+      reasons: [
+        ...LanguageSegments.notes(plan, text, l10n),
+        if (screening.screened)
+          l10n.engineReasonFastScreening(
+            screening.measuredCount,
+            stats.chunkScores.length,
+          ),
+        if (stats.strongChunkCount == 0)
+          l10n.engineReasonAdversarialNoStrongSentence(
+            stats.scoredSentenceCount,
+            (probability * 100).round(),
+          )
+        else
+          l10n.engineReasonAdversarialStrongSentences(
+            stats.strongSentenceCount,
+            stats.scoredSentenceCount,
+            (probability * 100).round(),
           ),
       ],
     );

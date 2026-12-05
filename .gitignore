@@ -71,3 +71,9 @@ app.*.map.json
 .env*
 # macOS 外接硬碟 AppleDouble 隱藏檔
 ._*
+
+# Flutter 建置輸出
+/build/
+
+# 同步工具標記檔
+.syncnexus-endpoint

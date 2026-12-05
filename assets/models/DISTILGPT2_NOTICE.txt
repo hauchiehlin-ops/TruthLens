@@ -1,0 +1,11 @@
+DistilGPT2 perplexity model notice
+
+Model: distilgpt2 decoder_model_quantized.onnx (downloaded on demand, runs on device)
+Upstream: https://huggingface.co/distilbert/distilgpt2
+ONNX build: https://huggingface.co/Xenova/distilgpt2
+Copyright: Hugging Face
+License: Apache License 2.0 (full text in APACHE-2.0.txt)
+
+OmniTrace uses the model unmodified to compute perplexity; the decision
+thresholds are OmniTrace work and are not representations made by the
+upstream authors.

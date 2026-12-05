@@ -84,17 +84,6 @@ void main() {
     manual: true,
   );
 
-  test('中文文件避開使用者選的純英文模型，改用已驗證中文的變體', () async {
-    final mm = await bothVariants();
-    final engine = TransformerEngine(modelManager: mm);
-
-    final choice = engine.routeFor(PreprocessedText.from(_zh).language.code);
-
-    expect(choice.variant?.variantId, 'mbert-multi');
-    expect(choice.fit, LanguageFit.validated);
-    expect(choice.overrodeUserChoice, isTrue);
-  });
-
   test('自動模式（預設）直接選已驗證中文的變體，不算推翻使用者', () async {
     final mm = await _manager(tmp, {
       'roberta-en': _variant('roberta-en', 'roberta-bpe', ['en']),
@@ -108,12 +97,11 @@ void main() {
 
     final choice = engine.routeFor(PreprocessedText.from(_zh).language.code);
 
-    expect(mm.isManualSelection('transformer'), isFalse);
     expect(choice.variant?.variantId, 'mbert-multi');
     expect(choice.overrodeUserChoice, isFalse);
   });
 
-  test('英文文件維持使用者的選擇，不無謂更換', () async {
+  test('英文文件維持使用中的英文模型，不無謂更換', () async {
     final mm = await bothVariants();
     final engine = TransformerEngine(modelManager: mm);
 

@@ -1,0 +1,43 @@
+{
+  "identifier" : "6F1D2C3B-7A4E-4F60-9B1E-0C5D7A2B9E10",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : false,
+      "internalID" : "6747000001",
+      "localizations" : [
+        {
+          "description" : "Unlock unlimited on-device analysis. One-time purchase.",
+          "displayName" : "OmniTrace Pro",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "解鎖無限次裝置端分析，一次買斷。",
+          "displayName" : "OmniTrace 專業版",
+          "locale" : "zh_TW"
+        }
+      ],
+      "productID" : "com.omnitrace.omnitrace.pro",
+      "referenceName" : "OmniTrace Pro (lifetime)",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

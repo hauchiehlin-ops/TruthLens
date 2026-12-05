@@ -94,6 +94,9 @@
       <MetalAPIValidationSettings
          isEnabled = "No">
       </MetalAPIValidationSettings>
+      <StoreKitConfigurationFileReference
+         identifier = "../../../storekit/OmniTracePro.storekit">
+      </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Profile"

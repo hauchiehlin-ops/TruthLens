@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../models/detection_result.dart';
@@ -10,21 +9,17 @@ import '../detection_engine.dart';
 import '../compression_profile.dart';
 import '../model_manager.dart';
 import '../perplexity_scorer.dart';
-import '../web_runtime.dart';
-
-const int _constrainedWebPerplexityMaxBytes = 180 * 1024 * 1024;
 
 /// 子模型 B：統計特徵分析器。
 /// 若 DistilGPT2 困惑度模型（statistical role）已安裝，納入真 Perplexity（ONNX 端上）；
 /// 否則以 Burstiness / Entropy / TTR 的啟發式組合運作。此引擎恆可用（有回退）。
 class StatisticalEngine implements DetectionEngine, ReleasableDetectionEngine {
   final ModelManager? modelManager;
-  final bool? constrainedMobileWebOverride;
 
   PerplexityScorer? _scorer;
   String? _loadedPath;
 
-  StatisticalEngine({this.modelManager, this.constrainedMobileWebOverride});
+  StatisticalEngine({this.modelManager});
 
   @override
   String get id => 'statistical';
@@ -84,16 +79,10 @@ class StatisticalEngine implements DetectionEngine, ReleasableDetectionEngine {
               const <InstalledModel>[])
         v.variantId,
     ];
-    final activeId = modelManager?.activeVariant('statistical')?.variantId;
-    final pinnedId = (modelManager?.isManualSelection('statistical') ?? false)
-        ? activeId
-        : null;
     final routedModelId = language.isUndetermined
         ? null
         : PerplexityCalibration.bestModelFor(language.code, [
-            // 只有使用者鎖定時才優先——它適用時就不換，尊重手動設定。
-            // 自動模式取第一個對此語言有可用門檻的已安裝變體。
-            ?pinnedId,
+            // 取第一個對此語言有可用門檻的已安裝變體（模型一律由 App 自動選用）。
             ...installedIds,
             defaultPerplexityModelId,
           ]);
@@ -101,31 +90,22 @@ class StatisticalEngine implements DetectionEngine, ReleasableDetectionEngine {
         ? null
         : PerplexityCalibration.of(language.code, modelId: routedModelId);
     final routedModel = _installedStatisticalVariant(routedModelId);
-    final skipLargePerplexity = shouldSkipPerplexityOnConstrainedWeb(
-      constrainedMobileWeb:
-          constrainedMobileWebOverride ?? isConstrainedMobileWebRuntime,
-      modelSizeBytes: routedModel?.sizeBytes,
-    );
     onProgress?.call(0.28);
-    final ppl = calibration != null && !skipLargePerplexity
+    final ppl = calibration != null
         ? await _tryPerplexity(text.analysisText, routedModelId)
         : null;
     onProgress?.call(0.58);
     features['perplexity_calibrated'] = ppl == null ? 0 : 1;
-    features['perplexity_skipped_constrained_web'] = skipLargePerplexity
-        ? 1
-        : 0;
     if (routedModel != null) {
       features['perplexity_model_size_mb'] = routedModel.sizeBytes / 1000000;
     }
-    if (skipLargePerplexity) {
-      final sizeMb = ((routedModel?.sizeBytes ?? 0) / 1000000).round();
-      reasons.add(l10n.engineReasonPplSkippedConstrainedWeb(sizeMb));
-    } else if (calibration == null) {
+    if (calibration == null) {
       // 三種「不採計」的原因對使用者的意義完全不同，必須分開講。
       // 先前一律套用中日韓文那段說明，結果一篇英文論文被告知
       // 「對中日韓文而言……」——訊息本身就在誤導。
-      final modelId = activeId ?? defaultPerplexityModelId;
+      final modelId =
+          modelManager?.activeVariant('statistical')?.variantId ??
+          defaultPerplexityModelId;
       if (language.isUndetermined) {
         reasons.add(l10n.engineReasonPplLanguageUndetermined);
       } else if (PerplexityCalibration.hasRecord(
@@ -335,16 +315,6 @@ class StatisticalEngine implements DetectionEngine, ReleasableDetectionEngine {
   }) =>
       PerplexityCalibration.of(detectLanguage(raw).code, modelId: modelId) !=
       null;
-
-  @visibleForTesting
-  static bool shouldSkipPerplexityOnConstrainedWeb({
-    required bool constrainedMobileWeb,
-    required int? modelSizeBytes,
-  }) {
-    return constrainedMobileWeb &&
-        modelSizeBytes != null &&
-        modelSizeBytes > _constrainedWebPerplexityMaxBytes;
-  }
 
   InstalledModel? _installedStatisticalVariant(String? variantId) {
     if (variantId == null) return null;

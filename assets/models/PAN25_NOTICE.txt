@@ -1,11 +1,20 @@
-PAN 2025 Generative AI Authorship Verification TF-IDF/SVM baseline
+English lexical TF-IDF/SVM notice (pan25_tfidf_svm.json)
 
-Source:
-https://github.com/pan-webis-de/pan-code/tree/master/clef25/generative-ai-authorship-verification
+The file keeps its historical name and format id so the App's scorer loads it
+unchanged, but since 2026-12-05 it no longer contains the PAN 2025 baseline
+weights: those were fitted on a research-only, no-redistribution corpus
+(https://doi.org/10.5281/zenodo.14962653) and are not used in this App.
 
-Task and validation data:
-https://pan.webis.de/clef25/pan25-web/generated-content-analysis.html
-https://doi.org/10.5281/zenodo.14962653
+Architecture
+------------
+Word 1-4-gram TF-IDF + linear SVM, as in the PAN 2025 baseline
+(https://github.com/pan-webis-de/pan-code, Apache License 2.0).
 
-The exported model parameters are distributed under the upstream Apache-2.0
-license. OmniTrace uses this compact baseline locally and does not upload text.
+Training corpora (trained by OmniTrace)
+---------------------------------------
+DACTYL   https://huggingface.co/datasets/ShantanuT01/DACTYL   MIT
+MAGE     https://huggingface.co/datasets/yaful/MAGE            Apache-2.0
+
+The file holds only n-gram terms, IDF weights and linear coefficients; no
+corpus text is redistributed. Reproduce with training/train_en_lexical_svm.py;
+results are in training/validation/en_lexical_svm.json.

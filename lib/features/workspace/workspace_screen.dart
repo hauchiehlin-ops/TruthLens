@@ -30,6 +30,7 @@ import '../../core/services/publication_evidence.dart';
 import '../../core/utils/ocr_post_processor.dart';
 import '../../core/utils/text_stats.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../paywall/paywall_screen.dart';
 import '../../shared/widgets/analysis_plan_card.dart';
 import '../../shared/widgets/app_copyright_footer.dart';
 import '../../shared/widgets/professional_report_header.dart' show EngineGroup;
@@ -399,25 +400,18 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     final history = context.read<HistoryRepository>();
     final calibration = context.read<CalibrationService>();
     await manager.refreshInstallStates();
-    if (!manager.isInstalled('transformer') && !prefs.modelPromptSuppressed) {
+    // 必要模型由 App 自動安裝；只有容量大、能提升這份文件判讀的選用模型才詢問
+    // 一次，且在背景下載、不擋這次分析。
+    final language = detectLanguage(text);
+    if (!language.isUndetermined) {
       if (!mounted) return;
-      final choice = await showModelDownloadPrompt(context);
-      if (!mounted) return;
-      if (choice == ModelPromptResult.download) {
-        context.push('/models');
-        return;
-      }
+      await offerOptionalModelIfUseful(context, language.code);
     }
-    if (detectLanguage(text).code == 'zh' &&
-        !manager.isVariantInstalled('transformer', modernChineseDetectorId)) {
-      if (!mounted) return;
-      final choice = await showModernChineseModelPrompt(context);
-      if (!mounted) return;
-      if (choice == ModelPromptResult.download) {
-        context.push('/models');
-        return;
-      }
-    }
+
+    // 試用結束且未購買專業版（僅 Apple 平台）：導向付費牆，不開始分析。
+    if (!mounted) return;
+    if (!await ensureCanAnalyze(context)) return;
+    if (!mounted) return;
 
     final run = ++_analysisRun;
     final startedAt = DateTime.now();

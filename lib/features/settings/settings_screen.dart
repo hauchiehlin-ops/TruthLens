@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../app/app_links.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import '../paywall/paywall_screen.dart' show ProStatusTile;
 
 import '../../core/detection/device_capabilities.dart';
 import '../../core/detection/model_display_names.dart';
@@ -23,8 +26,6 @@ import '../../shared/widgets/workspace_navigation.dart'
     show kSupportedLanguageOptions;
 import '../onboarding/model_options_list.dart';
 import 'engine_weight_settings.dart';
-import 'web_ocr_settings.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// 設定頁：信心閾值、ESL 修正、主題、語言、模型管理
 class SettingsScreen extends StatelessWidget {
@@ -40,6 +41,7 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const ProStatusTile(),
           ListTile(
             leading: Icon(LucideIcons.layoutGrid),
             title: Text(l10n.workspaceModeSectionTitle),
@@ -466,7 +468,6 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const Divider(),
-          if (kIsWeb) ...[const WebOcrSettingsCard(), const Divider()],
           ListTile(
             leading: Icon(LucideIcons.info),
             title: const Text('OmniTrace'),
@@ -480,6 +481,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
+          const AppLinksTiles(),
         ],
       ),
     );
@@ -689,6 +691,36 @@ class _AiSampleTileState extends State<_AiSampleTile> {
                     ),
                   ],
                 ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 隱私權政策與支援網址（App Store 必填，託管於 universal-flow.net）。
+class AppLinksTiles extends StatelessWidget {
+  const AppLinksTiles({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
+    Future<void> open(Uri uri) =>
+        launchUrl(uri, mode: LaunchMode.externalApplication);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListTile(
+          leading: Icon(LucideIcons.shieldCheck),
+          title: Text(l10n.settingsPrivacyPolicyWebLink),
+          trailing: Icon(LucideIcons.externalLink, size: 16),
+          onTap: () => open(AppLinks.privacyPolicy(locale)),
+        ),
+        ListTile(
+          leading: Icon(LucideIcons.lifeBuoy),
+          title: Text(l10n.settingsSupportLink),
+          trailing: Icon(LucideIcons.externalLink, size: 16),
+          onTap: () => open(AppLinks.support(locale)),
         ),
       ],
     );

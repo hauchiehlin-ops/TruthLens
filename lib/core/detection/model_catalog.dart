@@ -75,6 +75,10 @@ class ModelVariant {
   /// 各「文體 × 語言」的實測紀錄，供依文體路由；沒量過的模型為空清單
   final List<DomainEvidence> domains;
 
+  /// 安裝方式：[InstallPolicy.auto] 由 App 自動下載與更新，使用者不必選；
+  /// [InstallPolicy.optional] 只用於容量大但效能較佳的模型，詢問一次是否下載。
+  final InstallPolicy installPolicy;
+
   const ModelVariant({
     required this.id,
     required this.name,
@@ -97,6 +101,7 @@ class ModelVariant {
     this.aiEvidenceThreshold = 0.60,
     this.kvCache,
     this.domains = const [],
+    this.installPolicy = InstallPolicy.auto,
   });
 
   /// 傳給推論橋接的 runtime 規格；不需要額外輸入時為 null
@@ -138,11 +143,52 @@ class ModelVariant {
           as Map<String, dynamic>?,
     ),
     domains: DomainEvidence.listFromJson(j['domains']),
+    installPolicy: InstallPolicy.parse(
+      j['install'] as String?,
+      sizeBytes: (j['size_bytes'] as num).toInt(),
+    ),
   );
 }
 
+/// 模型的安裝方式（catalog 的 `install` 欄位）。
+enum InstallPolicy {
+  /// 必要模型：App 自動下載、自動更新，不讓使用者挑選。
+  auto,
+
+  /// 選用的增強模型：容量大但能提升準確度，詢問使用者一次是否下載。
+  optional;
+
+  /// 超過此大小且 catalog 未標示時視為選用，避免默默下載巨大檔案。
+  static const autoSizeLimitBytes = 300 * 1024 * 1024;
+
+  static InstallPolicy parse(String? raw, {required int sizeBytes}) =>
+      switch (raw) {
+        'auto' => InstallPolicy.auto,
+        'optional' => InstallPolicy.optional,
+        _ => sizeBytes > autoSizeLimitBytes
+            ? InstallPolicy.optional
+            : InstallPolicy.auto,
+      };
+}
+
+/// 因授權不可商業發行而下架的變體（見 docs/training_data_licensing.md）。
+///
+/// catalog 解析時略過，已安裝者在 [ModelManager] 啟動掃描時刪除——
+/// 只從本地 catalog 移除不夠：遠端 catalog 與使用者裝置上的舊檔都會把它帶回來。
+const Set<String> retiredVariantIds = {
+  // 上游未宣告授權，且以 HC3（含 CC-BY-NC 子集）訓練。
+  'chatgpt-detector-roberta-onnx-int8',
+  // 以 HC3 訓練，不可商業發行；已由可商用資料重訓的英文模型取代
+  // （omnitrace-en-detector-commercial-int8、omnitrace-en-adversarial-commercial-int8）。
+  'omnitrace-mbert-multilingual-int8',
+  'omnitrace-adversarial-distil-int8',
+  // 訓練語料含 NLPCC-2025（無授權）與 HC3-Chinese（含 CC-BY-NC 子集），不可商業發行；
+  // 待以可商用中文語料重訓（docs/training_data_licensing.md 方案 B）。
+  'omnitrace-zh-detector-int8',
+};
+
 class CatalogModel {
-  final String role; // transformer / statistical / adversarial / llm
+  final String role; // transformer / statistical / adversarial
   final String name;
   final List<ModelVariant> variants; // 依品質優先排序（最佳在前）
 
@@ -157,6 +203,8 @@ class CatalogModel {
     name: j['name'] as String,
     variants: (j['variants'] as List)
         .map((v) => ModelVariant.fromJson(v as Map<String, dynamic>))
+        // 遠端 catalog 可能仍是舊版，已下架的變體一律略過。
+        .where((v) => !retiredVariantIds.contains(v.id))
         .toList(),
   );
 
@@ -209,6 +257,8 @@ class ModelCatalog {
     catalogVersion: j['catalog_version'] as String? ?? 'unknown',
     models: (j['models'] as List)
         .map((m) => CatalogModel.fromJson(m as Map<String, dynamic>))
+        // App 版不提供端上 LLM：遠端 catalog 即使仍列出 llm 角色也一律略過。
+        .where((m) => m.role != 'llm')
         .toList(),
   );
 }

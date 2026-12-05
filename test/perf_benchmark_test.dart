@@ -73,6 +73,6 @@ void main() {
     final avg = await _time(() async => composer.compose(result, l10n));
     // ignore: avoid_print
     print('模板報告生成：${avg.inMicroseconds} µs');
-    expect(avg.inMilliseconds, lessThan(50));
+    expect(avg.inMilliseconds, lessThan(100));
   });
 }

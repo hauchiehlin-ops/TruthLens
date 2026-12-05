@@ -577,7 +577,7 @@
     }
   },
   "reportEngineWeightLabel": "Weight",
-  "privacySealNoticeText": "OmniTrace Zero-Cloud Privacy Audit Seal: Processed 100% on-device without cloud upload or database persistence.",
+  "privacySealNoticeText": "On-device analysis notice: every AI judgment in this report was computed on your device; the document was not uploaded to any server.",
   "reportModelCalibrationTitle": "Model Benchmark Auto-Calibration",
   "reportCommunityDiscoveredTag": "Community (HuggingFace)",
   "reportEngineBreakdownTitle": "Engine breakdown",
@@ -1890,6 +1890,7 @@
   "modelNameQwenPpl": "Multilingual perplexity model (Qwen2.5-0.5B · INT8)",
   "modelNameDistilgpt2Ppl": "DistilGPT2 perplexity model (INT8)",
   "modelNameAdversarial": "Rewrite detector (INT8)",
+  "modelNameEnDetector": "English detector (commercial data · INT8)",
   "modelErrorNoSource": "This variant has no download source yet.",
   "modelErrorStorageShort": "Not enough browser storage — about {mb} MB short. Remove models you no longer need, or free up disk space, then try again.",
   "@modelErrorStorageShort": {
@@ -2157,10 +2158,6 @@
       }
     }
   },
-  "privacyWebOverview1": "OmniTrace runs entirely as a web app in your browser tab. There is nothing to install; document text and analysis never leave your device, and downloaded detection models are cached in your browser's own sandboxed storage (OPFS), not on any server.",
-  "privacyWebOverview2": "The page only reads a file, image, or clipboard content when you actively choose to import, scan, or paste it; it never reads other tabs, other sites' data, or files you have not selected.",
-  "privacySectionOverviewWeb": "Overview",
-  "privacyRemoveWeb": "clearing this site's data in your browser settings (or simply closing the tab, since nothing is stored on any server)",
   "privacyIosOverview1": "OmniTrace does not collect any data linked to your identity, and does not use any data for tracking, so it does not require App Tracking Transparency (ATT) permission.",
   "privacyIosOverview2": "This app uses the system file picker to access files or images you actively choose; it cannot access files you haven't selected (enforced by the iOS App Sandbox).",
   "privacyAndroidOverview1": "OmniTrace does not collect personal data and does not share user data with any third party.",
@@ -2171,18 +2168,19 @@
   "privacyWindowsOverview2": "This app only accesses files you actively choose to import; it does not scan other files in the background.",
   "privacyDataHandling1": "OmniTrace has no user accounts, requires no sign-in, and contains no advertising or third-party tracking SDKs of any kind.",
   "privacyDataHandling2": "Any text you type, paste, or import is analyzed entirely by on-device AI models on your own device. OmniTrace does not upload document text to its own server or to a third-party AI-detection service.",
-  "privacyDataHandling3": "Analysis results and history are stored only in your browser's local storage on your device. History includes the analyzed text, scores, time, and the source file name when you imported a file; clearing History in the app, or clearing this site's data in your browser, removes this local copy — OmniTrace keeps no copy anywhere.",
+  "privacyDataHandling3": "Analysis results and history are stored only in this app's private folder on your device; a record contains the analyzed text, scores, time, and the source file name when a document was imported. Clearing history in the app or deleting the app removes this data. OmniTrace keeps no copy.",
   "privacyNetworkIntro": "This app's core AI detection runs entirely on-device, but the following optional or supporting features require network access:",
-  "privacyNetwork1": "1. Model catalog & download: connects to GitHub Releases / Hugging Face to download the detection model you chose — this only downloads the model and never uploads any user data.",
+  "privacyNetwork1": "1. Model catalog and downloads: connects to GitHub Releases / Hugging Face to download the detection models you choose. It only downloads and never uploads user data. Because downloaded models can always be fetched again, they are excluded from iCloud and device backups.",
   "privacyNetwork2": "2. Model update check: on launch, the app connects to compare version numbers only, used to indicate whether a new version is available.",
   "privacyNetwork3": "3. Hyperlink & citation authenticity verification: on by default and can be turned off in Settings. When enabled, detected URLs, DOI values, or individual citation fields (author, title, year, and venue) are sent to the target website and/or Crossref, OpenAlex, DataCite, Semantic Scholar, Europe PMC/PubMed/AGRICOLA, ERIC, DOAJ, and recognizable publisher catalogs. The rest of the document is not sent. Google Scholar receives a citation query only when you press its manual lookup button.",
-  "privacyNetwork4": "4. Web OCR fallback: on the Web version only, OCR first uses a local OCR server if configured. If you choose to enter a Gemini API key, selected images and rendered pages from PDFs that require OCR are sent directly from your browser to Google's Gemini API; the key is stored only in that browser's local storage.",
+  "privacyNetwork4": "4. Text recognition (OCR): uses the operating system's built-in engine (Apple Vision on iOS / iPadOS / macOS, Google ML Kit on Android, Windows.Media.Ocr on Windows). Images and the recognized text are processed on your device and are never uploaded. On Android, ML Kit may send usage statistics that contain no image or text content, under Google's terms.",
   "privacyRightsIntro": "You can clear local analysis history anytime in \"History\", or turn off hyperlink/citation verification in \"Settings\", or remove all local data by",
   "privacyRemoveIos": "deleting the app",
   "privacyRemoveAndroid": "uninstalling the app",
   "privacyRemoveMacos": "moving the app to the Trash",
   "privacyRemoveWindows": "uninstalling the app",
   "privacyDisclaimer": "This page is a privacy explanation OmniTrace wrote to reflect its actual functional behavior, not a lawyer-reviewed formal legal document; for a formal compliance review under the laws of your region, please consult independent legal counsel.",
+  "privacyPurchaseApple": "Purchases and trial: on iPhone, iPad and Mac, the 7-day trial and the one-time Pro purchase are handled by the App Store. Apple manages your payment details; OmniTrace never receives your name, Apple Account or payment data, and only checks the purchase status on your device.",
   "privacySectionOverviewIos": "Overview (maps to the App Store Privacy \"Nutrition Label\")",
   "privacySectionOverviewAndroid": "Overview (maps to Google Play's \"Data Safety\" disclosure)",
   "privacySectionOverviewMacos": "Overview (App Sandbox permissions)",
@@ -3129,7 +3127,7 @@
   "routingSeeModelManager": "Better-suited models are available in Model management",
   "modelListAutoSelectTitle": "Choose models automatically (recommended)",
   "modelListAutoSelectSubtitle": "Each document uses the model that fits its language, genre and measured performance; switch to manual to pin one",
-  "modelListAutoChip": "Auto",
+  "modelListAutoChip": "Automatic",
   "modelListPinnedChip": "Pinned",
   "modelListPinButton": "Pin this model",
   "modelListDefaultChip": "Default",
@@ -3434,5 +3432,117 @@
     }
   },
   "settingsFastScreeningTitle": "Fast screening for long documents",
-  "settingsFastScreeningSubtitle": "For documents with many sentences, sample each paragraph first and run every sentence only in suspicious paragraphs and their neighbors. Much faster; the report states how many sentences were analyzed. Turn off to analyze every sentence."
+  "settingsFastScreeningSubtitle": "For documents with many sentences, sample each paragraph first and run every sentence only in suspicious paragraphs and their neighbors. Much faster; the report states how many sentences were analyzed. Turn off to analyze every sentence.",
+  "settingsPrivacyPolicyWebLink": "Privacy Policy (website)",
+  "settingsSupportLink": "Support",
+  "proTitle": "OmniTrace Pro",
+  "proSubtitle": "Buy once and keep every feature. No subscription, no account.",
+  "proStatusTrial": "{days, plural, =1{Free trial: 1 day left} other{Free trial: {days} days left}}",
+  "@proStatusTrial": {
+    "description": "Remaining free-trial days on Apple platforms",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "proStatusExpired": "Your free trial has ended",
+  "proStatusPurchased": "Pro unlocked. Thank you for your support!",
+  "proLockedExplain": "The {days}-day free trial includes every feature. After it ends, OmniTrace requires Pro to use. Your history stays safely on this device and is available again as soon as you buy or restore Pro.",
+  "@proLockedExplain": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "proFeatureAnalysis": "Unlimited on-device analysis of text, images and documents",
+  "proFeatureReports": "Explainable sentence-level reports and PDF export",
+  "proFeaturePrivacy": "Everything stays on your device — documents are never uploaded",
+  "proBuyButton": "Buy Pro · {price}",
+  "@proBuyButton": {
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$9.99"
+      }
+    }
+  },
+  "proBuyButtonNoPrice": "Buy Pro",
+  "proRestoreButton": "Restore Purchases",
+  "proStoreUnavailable": "The App Store is unavailable right now. Check your connection and try again.",
+  "proPurchaseSuccess": "Pro unlocked. Thank you for your support!",
+  "proPurchasePending": "Your purchase is awaiting approval. Pro will unlock automatically once it is approved.",
+  "proPurchaseFailed": "The purchase could not be completed. Please try again.",
+  "proRestoreSuccess": "Purchase restored. Pro is unlocked.",
+  "proRestoreNone": "No previous Pro purchase was found for this Apple ID.",
+  "proRestoreFailed": "Could not restore purchases. Check your connection and Apple ID, then try again.",
+  "proOneTimeNote": "One-time payment charged to your Apple ID. Not a subscription.",
+  "modelAutoDownloadingBanner": "Downloading analysis models automatically ({done}/{total}): {name}",
+  "@modelAutoDownloadingBanner": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelCellularPromptTitle": "Download models over cellular?",
+  "modelCellularPromptBody": "The app needs to download about {size} of analysis models; after that it works offline. You are on a cellular connection. Download now, or wait for Wi‑Fi and download automatically?",
+  "@modelCellularPromptBody": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "modelCellularPromptNow": "Download now",
+  "modelCellularPromptWait": "Wait for Wi‑Fi",
+  "modelOptionalPromptTitle": "Download an enhanced model?",
+  "modelOptionalPromptBody": "“{name}” ({size}) improves accuracy for documents like this one. It downloads in the background and does not delay this analysis. You can also download it later on the Models page.",
+  "@modelOptionalPromptBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "modelOptionalPromptDownload": "Download",
+  "modelOptionalPromptSkip": "Not now",
+  "modelListOptionalChip": "Optional",
+  "modelListAutoPending": "Will download automatically",
+  "modelListAutoIntro": "Required models are installed, updated and chosen by the app automatically, based on your device and each document’s language. Models marked “Optional” are larger enhancements you can choose to download.",
+  "engineSegmentRouted": "{languages} passages (about {percent}% of the text) were read by {model}.",
+  "@engineSegmentRouted": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "engineSegmentUncovered": "{languages} passages ({count} chunks) have no suitable model installed, so this engine did not score them.",
+  "@engineSegmentUncovered": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

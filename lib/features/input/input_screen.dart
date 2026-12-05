@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
@@ -12,20 +11,17 @@ import '../../core/models/input_quality.dart';
 import '../../core/services/document_importer.dart';
 import '../../core/services/document_provenance.dart';
 import '../../core/services/writing_session.dart';
-import '../../core/services/ocr_config_notifier.dart';
 import '../../core/services/ocr_service.dart';
 import '../../core/services/preferences_service.dart';
 import '../../core/utils/app_version.dart';
 import '../../core/utils/ocr_post_processor.dart';
-import '../../core/utils/language_id.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/analysis_plan_card.dart';
 import '../../shared/widgets/app_copyright_footer.dart';
 import '../../shared/widgets/workspace_navigation.dart';
-import '../onboarding/model_prompt.dart';
-import '../settings/settings_screen.dart' show ModelManagerScreen;
+import '../paywall/paywall_screen.dart';
+import '../settings/settings_screen.dart' show AppLinksTiles, ModelManagerScreen;
 import '../settings/engine_weight_settings.dart';
-import '../settings/web_ocr_settings.dart';
 
 /// 首頁：極簡輸入區 + 三個快捷入口（貼上 / 拍照 OCR / 匯入文件）
 class InputScreen extends StatefulWidget {
@@ -99,30 +95,9 @@ class _InputScreenState extends State<InputScreen> {
       return;
     }
 
-    // 需模型分析：核心偵測模型未安裝且使用者未關閉提醒時，再次說明必要性
-    final prefs = context.read<PreferencesService>();
-    final manager = context.read<ModelManager>();
-    await manager.refreshInstallStates();
-    if (!manager.isInstalled('transformer') && !prefs.modelPromptSuppressed) {
-      if (!mounted) return;
-      final choice = await showModelDownloadPrompt(context);
-      if (!mounted) return;
-      if (choice == ModelPromptResult.download) {
-        context.push('/models'); // 前往下載，不繼續本次分析
-        return;
-      }
-      // skip / dismissed → 以現有引擎（統計/風格）繼續分析
-    }
-    if (detectLanguage(text).code == 'zh' &&
-        !manager.isVariantInstalled('transformer', modernChineseDetectorId)) {
-      if (!mounted) return;
-      final choice = await showModernChineseModelPrompt(context);
-      if (!mounted) return;
-      if (choice == ModelPromptResult.download) {
-        context.push('/models');
-        return;
-      }
-    }
+    // 模型由 App 自動安裝與依語言選用；分析頁會在需要時詢問選用的增強模型。
+    if (!mounted) return;
+    if (!await ensureCanAnalyze(context)) return;
     if (!mounted) return;
     context.push(
       '/analysis',
@@ -317,61 +292,6 @@ class _InputScreenState extends State<InputScreen> {
     );
   }
 
-  /// 顯示目前實際生效的 OCR 引擎（本地伺服器／Gemini／尚未設定），並標示是否
-  /// 已實測連線成功，讓使用者不必打開設定就能確認辨識來源。
-  Widget _ocrEngineChip(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final notifier = context.watch<OcrConfigNotifier>();
-    final scheme = Theme.of(context).colorScheme;
-
-    final (icon, label, color) = switch (notifier.activeEngine) {
-      OcrEngineKind.local => (
-        LucideIcons.server,
-        notifier.localVerified
-            ? l10n.ocrChipLocalVerified
-            : l10n.ocrChipLocalUntested,
-        notifier.localVerified ? Colors.green.shade700 : Colors.amber.shade700,
-      ),
-      OcrEngineKind.gemini => (
-        LucideIcons.sparkles,
-        notifier.geminiVerified
-            ? l10n.ocrChipGeminiVerified
-            : l10n.ocrChipGeminiUntested,
-        notifier.geminiVerified ? Colors.green.shade700 : Colors.amber.shade700,
-      ),
-      OcrEngineKind.none => (
-        LucideIcons.info,
-        l10n.ocrChipNone,
-        scheme.onSurfaceVariant,
-      ),
-    };
-
-    final isWideScreen = MediaQuery.of(context).size.width >= 1200;
-    return InkWell(
-      onTap: isWideScreen
-          ? () => context.push('/settings')
-          : () => _scaffoldKey.currentState?.openEndDrawer(),
-      borderRadius: BorderRadius.circular(6),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: color),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -473,8 +393,6 @@ class _InputScreenState extends State<InputScreen> {
                               child: Row(
                                 children: [
                                   Expanded(child: _activeModelChip(context)),
-                                  const SizedBox(width: 8),
-                                  _ocrEngineChip(context),
                                   const SizedBox(width: 8),
                                   Text(
                                     l10n.inputCharCount(
@@ -657,8 +575,6 @@ class _InputScreenState extends State<InputScreen> {
                         child: Row(
                           children: [
                             Expanded(child: _activeModelChip(context)),
-                            const SizedBox(width: 8),
-                            _ocrEngineChip(context),
                             const SizedBox(width: 8),
                             Text(
                               l10n.inputCharCount(
@@ -984,12 +900,6 @@ class _SettingsPanelInlineState extends State<_SettingsPanelInline> {
           ),
           const Divider(),
 
-          // Web OCR 設定
-          if (kIsWeb) ...[
-            const WebOcrSettingsCard(compact: true),
-            const Divider(),
-          ],
-
           // 關於應用
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1016,6 +926,8 @@ class _SettingsPanelInlineState extends State<_SettingsPanelInline> {
               ),
             ],
           ),
+          const ProStatusTile(),
+          const AppLinksTiles(),
           const SizedBox(height: 16),
         ],
       ),
@@ -1073,6 +985,7 @@ class _InputSettingsDrawerState extends State<InputSettingsDrawer> {
               ),
             ),
             const Divider(height: 1),
+            const ProStatusTile(),
             ListTile(
               leading: Icon(LucideIcons.layoutGrid),
               title: Text(l10n.workspaceModeSectionTitle),
@@ -1125,10 +1038,6 @@ class _InputSettingsDrawerState extends State<InputSettingsDrawer> {
               },
             ),
             const Divider(),
-            if (kIsWeb) ...[
-              const WebOcrSettingsCard(compact: true),
-              const Divider(),
-            ],
             SwitchListTile(
               title: Text(l10n.settingsEslTitle),
               subtitle: Text(l10n.settingsEslSubtitle),

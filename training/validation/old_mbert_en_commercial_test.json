@@ -1,0 +1,1428 @@
+{
+  "corpus_id": "en_commercial_test",
+  "component": "aigc-detector-zhv3-int8",
+  "documents_scored": 6000,
+  "operating_point": 1.0,
+  "max_len": 192,
+  "human_documents": 3000,
+  "machine_documents": 3000,
+  "fpr": 0.0,
+  "fpr_upper_95": 0.0009010859817515027,
+  "recall": 0.0,
+  "calibration": {
+    "corpus": "data/en_commercial/dev.json",
+    "documents": 6000,
+    "human_documents": 3000,
+    "target_fpr": 0.01,
+    "chosen_threshold": 1.0,
+    "calibration_fpr": 0.0,
+    "calibration_fpr_upper_95": 0.0009010859817515027,
+    "calibration_recall": 0.0
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.5,
+      "fpr": 0.22166666666666668,
+      "fpr_upper_95": 0.23438854614291932,
+      "recall": 0.37566666666666665
+    },
+    {
+      "threshold": 0.7,
+      "fpr": 0.20833333333333334,
+      "fpr_upper_95": 0.22078982402046488,
+      "recall": 0.3566666666666667
+    },
+    {
+      "threshold": 0.8,
+      "fpr": 0.19966666666666666,
+      "fpr_upper_95": 0.21194007076330548,
+      "recall": 0.343
+    },
+    {
+      "threshold": 0.9,
+      "fpr": 0.18566666666666667,
+      "fpr_upper_95": 0.19762550309512406,
+      "recall": 0.3273333333333333
+    },
+    {
+      "threshold": 0.95,
+      "fpr": 0.17033333333333334,
+      "fpr_upper_95": 0.1819188639737531,
+      "recall": 0.30833333333333335
+    },
+    {
+      "threshold": 0.99,
+      "fpr": 0.137,
+      "fpr_upper_95": 0.14765391789204246,
+      "recall": 0.26033333333333336
+    },
+    {
+      "threshold": 0.999,
+      "fpr": 0.065,
+      "fpr_upper_95": 0.0728025825594596,
+      "recall": 0.13733333333333334
+    }
+  ],
+  "per_generator": {
+    "DeepSeek-V3": {
+      "n": 109,
+      "above_threshold_rate": 0.0
+    },
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-RedditWritingPrompts-testing": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-abstracts-testing": {
+      "n": 37,
+      "above_threshold_rate": 0.0
+    },
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-news-testing": {
+      "n": 12,
+      "above_threshold_rate": 0.0
+    },
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-reviews-testing": {
+      "n": 12,
+      "above_threshold_rate": 0.0
+    },
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-student_essays-testing": {
+      "n": 11,
+      "above_threshold_rate": 0.0
+    },
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-tweets-testing": {
+      "n": 31,
+      "above_threshold_rate": 0.0
+    },
+    "claude-3-5-haiku-20241022": {
+      "n": 127,
+      "above_threshold_rate": 0.0
+    },
+    "claude-3-5-sonnet-20241022": {
+      "n": 101,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_human": {
+      "n": 135,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_13B": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_30B": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_65B": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_7B": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_GLM130B": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_bloom_7b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_flan_t5_base": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_flan_t5_large": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_flan_t5_small": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_flan_t5_xl": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_flan_t5_xxl": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_gpt-3.5-trubo": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_gpt_j": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_gpt_neox": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_opt_1.3b": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_opt_125m": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_opt_13b": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_opt_2.7b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_opt_30b": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_opt_350m": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_opt_6.7b": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_opt_iml_30b": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_opt_iml_max_1.3b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_t0_11b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_t0_3b": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_text-davinci-002": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_continuation_text-davinci-003": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_specified_gpt-3.5-trubo": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_specified_text-davinci-002": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_specified_text-davinci-003": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_topical_gpt-3.5-trubo": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_topical_text-davinci-002": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "cmv_machine_topical_text-davinci-003": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_human": {
+      "n": 143,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_13B": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_30B": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_65B": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_7B": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_GLM130B": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_bloom_7b": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_flan_t5_base": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_flan_t5_large": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_flan_t5_small": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_flan_t5_xl": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_flan_t5_xxl": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_gpt-3.5-trubo": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_gpt_j": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_gpt_neox": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_opt_1.3b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_opt_125m": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_opt_13b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_opt_2.7b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_opt_30b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_opt_350m": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_opt_6.7b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_opt_iml_30b": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_opt_iml_max_1.3b": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_t0_11b": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_t0_3b": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_text-davinci-002": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_continuation_text-davinci-003": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_specified_gpt-3.5-trubo": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_specified_text-davinci-002": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_specified_text-davinci-003": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_topical_gpt-3.5-trubo": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_topical_text-davinci-002": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "eli5_machine_topical_text-davinci-003": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "gemini-1.5-flash": {
+      "n": 115,
+      "above_threshold_rate": 0.0
+    },
+    "gemini-1.5-pro": {
+      "n": 118,
+      "above_threshold_rate": 0.0
+    },
+    "gpt-4o-2024-11-20": {
+      "n": 106,
+      "above_threshold_rate": 0.0
+    },
+    "gpt-4o-mini": {
+      "n": 124,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_human": {
+      "n": 149,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_13B": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_30B": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_65B": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_7B": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_GLM130B": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_bloom_7b": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_flan_t5_base": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_flan_t5_large": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_flan_t5_small": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_flan_t5_xl": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_flan_t5_xxl": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_gpt-3.5-trubo": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_gpt_j": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_gpt_neox": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_opt_1.3b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_opt_125m": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_opt_13b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_opt_2.7b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_opt_30b": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_opt_350m": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_opt_6.7b": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_opt_iml_30b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_opt_iml_max_1.3b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_t0_11b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_t0_3b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_text-davinci-002": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_continuation_text-davinci-003": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_specified_gpt-3.5-trubo": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_specified_text-davinci-002": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_specified_text-davinci-003": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_topical_gpt-3.5-trubo": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_topical_text-davinci-002": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "hswag_machine_topical_text-davinci-003": {
+      "n": 12,
+      "above_threshold_rate": 0.0
+    },
+    "human": {
+      "n": 1500,
+      "above_threshold_rate": 0.0
+    },
+    "llama-3.2-90b": {
+      "n": 122,
+      "above_threshold_rate": 0.0
+    },
+    "llama-3.3-70b": {
+      "n": 132,
+      "above_threshold_rate": 0.0
+    },
+    "meta-llama/Llama-3.2-1B-Instruct": {
+      "n": 123,
+      "above_threshold_rate": 0.0
+    },
+    "mistral-large-latest": {
+      "n": 87,
+      "above_threshold_rate": 0.0
+    },
+    "mistral-small-latest": {
+      "n": 124,
+      "above_threshold_rate": 0.0
+    },
+    "roct_human": {
+      "n": 182,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_13B": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_30B": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_65B": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_7B": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_GLM130B": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_bloom_7b": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_flan_t5_base": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_flan_t5_large": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_flan_t5_small": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_flan_t5_xl": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_flan_t5_xxl": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_gpt-3.5-trubo": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_gpt_j": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_gpt_neox": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_opt_1.3b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_opt_125m": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_opt_13b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_opt_2.7b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_opt_30b": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_opt_350m": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_opt_6.7b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_opt_iml_30b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_opt_iml_max_1.3b": {
+      "n": 10,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_t0_11b": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_t0_3b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_text-davinci-002": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_continuation_text-davinci-003": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_specified_gpt-3.5-trubo": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_specified_text-davinci-002": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_specified_text-davinci-003": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_topical_gpt-3.5-trubo": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_topical_text-davinci-002": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "roct_machine_topical_text-davinci-003": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_human": {
+      "n": 127,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_13B": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_30B": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_65B": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_7B": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_GLM130B": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_bloom_7b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_flan_t5_base": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_flan_t5_large": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_flan_t5_small": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_flan_t5_xl": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_flan_t5_xxl": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_gpt-3.5-trubo": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_gpt_j": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_gpt_neox": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_opt_1.3b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_opt_125m": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_opt_13b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_opt_2.7b": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_opt_30b": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_opt_350m": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_opt_6.7b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_opt_iml_30b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_opt_iml_max_1.3b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_t0_11b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_t0_3b": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_text-davinci-002": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "sci_gen_machine_continuation_text-davinci-003": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "squad_human": {
+      "n": 141,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_13B": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_30B": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_65B": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_7B": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_GLM130B": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_bloom_7b": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_flan_t5_base": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_flan_t5_large": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_flan_t5_small": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_flan_t5_xl": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_flan_t5_xxl": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_gpt-3.5-trubo": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_gpt_j": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_gpt_neox": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_opt_1.3b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_opt_125m": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_opt_13b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_opt_2.7b": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_opt_30b": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_opt_350m": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_opt_6.7b": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_opt_iml_30b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_opt_iml_max_1.3b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_t0_11b": {
+      "n": 10,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_t0_3b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_text-davinci-002": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "squad_machine_continuation_text-davinci-003": {
+      "n": 10,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_human": {
+      "n": 121,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_13B": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_30B": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_65B": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_7B": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_GLM130B": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_bloom_7b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_flan_t5_base": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_flan_t5_large": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_flan_t5_small": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_flan_t5_xl": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_flan_t5_xxl": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_gpt-3.5-trubo": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_gpt_j": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_gpt_neox": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_opt_1.3b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_opt_125m": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_opt_13b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_opt_2.7b": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_opt_30b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_opt_350m": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_opt_6.7b": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_opt_iml_30b": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_opt_iml_max_1.3b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_t0_11b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_t0_3b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_text-davinci-002": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_continuation_text-davinci-003": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_specified_text-davinci-002": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_specified_text-davinci-003": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_topical_gpt-3.5-trubo": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_topical_text-davinci-002": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "tldr_machine_topical_text-davinci-003": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "wp_human": {
+      "n": 162,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_13B": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_30B": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_65B": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_7B": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_GLM130B": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_bloom_7b": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_flan_t5_base": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_flan_t5_large": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_flan_t5_small": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_flan_t5_xl": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_flan_t5_xxl": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_gpt-3.5-trubo": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_gpt_j": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_gpt_neox": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_opt_1.3b": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_opt_125m": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_opt_13b": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_opt_2.7b": {
+      "n": 11,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_opt_30b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_opt_350m": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_opt_6.7b": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_opt_iml_30b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_opt_iml_max_1.3b": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_t0_11b": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_t0_3b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_text-davinci-002": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_continuation_text-davinci-003": {
+      "n": 12,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_specified_gpt-3.5-trubo": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_specified_text-davinci-002": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_specified_text-davinci-003": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_topical_gpt-3.5-trubo": {
+      "n": 10,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_topical_text-davinci-002": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "wp_machine_topical_text-davinci-003": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_human": {
+      "n": 182,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_13B": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_30B": {
+      "n": 10,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_65B": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_7B": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_GLM130B": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_bloom_7b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_flan_t5_base": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_flan_t5_large": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_flan_t5_small": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_flan_t5_xl": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_flan_t5_xxl": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_gpt-3.5-trubo": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_gpt_j": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_gpt_neox": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_opt_1.3b": {
+      "n": 8,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_opt_125m": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_opt_13b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_opt_2.7b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_opt_30b": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_opt_350m": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_opt_6.7b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_opt_iml_30b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_opt_iml_max_1.3b": {
+      "n": 10,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_t0_11b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_t0_3b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_text-davinci-002": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_continuation_text-davinci-003": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_specified_gpt-3.5-trubo": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_specified_text-davinci-002": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_specified_text-davinci-003": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_topical_gpt-3.5-trubo": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_topical_text-davinci-002": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "xsum_machine_topical_text-davinci-003": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_human": {
+      "n": 158,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_13B": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_30B": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_65B": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_7B": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_GLM130B": {
+      "n": 2,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_bloom_7b": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_flan_t5_base": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_flan_t5_large": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_flan_t5_small": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_flan_t5_xl": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_flan_t5_xxl": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_gpt-3.5-trubo": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_gpt_j": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_gpt_neox": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_opt_1.3b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_opt_125m": {
+      "n": 6,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_opt_13b": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_opt_2.7b": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_opt_30b": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_opt_350m": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_opt_6.7b": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_opt_iml_30b": {
+      "n": 7,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_opt_iml_max_1.3b": {
+      "n": 9,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_t0_11b": {
+      "n": 1,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_t0_3b": {
+      "n": 3,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_text-davinci-002": {
+      "n": 4,
+      "above_threshold_rate": 0.0
+    },
+    "yelp_machine_continuation_text-davinci-003": {
+      "n": 5,
+      "above_threshold_rate": 0.0
+    }
+  }
+}

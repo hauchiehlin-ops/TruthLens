@@ -13,6 +13,7 @@ class MainFlutterWindow: NSWindow {
     // OmniTrace 原生外掛
     OcrPlugin.register(with: flutterViewController)
     DevicePlugin.register(with: flutterViewController)
+    StorePlugin.register(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }

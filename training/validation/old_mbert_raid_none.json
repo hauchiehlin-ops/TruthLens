@@ -1,0 +1,116 @@
+{
+  "corpus_id": "raid_none",
+  "component": "aigc-detector-zhv3-int8",
+  "documents_scored": 7072,
+  "operating_point": 1.0,
+  "max_len": 192,
+  "human_documents": 3536,
+  "machine_documents": 3536,
+  "fpr": 0.0,
+  "fpr_upper_95": 0.0007646004619855096,
+  "recall": 0.0,
+  "calibration": {
+    "corpus": "data/en_commercial/dev.json",
+    "documents": 6000,
+    "human_documents": 3000,
+    "target_fpr": 0.01,
+    "chosen_threshold": 1.0,
+    "calibration_fpr": 0.0,
+    "calibration_fpr_upper_95": 0.0009010859817515027,
+    "calibration_recall": 0.0
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.5,
+      "fpr": 0.25141402714932126,
+      "fpr_upper_95": 0.26360150277444727,
+      "recall": 0.4242081447963801
+    },
+    {
+      "threshold": 0.7,
+      "fpr": 0.23642533936651583,
+      "fpr_upper_95": 0.24837730316712914,
+      "recall": 0.40808823529411764
+    },
+    {
+      "threshold": 0.8,
+      "fpr": 0.22765837104072398,
+      "fpr_upper_95": 0.2394632879476106,
+      "recall": 0.39819004524886875
+    },
+    {
+      "threshold": 0.9,
+      "fpr": 0.2160633484162896,
+      "fpr_upper_95": 0.22766267568338544,
+      "recall": 0.3803733031674208
+    },
+    {
+      "threshold": 0.95,
+      "fpr": 0.19796380090497737,
+      "fpr_upper_95": 0.20921526914580288,
+      "recall": 0.3622737556561086
+    },
+    {
+      "threshold": 0.99,
+      "fpr": 0.16119909502262444,
+      "fpr_upper_95": 0.17162926577469775,
+      "recall": 0.32381221719457015
+    },
+    {
+      "threshold": 0.999,
+      "fpr": 0.08059954751131222,
+      "fpr_upper_95": 0.08845429182757504,
+      "recall": 0.20277149321266968
+    }
+  ],
+  "per_generator": {
+    "chatgpt": {
+      "n": 214,
+      "above_threshold_rate": 0.0
+    },
+    "cohere": {
+      "n": 208,
+      "above_threshold_rate": 0.0
+    },
+    "cohere-chat": {
+      "n": 196,
+      "above_threshold_rate": 0.0
+    },
+    "gpt2": {
+      "n": 454,
+      "above_threshold_rate": 0.0
+    },
+    "gpt3": {
+      "n": 202,
+      "above_threshold_rate": 0.0
+    },
+    "gpt4": {
+      "n": 183,
+      "above_threshold_rate": 0.0
+    },
+    "human": {
+      "n": 3536,
+      "above_threshold_rate": 0.0
+    },
+    "llama-chat": {
+      "n": 403,
+      "above_threshold_rate": 0.0
+    },
+    "mistral": {
+      "n": 429,
+      "above_threshold_rate": 0.0
+    },
+    "mistral-chat": {
+      "n": 406,
+      "above_threshold_rate": 0.0
+    },
+    "mpt": {
+      "n": 436,
+      "above_threshold_rate": 0.0
+    },
+    "mpt-chat": {
+      "n": 405,
+      "above_threshold_rate": 0.0
+    }
+  }
+}

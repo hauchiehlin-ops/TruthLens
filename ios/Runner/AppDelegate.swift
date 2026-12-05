@@ -8,12 +8,23 @@ import Vision
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    // Web-only 版本：原生推論層已移除
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
-    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let registry = engineBridge.pluginRegistry
+    GeneratedPluginRegistrant.register(with: registry)
+    // 專案內建的原生外掛不在 GeneratedPluginRegistrant 裡，必須手動註冊，
+    // 否則 com.omnitrace/ocr 與 com.omnitrace/device 在 iOS 上會回 MissingPluginException。
+    if let registrar = registry.registrar(forPlugin: "OcrPlugin") {
+      OcrPlugin.register(with: registrar)
+    }
+    if let registrar = registry.registrar(forPlugin: "DevicePlugin") {
+      DevicePlugin.register(with: registrar)
+    }
+    if let registrar = registry.registrar(forPlugin: "StorePlugin") {
+      StorePlugin.register(messenger: registrar.messenger())
+    }
   }
 }
 
@@ -129,6 +140,22 @@ class DevicePlugin: NSObject, FlutterPlugin {
     case "physicalMemoryMb":
       let bytes = ProcessInfo.processInfo.physicalMemory
       result(Int(bytes / (1024 * 1024)))
+    case "excludeFromBackup":
+      guard let args = call.arguments as? [String: Any],
+            let path = args["path"] as? String else {
+        result(FlutterError(code: "bad_args", message: "Missing path", details: nil))
+        return
+      }
+      // 可重新下載的模型不得佔用 iCloud／Time Machine 備份（App Store 準則 2.23）。
+      var url = URL(fileURLWithPath: path)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      do {
+        try url.setResourceValues(values)
+        result(true)
+      } catch {
+        result(FlutterError(code: "exclude_failed", message: error.localizedDescription, details: nil))
+      }
     default:
       result(FlutterMethodNotImplemented)
     }

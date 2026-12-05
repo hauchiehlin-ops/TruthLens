@@ -772,7 +772,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacySealNoticeText =>
-      'Sceau de confidentialité OmniTrace Zero-Cloud : Traité 100% sur l\'appareil sans stockage cloud.';
+      'Avis d’analyse sur l’appareil : toutes les évaluations IA de ce rapport ont été calculées sur votre appareil ; le document n’a été envoyé à aucun serveur.';
 
   @override
   String get reportModelCalibrationTitle =>
@@ -2048,6 +2048,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get modelNameAdversarial => 'Détecteur de réécriture (INT8)';
 
   @override
+  String get modelNameEnDetector =>
+      'Détecteur anglais (données à usage commercial · INT8)';
+
+  @override
   String get modelErrorNoSource =>
       'Cette variante n\'a pas encore de source de téléchargement.';
 
@@ -2572,21 +2576,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get privacyWebOverview1 =>
-      'OmniTrace fonctionne entièrement comme une application web dans l\'onglet de votre navigateur. Rien à installer ; le texte du document et les résultats d\'analyse ne quittent jamais votre appareil, et les modèles de détection téléchargés sont mis en cache uniquement dans le stockage isolé propre à votre navigateur (OPFS), pas sur un serveur.';
-
-  @override
-  String get privacyWebOverview2 =>
-      'La page ne lit un fichier, une image ou le contenu du presse-papiers que lorsque vous choisissez activement de l\'importer, de le numériser ou de le coller ; elle ne lit jamais d\'autres onglets, les données d\'autres sites ou des fichiers que vous n\'avez pas sélectionnés.';
-
-  @override
-  String get privacySectionOverviewWeb => 'Aperçu';
-
-  @override
-  String get privacyRemoveWeb =>
-      'en effaçant les données de ce site dans les paramètres de votre navigateur (ou simplement en fermant l\'onglet, puisque rien n\'est stocké sur un serveur)';
-
-  @override
   String get privacyIosOverview1 =>
       'OmniTrace ne collecte aucune donnée associée à votre identité et n\'utilise aucune donnée à des fins de suivi, ce qui ne nécessite donc pas d\'autorisation de transparence du suivi des applications (ATT).';
 
@@ -2628,7 +2617,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyDataHandling3 =>
-      'Les résultats d\'analyse et l\'historique ne sont stockés que dans une base de données locale sur votre appareil ; désinstaller l\'application ou effacer l\'historique les supprime complètement — OmniTrace ne conserve aucune copie où que ce soit.';
+      'Les résultats et l’historique sont stockés uniquement dans le dossier privé de cette app sur votre appareil ; chaque entrée contient le texte analysé, les scores, l’heure et, lors d’un import, le nom du fichier source. Effacer l’historique dans l’app ou supprimer l’app efface ces données. OmniTrace n’en conserve aucune copie.';
 
   @override
   String get privacyNetworkIntro =>
@@ -2636,7 +2625,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyNetwork1 =>
-      '1. Catalogue et téléchargement de modèles : se connecte à GitHub Releases/Hugging Face pour télécharger le modèle de détection que vous avez choisi — cela ne fait que télécharger le modèle et ne télécharge jamais aucune donnée utilisateur.';
+      '1. Catalogue et téléchargement des modèles : connexion à GitHub Releases / Hugging Face pour télécharger les modèles de détection que vous choisissez. Téléchargement uniquement, aucune donnée utilisateur n’est envoyée. Les modèles téléchargés pouvant être récupérés à tout moment, ils sont exclus des sauvegardes iCloud et de l’appareil.';
 
   @override
   String get privacyNetwork2 =>
@@ -2648,7 +2637,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyNetwork4 =>
-      '4. Solution de repli OCR web : uniquement dans la version web, l\'OCR utilise d\'abord un serveur OCR local si configuré. Si vous choisissez de saisir une clé API Gemini, les images sélectionnées et les pages PDF rendues nécessitant l\'OCR sont envoyées directement depuis votre navigateur à l\'API Gemini de Google ; la clé est stockée uniquement dans le stockage local de ce navigateur.';
+      '4. Reconnaissance de texte (OCR) : utilise le moteur intégré du système d’exploitation (Apple Vision sur iOS / iPadOS / macOS, Google ML Kit sur Android, Windows.Media.Ocr sur Windows). Les images et le texte reconnu sont traités sur votre appareil et ne sont jamais envoyés. Sur Android, ML Kit peut transmettre, selon les conditions de Google, des statistiques d’utilisation ne contenant ni image ni texte.';
 
   @override
   String get privacyRightsIntro =>
@@ -2669,6 +2658,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get privacyDisclaimer =>
       'Cette page est une explication de confidentialité rédigée par OmniTrace pour refléter le comportement fonctionnel réel, et non un document juridique formel révisé par un avocat ; pour un examen de conformité formel selon les lois de votre région, veuillez consulter un avocat indépendant.';
+
+  @override
+  String get privacyPurchaseApple =>
+      'Achats et essai : sur iPhone, iPad et Mac, l’essai de 7 jours et l’achat unique de la version Pro sont gérés par l’App Store. Apple gère vos informations de paiement ; OmniTrace ne reçoit jamais votre nom, votre compte Apple ni vos données de paiement et vérifie seulement l’état de l’achat sur votre appareil.';
 
   @override
   String get privacySectionOverviewIos =>
@@ -3732,7 +3725,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Chaque document utilise le modèle adapté à sa langue, son genre et ses performances mesurées ; en manuel, vous pouvez en épingler un';
 
   @override
-  String get modelListAutoChip => 'Auto';
+  String get modelListAutoChip => 'Automatique';
 
   @override
   String get modelListPinnedChip => 'Épinglé';
@@ -4037,4 +4030,147 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsFastScreeningSubtitle =>
       'Pour les documents comportant beaucoup de phrases, chaque paragraphe est d’abord échantillonné ; seuls les paragraphes suspects et leurs voisins sont analysés phrase par phrase. Beaucoup plus rapide ; le rapport indique le nombre de phrases analysées. Désactivez pour analyser chaque phrase.';
+
+  @override
+  String get settingsPrivacyPolicyWebLink =>
+      'Politique de confidentialité (site web)';
+
+  @override
+  String get settingsSupportLink => 'Assistance';
+
+  @override
+  String get proTitle => 'OmniTrace Pro';
+
+  @override
+  String get proSubtitle =>
+      'Payez une fois et gardez toutes les fonctions. Sans abonnement ni compte.';
+
+  @override
+  String proStatusTrial(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Essai gratuit : $days jours restants',
+      one: 'Essai gratuit : 1 jour restant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get proStatusExpired => 'Votre essai gratuit est terminé';
+
+  @override
+  String get proStatusPurchased => 'Pro débloqué. Merci de votre soutien !';
+
+  @override
+  String proLockedExplain(int days) {
+    return 'L’essai gratuit de $days jours inclut toutes les fonctions. Ensuite, Pro est nécessaire pour continuer à utiliser l’app. Votre historique reste conservé en sécurité sur cet appareil et redevient accessible dès que vous achetez ou restaurez Pro.';
+  }
+
+  @override
+  String get proFeatureAnalysis =>
+      'Analyse illimitée sur l’appareil de textes, d’images et de documents';
+
+  @override
+  String get proFeatureReports =>
+      'Rapports explicables phrase par phrase et export PDF';
+
+  @override
+  String get proFeaturePrivacy =>
+      'Tout reste sur votre appareil — les documents ne sont jamais envoyés';
+
+  @override
+  String proBuyButton(String price) {
+    return 'Acheter Pro · $price';
+  }
+
+  @override
+  String get proBuyButtonNoPrice => 'Acheter Pro';
+
+  @override
+  String get proRestoreButton => 'Restaurer les achats';
+
+  @override
+  String get proStoreUnavailable =>
+      'L’App Store est indisponible pour le moment. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get proPurchaseSuccess => 'Pro débloqué. Merci de votre soutien !';
+
+  @override
+  String get proPurchasePending =>
+      'Votre achat est en attente d’approbation. Pro sera débloqué automatiquement une fois approuvé.';
+
+  @override
+  String get proPurchaseFailed =>
+      'L’achat n’a pas pu être finalisé. Veuillez réessayer.';
+
+  @override
+  String get proRestoreSuccess => 'Achat restauré. Pro est débloqué.';
+
+  @override
+  String get proRestoreNone =>
+      'Aucun achat Pro antérieur trouvé pour cet identifiant Apple.';
+
+  @override
+  String get proRestoreFailed =>
+      'Impossible de restaurer les achats. Vérifiez votre connexion et votre identifiant Apple, puis réessayez.';
+
+  @override
+  String get proOneTimeNote =>
+      'Paiement unique débité sur votre identifiant Apple. Ce n’est pas un abonnement.';
+
+  @override
+  String modelAutoDownloadingBanner(int done, int total, String name) {
+    return 'Téléchargement automatique des modèles d’analyse ($done/$total) : $name';
+  }
+
+  @override
+  String get modelCellularPromptTitle =>
+      'Télécharger les modèles via le réseau mobile ?';
+
+  @override
+  String modelCellularPromptBody(String size) {
+    return 'L’app doit télécharger environ $size de modèles d’analyse ; ensuite elle fonctionne hors ligne. Vous êtes sur le réseau mobile. Télécharger maintenant, ou attendre le Wi‑Fi pour un téléchargement automatique ?';
+  }
+
+  @override
+  String get modelCellularPromptNow => 'Télécharger maintenant';
+
+  @override
+  String get modelCellularPromptWait => 'Attendre le Wi‑Fi';
+
+  @override
+  String get modelOptionalPromptTitle => 'Télécharger un modèle amélioré ?';
+
+  @override
+  String modelOptionalPromptBody(String name, String size) {
+    return '« $name » ($size) améliore la précision pour ce type de document. Il se télécharge en arrière-plan sans retarder cette analyse. Vous pourrez aussi le télécharger plus tard depuis la page Modèles.';
+  }
+
+  @override
+  String get modelOptionalPromptDownload => 'Télécharger';
+
+  @override
+  String get modelOptionalPromptSkip => 'Pas maintenant';
+
+  @override
+  String get modelListOptionalChip => 'Facultatif';
+
+  @override
+  String get modelListAutoPending => 'Sera téléchargé automatiquement';
+
+  @override
+  String get modelListAutoIntro =>
+      'Les modèles requis sont installés, mis à jour et choisis automatiquement par l’app selon votre appareil et la langue de chaque document. Les modèles « Facultatif » sont des améliorations plus volumineuses que vous pouvez télécharger si vous le souhaitez.';
+
+  @override
+  String engineSegmentRouted(String languages, int percent, String model) {
+    return 'Les passages en $languages (environ $percent % du texte) ont été lus par $model.';
+  }
+
+  @override
+  String engineSegmentUncovered(String languages, int count) {
+    return 'Aucun modèle adapté n’est installé pour les passages en $languages ($count blocs) ; ce moteur ne les a pas notés.';
+  }
 }

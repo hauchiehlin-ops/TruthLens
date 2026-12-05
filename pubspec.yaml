@@ -1,5 +1,5 @@
 name: omnitrace
-description: "完全離線的 AI 內容檢測應用程式"
+description: "離線 AI 內容檢測 App（iOS／iPadOS／macOS／Android／Windows）"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 6.3.8+1494
+version: 6.3.12+1498
 
 environment:
   sdk: ^3.12.2
@@ -44,21 +44,20 @@ dependencies:
   shared_preferences: ^2.5.5
   path_provider: ^2.1.6
   path: ^1.9.1
-  file_picker: ^11.0.2
-  package_info_plus: ^8.2.3
+  file_picker: ^13.4.1
+  package_info_plus: ^10.2.2
   pdf: ^3.13.0
   pdfrx: ^2.4.7
   image: ^4.9.1
   http: ^1.6.0
   crypto: ^3.0.7
-  onnxruntime: ^1.4.1
   url_launcher: ^6.3.2
   fl_chart: ^0.68.0
-  ffi: ^2.1.2
   syncfusion_flutter_pdf: ^33.2.15
   archive: ^4.0.9
-  web: ^1.1.1
   lucide_icons_flutter: ^3.1.15
+  flutter_onnxruntime: ^1.10.0
+  connectivity_plus: ^7.3.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -136,9 +135,8 @@ flutter_launcher_icons:
   ios: true
   macos:
     generate: true
-  web:
+  windows:
     generate: true
     image_path: "assets/icon.png"
-    background_color: "#161616"
   image_path: "assets/icon.png"
-  min_sdk_android: 21
+  min_sdk_android: 24

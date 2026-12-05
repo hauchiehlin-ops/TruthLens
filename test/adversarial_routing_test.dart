@@ -21,9 +21,8 @@ final _chinese = _variant('adv-zh', ['zh']);
 class _FakeModelManager extends ModelManager {
   final List<InstalledModel> installed;
   final InstalledModel? active;
-  final bool manual;
 
-  _FakeModelManager(this.installed, {this.active, this.manual = false})
+  _FakeModelManager(this.installed, {this.active})
     : super(client: MockClient((_) async => http.Response('', 404)));
 
   @override
@@ -33,9 +32,6 @@ class _FakeModelManager extends ModelManager {
   @override
   InstalledModel? activeVariant(String role) =>
       role == 'adversarial' ? active : null;
-
-  @override
-  bool isManualSelection(String role) => manual;
 }
 
 void main() {
@@ -47,23 +43,6 @@ void main() {
     expect(zh.variant?.variantId, 'adv-zh');
     expect(zh.fit, LanguageFit.validated);
     expect(engine.routeFor('en').variant?.variantId, 'adv-en');
-  });
-
-  test('手動鎖定在語言適用時保留；不支援文件語言時改選並標明', () {
-    final engine = AdversarialEngine(
-      modelManager: _FakeModelManager(
-        [_english, _chinese],
-        active: _english,
-        manual: true,
-      ),
-    );
-    final en = engine.routeFor('en');
-    expect(en.variant?.variantId, 'adv-en');
-    expect(en.basis, RoutingBasis.userPinned);
-    // 鎖定的英文模型讀中文沒有意義，改用中文模型並記錄推翻了使用者的選擇
-    final zh = engine.routeFor('zh');
-    expect(zh.variant?.variantId, 'adv-zh');
-    expect(zh.overrodeUserChoice, isTrue);
   });
 
   test('預設引擎組不再於建構時鎖定改寫偵測變體', () {

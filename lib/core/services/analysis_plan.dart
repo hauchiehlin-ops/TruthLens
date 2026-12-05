@@ -24,16 +24,12 @@ class RolePlan {
   /// 本次會用的變體與原因；沒有任何已安裝變體時 `choice.variant` 為 null
   final VariantChoice choice;
 
-  /// 使用者是否鎖定此角色的變體
-  final bool manual;
-
   /// 比目前選擇更適合、但尚未安裝的 catalog 變體
   final ModelVariant? suggestion;
 
   const RolePlan({
     required this.role,
     required this.choice,
-    required this.manual,
     this.suggestion,
   });
 
@@ -115,14 +111,12 @@ class AnalysisPlan {
     ModelCatalog? catalog,
   ) {
     final installed = manager.installedVariants(role);
-    final manual = manager.isManualSelection(role);
     final active = manager.activeVariant(role)?.variantId;
     final choice = chooseVariant(
       installed: installed,
       language: language,
       domain: domain.name,
       mixedScripts: mixedScripts,
-      userActiveVariantId: manual ? active : null,
       defaultVariantId: active,
     );
 
@@ -132,7 +126,11 @@ class AnalysisPlan {
       final candidates = <String, ModelVariant>{
         for (final v
             in catalog.forRole(role)?.variants ?? const <ModelVariant>[])
-          if (v.isDownloadable && !installedIds.contains(v.id)) v.id: v,
+          // 必要模型會自動安裝，只需建議容量大的選用增強模型
+          if (v.isDownloadable &&
+              v.installPolicy == InstallPolicy.optional &&
+              !installedIds.contains(v.id))
+            v.id: v,
       };
       if (candidates.isNotEmpty) {
         // 把未安裝的候選放進同一個路由比一次：路由選中候選，代表它在語言或
@@ -162,7 +160,6 @@ class AnalysisPlan {
     return RolePlan(
       role: role,
       choice: choice,
-      manual: manual,
       suggestion: suggestion,
     );
   }
@@ -177,7 +174,6 @@ class AnalysisPlan {
   ) {
     const role = 'statistical';
     final installed = manager.installedVariants(role);
-    final manual = manager.isManualSelection(role);
     final active = manager.activeVariant(role);
     InstalledModel? picked;
     var basis = RoutingBasis.languageOnly;
@@ -187,21 +183,18 @@ class AnalysisPlan {
       basis = RoutingBasis.languageUnknown;
     } else {
       final ordered = [
-        if (manual && active != null) active,
-        ...installed.where((m) => !(manual && m == active)),
+        ...installed,
       ];
       for (final m in ordered) {
         if (PerplexityCalibration.of(language, modelId: m.variantId) != null) {
           picked = m;
           fit = LanguageFit.validated;
-          basis = manual && m == active
-              ? RoutingBasis.userPinned
-              : RoutingBasis.languageOnly;
+          basis = RoutingBasis.languageOnly;
           break;
         }
       }
       if (picked == null && installed.isNotEmpty) {
-        picked = manual ? active : installed.first;
+        picked = installed.first;
         fit = LanguageFit.unsupported;
       }
     }
@@ -212,6 +205,7 @@ class AnalysisPlan {
       for (final v
           in catalog.forRole(role)?.variants ?? const <ModelVariant>[]) {
         if (v.isDownloadable &&
+            v.installPolicy == InstallPolicy.optional &&
             !installedIds.contains(v.id) &&
             PerplexityCalibration.of(language, modelId: v.id) != null) {
           suggestion = v;
@@ -227,7 +221,6 @@ class AnalysisPlan {
         basis: basis,
         domain: domain.name,
       ),
-      manual: manual,
       suggestion: suggestion,
     );
   }

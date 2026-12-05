@@ -1114,19 +1114,27 @@ class ReportExporter {
     );
   }
 
+  static const _mimeTypes = {
+    'pdf': 'application/pdf',
+    'csv': 'text/csv',
+    'json': 'application/json',
+    'png': 'image/png',
+  };
+
   static Future<String?> _save({
     required Uint8List bytes,
     required String fileName,
     required String extension,
     required AppLocalizations l10n,
   }) async {
-    // file_picker 11：提供 bytes 時，行動/桌面平台皆由 picker 寫入檔案
-    return FilePicker.saveFile(
+    // file_picker 13：由 picker 寫入檔案，回傳存檔位置的 URI（可能是 file:// 或 content://）。
+    final uri = await FilePicker.saveFile(
       dialogTitle: l10n.reportExportTooltip,
       fileName: fileName,
-      type: FileType.custom,
-      allowedExtensions: [extension],
       bytes: bytes,
+      mimeType: _mimeTypes[extension] ?? 'application/octet-stream',
     );
+    if (uri == null) return null;
+    return uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
   }
 }

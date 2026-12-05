@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:file_picker/file_picker.dart';
 
 import 'document_provenance.dart';
 import 'file_forensics.dart';
@@ -15,7 +17,6 @@ import '../detection/device_capabilities.dart';
 import '../detection/model_catalog.dart' show PerformanceTier;
 import '../models/input_quality.dart';
 import '../utils/text_stats.dart';
-import 'web_file_picker.dart' if (dart.library.io) 'web_file_picker_stub.dart';
 
 typedef PdfOcrRecognizer =
     Future<String?> Function(
@@ -72,7 +73,7 @@ class DocumentImporter {
     PdfOcrRecognizer? pdfOcr,
     void Function(int pageNumber, int pageCount)? onPdfOcrProgress,
   }) async {
-    final file = await pickWebFile(extensions: supportedExtensions);
+    final file = await _pickFile(extensions: supportedExtensions);
     if (file == null) return null;
 
     final bytes = file.bytes;
@@ -669,8 +670,10 @@ class DocumentImporter {
       r'[\u3400-\u9fff\uac00-\ud7af\u3040-\u30ff]',
       unicode: true,
     ).allMatches(trimmed).length;
+    // 換行也算斷句：舊式雙欄 PDF 的短行文字層沒有標點但每行都斷開；
+    // 空白則不算——舊版 .doc 二進位亂碼常夾雜空白，計入會讓亂碼逃過懲罰。
     final cjkPunctuation = RegExp(
-      r'[。，、；：？！（）「」『』《》〈〉【】]',
+      r'[。，、；：？！（）「」『』《》〈〉【】\n]',
       unicode: true,
     ).allMatches(trimmed).length;
 
@@ -1363,30 +1366,46 @@ class ImagePicker {
     'bmp',
   ];
 
-  /// 開啟選檔對話框選一張圖片，回傳 data URL；取消回傳 null
+  /// 開啟選檔對話框選一張圖片，回傳本機檔案路徑（交給系統 OCR）；取消回傳 null
   static Future<String?> pick() async {
-    final file = await pickWebFile(extensions: supportedExtensions);
+    final file = await _pickFile(extensions: supportedExtensions);
     if (file == null) return null;
-    final mimeType = _mimeTypeFor(file.extension);
-    return 'data:$mimeType;base64,${base64Encode(file.bytes)}';
+    if (file.path != null) return file.path;
+    // 部分平台只給位元組：落地到暫存檔再交給原生 OCR。
+    final tmp = File(
+      '${Directory.systemTemp.path}/omnitrace_ocr_${DateTime.now().microsecondsSinceEpoch}.${file.extension}',
+    );
+    await tmp.writeAsBytes(file.bytes, flush: true);
+    return tmp.path;
   }
+}
 
-  static String _mimeTypeFor(String? extension) {
-    switch (extension?.toLowerCase()) {
-      case 'png':
-        return 'image/png';
-      case 'heic':
-      case 'heif':
-        return 'image/heic';
-      case 'tif':
-      case 'tiff':
-        return 'image/tiff';
-      case 'bmp':
-        return 'image/bmp';
-      case 'jpg':
-      case 'jpeg':
-      default:
-        return 'image/jpeg';
-    }
+/// 系統檔案選擇器選到的單一檔案（iOS/iPadOS 走 UIDocumentPicker、Android 走
+/// SAF、macOS/Windows 走原生開檔對話框；皆不需額外權限）。
+class _PickedFile {
+  final String name;
+  final String? path;
+  final Uint8List bytes;
+
+  const _PickedFile({
+    required this.name,
+    required this.path,
+    required this.bytes,
+  });
+
+  String get extension {
+    final dot = name.lastIndexOf('.');
+    return dot == -1 ? '' : name.substring(dot + 1).toLowerCase();
   }
+}
+
+Future<_PickedFile?> _pickFile({required List<String> extensions}) async {
+  // file_picker 13：取消時回傳 null；內容一律經 readAsBytes()（支援 content:// 等非檔案 URI）。
+  final file = await FilePicker.pickFile(
+    type: FileType.custom,
+    allowedExtensions: extensions,
+  );
+  if (file == null) return null;
+  final bytes = await file.readAsBytes();
+  return _PickedFile(name: file.name, path: file.path, bytes: bytes);
 }

@@ -59,7 +59,7 @@ void main() {
       modelId: defaultPerplexityModelId,
     );
     expect(calibration, isNotNull, reason: '查不到門檻就會跳過困惑度，而困惑度在這份文件上是支持人類的證據');
-    expect(calibration!.aiCut, 60);
+    expect(calibration!.aiCut, 24.95);
     expect(calibration.humanCut, isNull);
   });
 

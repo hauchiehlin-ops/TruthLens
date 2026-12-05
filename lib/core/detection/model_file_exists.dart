@@ -1,2 +1,3 @@
-export 'model_file_exists_web.dart'
-    if (dart.library.io) 'model_file_exists_io.dart';
+import 'dart:io';
+
+Future<bool> modelFileExists(String path) async => File(path).existsSync();
