@@ -90,7 +90,8 @@ def load_corpus(path: Path, min_chars: int) -> list[dict]:
             {
                 "text": text,
                 "label": _label(record.get("label")),
-                "group_id": f"{path.stem}-{group}",
+                # "pair:" 開頭的群組跨檔案共用（真人原文與其 LLM 改寫版必須同側）
+                "group_id": group if str(group).startswith("pair:") else f"{path.stem}-{group}",
                 "family": "original",
             }
         )
@@ -133,7 +134,7 @@ def load_llm_humanized(path: Path, min_chars: int) -> list[dict]:
             {
                 "text": text,
                 "label": 1,
-                "group_id": f"llm-{group}",
+                "group_id": group if str(group).startswith("pair:") else f"llm-{group}",
                 "family": "llm_humanized" if style == "humanized" else "original",
             }
         )

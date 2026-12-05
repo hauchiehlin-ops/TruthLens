@@ -352,3 +352,41 @@ C-ReD 是目前最符合中文需求的資料集，但沒有授權聲明。可�
 - `flutter test`：2026-12-05 本次修改後全數通過（780 項，3 項略過）；`flutter analyze` 無 error。
 - `assets/models/` 內每個內建檔都要有對應的 NOTICE。設定頁的「開放原始碼授權」要能顯示它們。
 - App Store 審查備註寫明：模型在裝置端執行，訓練資料來源與授權見 App 內「授權」頁。
+
+## 八、中文方案 B 執行紀錄（2026-12-05 起）
+
+使用者決定中文採方案 B：先補人類問答／助理語域語料，再重訓中文 Transformer、字元 SVM 與改寫偵測。
+不可商用的中文模型已由主工作階段刪除（commit f52ee33）。
+
+### 補進的人類問答語料（查證與取捨）
+
+| 來源 | 授權 | 採用 | 理由 |
+|---|---|---|---|
+| OpenAssistant oasst1／oasst2 中文助理回覆 | Apache-2.0 | ✅ 436 篇 | 唯一可商用的**人類撰寫助理回覆**；但獨立的 zhv3 判定 2,511 篇中 78% 像 AI（中位數 0.985），印證 2023 年志工大量貼上 ChatGPT 回答。只保留 zhv3 < 0.5 者 |
+| 外交部記者會問答（MNBVC `qa/mfa`，2001–2022） | MNBVC MIT；內容為政府發布會紀錄 | ✅ 約 6,300 篇 | 早於 ChatGPT 的人類口語問答；低風險（著作權法第 5 條官方文件例外，請律師確認是否涵蓋答問紀錄） |
+| WebQA 證據段落（`suolyer/webqa`，2016） | HF 標 Apache-2.0；原始資料為百度釋出 | ✅ 約 5,600 篇 | 早於 ChatGPT 的網頁問答文字；**中風險**（與 CSL 同級：鏡像授權≠原始授權） |
+| MNBVC `qa/zhihu`（＝Zhihu-KOL） | Zhihu-KOL 無授權 | ❌ | 知乎使用者著作權，MNBVC 的 MIT 無法補正 |
+| MNBVC `qa/wikihow` | wikiHow 為 CC-BY-NC-SA | ❌ | 禁止商用 |
+| BAAI/COIG `exam_instructions` | 標 Apache-2.0 | ❌ | 解析文字內含「菁优网版权所有」，是從版權網站複製的 |
+| BAAI/COIG `human_value_alignment` | 標 Apache-2.0 | ❌ | 輸出文字呈典型 LLM 風格，人類側會被污染 |
+| silk-road/chinese-dolly-15k | CC-BY-SA-3.0 | ❌ | 英文機器翻譯，不是中文母語寫作 |
+
+所有新增人類文本都先與 NLPCC、HC3 測試集比對：任何 20 字片段重疊者剔除（355 篇），讓外部評測維持外部性。
+
+語料 `data/zh_commercial3`：在 `zh_commercial2` 之上新增以上三源。訓練側人類問答約 1.04 萬篇，對上 WildChat AI 回覆 1.02 萬篇——「問答體」不再只出現在 AI 側。
+建置指令：
+
+```bash
+cd training
+.venv/bin/python prepare_zh_commercial.py --detectrl-dir data/commercial/detectrl_x/zh \
+  --out-dir data/zh_commercial3 --csl 8000 --fineweb 30000 --oasst 2000 --mfa 13000 --webqa 12000 \
+  --exclude data/nlpcc2025/test_with_label.json --exclude data/hc3_zh/zh/test_with_label.json
+```
+
+（oasst 先以 zhv3 打分：`data/commercial/oasst_zh_scored.jsonl`。）
+
+中文改寫偵測語料 `data/zh_adversarial_commercial` 的組成：
+
+- AI 側：DetectRL-X 中文三種 LLM 改寫策略（polishing、decoder_paraphrasing、backtranslation，各 9,599 篇，MIT），以及 `zh_commercial3` 全部。
+- 規則式洗滌對人類與 AI 對稱套用。
+- 真人原文與其改寫版以 `pair:` 群組綁在同側。

@@ -138,6 +138,86 @@ def load_csl(data_dir: Path, target: int, lo: int, rng: random.Random):
     return rows[:target]
 
 
+def load_oasst(path: Path, max_ai: float, target: int, rng: random.Random):
+    """OpenAssistant oasst1/oasst2 Chinese assistant replies written by
+    volunteers (Apache-2.0): the human side of the assistant-reply register.
+    Many 2023 volunteers pasted ChatGPT answers, so rows are pre-scored with
+    the independent AIGC_detector_zhv3 and only low scores are kept."""
+    if target <= 0 or not path.exists():
+        return []
+    rows = []
+    for line in path.open(encoding="utf-8"):
+        r = json.loads(line)
+        if r["zhv3_ai"] < max_ai and han_ratio(r["text"]) > 0.5:
+            rows.append({"text": strip_markdown(r["text"]), "label": 0, "source": "oasst_zh",
+                         "group": f"oasst-{r['tree']}"})
+    rng.shuffle(rows)
+    return rows[:target]
+
+
+def load_mfa(data_dir: Path, target: int, lo: int, hi: int, rng: random.Random):
+    """Ministry of Foreign Affairs press-conference Q&A (MNBVC qa/mfa, 2001–2022,
+    pre-ChatGPT): spoken human answers. Fields 问/答 are sometimes swapped, so
+    the longer one is taken."""
+    import gzip
+    path = data_dir / "mnbvc" / "qa" / "20230196" / "mfa" / "0.jsonl.gz"
+    if target <= 0 or not path.exists():
+        return []
+    rows = []
+    for line in gzip.open(path, "rt", encoding="utf-8"):
+        r = json.loads(line)
+        created = (r.get("元数据") or {}).get("create_time", "")
+        if created and created[:8] >= "20221130":
+            continue
+        text = max((r.get("问") or "", r.get("答") or ""), key=len).strip()
+        if len(text) >= lo and han_ratio(text) > 0.6:
+            rows.append({"text": text[:hi], "label": 0, "source": "mfa_qa", "group": f"mfa-{r['id']}"})
+    rng.shuffle(rows)
+    return rows[:target]
+
+
+def load_webqa(data_dir: Path, target: int, lo: int, hi: int, rng: random.Random):
+    """Baidu WebQA evidence passages (2016 web Q&A snippets; HF suolyer/webqa,
+    tagged Apache-2.0 — the original release is Baidu's, medium risk)."""
+    if target <= 0:
+        return []
+    rows = []
+    for split in ("train", "dev", "test"):
+        path = data_dir / "webqa" / f"{split}.json"
+        if not path.exists():
+            continue
+        raw = path.read_text(encoding="utf-8")
+        items = json.loads(raw) if raw.lstrip().startswith("[") else [json.loads(l) for l in raw.splitlines() if l.strip()]
+        for i, r in enumerate(items):
+            for j, passage in enumerate((r.get("output") or "").split("<e>")):
+                passage = passage.strip()
+                if len(passage) >= lo and han_ratio(passage) > 0.6:
+                    rows.append({"text": passage[:hi], "label": 0, "source": "webqa",
+                                 "group": f"webqa-{split}-{i}"})
+                    break
+    rng.shuffle(rows)
+    return rows[:target]
+
+
+def shingles(text: str, n: int = 20) -> set[str]:
+    t = re.sub(r"\s+", "", text)
+    return {t[i:i + n] for i in range(0, max(1, len(t) - n + 1), n // 2)}
+
+
+def drop_overlap(rows: list[dict], eval_paths: list[Path]) -> list[dict]:
+    """Remove training rows sharing any 20-char span with an evaluation set, so
+    external NLPCC / HC3 numbers stay external (WebQA and HC3 both quote
+    Baidu pages)."""
+    banned: set[str] = set()
+    for path in eval_paths:
+        for r in json.loads(path.read_text(encoding="utf-8")):
+            t = re.sub(r"\s+", "", r["text"])
+            banned.update(t[i:i + 20] for i in range(0, max(1, len(t) - 19)))
+    kept = [r for r in rows if not (shingles(r["text"]) & banned)]
+    print(f"dedup: dropped {len(rows) - len(kept)} of {len(rows)} rows overlapping eval sets", flush=True)
+    return kept
+
+
 def load_wildchat(data_dir: Path, target: int, lo: int, hi: int, rng: random.Random):
     rows = []
     cols = ["conversation_hash", "model", "language", "conversation"]
@@ -174,6 +254,13 @@ def main() -> None:
     ap.add_argument("--wiki", type=int, default=7_000)
     ap.add_argument("--fineweb", type=int, default=7_000)
     ap.add_argument("--csl", type=int, default=0, help="CSL abstracts (medium licence risk)")
+    ap.add_argument("--oasst-scored", type=Path, default=Path("data/commercial/oasst_zh_scored.jsonl"))
+    ap.add_argument("--oasst", type=int, default=0, help="oasst zh human assistant replies")
+    ap.add_argument("--oasst-max-ai", type=float, default=0.5)
+    ap.add_argument("--mfa", type=int, default=0, help="MFA press-conference Q&A")
+    ap.add_argument("--webqa", type=int, default=0, help="WebQA evidence passages (medium risk)")
+    ap.add_argument("--exclude", type=Path, action="append", default=[],
+                    help="evaluation set whose text must not appear in training (repeatable)")
     ap.add_argument("--min-chars", type=int, default=150)
     ap.add_argument("--max-chars", type=int, default=900)
     ap.add_argument("--dev-fraction", type=float, default=0.15)
@@ -186,7 +273,12 @@ def main() -> None:
         + load_wiki(args.data_dir, args.wiki, args.min_chars, args.max_chars, rng)
         + load_fineweb(args.data_dir, args.fineweb, args.min_chars, args.max_chars, rng)
         + load_csl(args.data_dir, args.csl, args.min_chars, rng)
+        + load_oasst(args.oasst_scored, args.oasst_max_ai, args.oasst, rng)
+        + load_mfa(args.data_dir, args.mfa, args.min_chars, args.max_chars, rng)
+        + load_webqa(args.data_dir, args.webqa, args.min_chars, args.max_chars, rng)
     )
+    if args.exclude:
+        extra = drop_overlap(extra, args.exclude)
     train = load_detectrl(args.detectrl_dir, "train")
     dev = load_detectrl(args.detectrl_dir, "dev")
     for row in extra:
