@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../models/detection_result.dart';

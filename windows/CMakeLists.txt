@@ -32,6 +32,11 @@ set(CMAKE_CXX_FLAGS_PROFILE "${CMAKE_CXX_FLAGS_RELEASE}")
 # Use Unicode for all projects.
 add_definitions(-DUNICODE -D_UNICODE)
 
+# connectivity_plus 的 Windows 實作以 /await 編譯，會引入 MSVC 已淘汰的
+# <experimental/coroutine>；新版 MSVC（14.52 起）把淘汰警告升級成錯誤。
+# 上游改用 C++20 <coroutine> 前先以官方提供的巨集抑制。
+add_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
+
 # Compilation settings that should be applied to most targets.
 #
 # Be cautious about adding new options here, as plugins use this function by
