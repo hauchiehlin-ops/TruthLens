@@ -74,3 +74,6 @@ app.*.map.json
 
 # Flutter 建置輸出
 /build/
+
+# 同步工具標記檔
+.syncnexus-endpoint
