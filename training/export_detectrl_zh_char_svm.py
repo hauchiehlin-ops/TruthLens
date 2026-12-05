@@ -99,6 +99,11 @@ def main() -> None:
         help="disable the s2t/t2s augmentation (use for non-Chinese corpora)",
     )
     parser.set_defaults(script_augment=True)
+    # 只評測、不訓練、不校準的外部語料（可重複）：name=path。商業發行版本
+    # 以此回報 NLPCC／HC3 等不可商用語料上的誤報，資產不會含其任何文字。
+    parser.add_argument("--extra-test", action="append", default=[], metavar="NAME=PATH")
+    parser.add_argument("--format-id", default="omnitrace-detectrl-zh-char-svm-v1",
+                        help="must match DetectRlZhCharScorer's accepted format")
     args = parser.parse_args()
 
     augment = _augment_scripts if args.script_augment else (lambda t, l: (t, l))
@@ -143,12 +148,18 @@ def main() -> None:
                 test_labels, traditional_decisions, human_cut
             )
 
+    for spec in args.extra_test:
+        name, _, path = spec.partition("=")
+        extra_text, extra_labels = _load(Path(path))
+        extra_decisions = classifier.decision_function(vectorizer.transform(extra_text))
+        validation[f"external_{name}"] = _metrics(extra_labels, extra_decisions, human_cut)
+
     size = len(vectorizer.vocabulary_)
     terms = [""] * size
     for term, index in vectorizer.vocabulary_.items():
         terms[index] = term
     payload = {
-        "format": "truthlens-detectrl-zh-char-svm-v1",
+        "format": args.format_id,
         "source": args.source,
         "source_url": args.source_url,
         "training_generators": [

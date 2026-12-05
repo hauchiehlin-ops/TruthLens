@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'report_composer.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/detection/report_llm_service.dart';
 import '../../core/models/detection_result.dart';
 import '../../core/services/bibliography_verifier.dart';
 import '../../core/services/citation_evidence.dart';
@@ -112,9 +112,8 @@ class _ReportScreenState extends State<ReportScreen> {
   }
 
   Future<void> _generate() async {
-    final service = context.read<ReportLlmService>();
     final l10n = AppLocalizations.of(context);
-    final doc = await service.generate(result, l10n);
+    final doc = ReportComposer().compose(result, l10n);
     if (mounted) setState(() => _doc = doc);
   }
 

@@ -771,7 +771,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacySealNoticeText =>
-      'OmniTrace Zero-Cloud-Datenschutzsiegel: 100% lokale Ausführung auf dem Gerät ohne Cloud-Speicherung.';
+      'Hinweis zur Analyse auf dem Gerät: Alle KI-Bewertungen in diesem Bericht wurden auf Ihrem Gerät berechnet; das Dokument wurde auf keinen Server hochgeladen.';
 
   @override
   String get reportModelCalibrationTitle =>
@@ -2569,21 +2569,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get privacyWebOverview1 =>
-      'OmniTrace läuft vollständig als Web-App in Ihrem Browser-Tab. Es muss nichts installiert werden; Dokumenttext und Analyseergebnisse verlassen Ihr Gerät nie, und heruntergeladene Erkennungsmodelle werden nur im eigenen isolierten Speicher Ihres Browsers (OPFS) zwischengespeichert, nicht auf einem Server.';
-
-  @override
-  String get privacyWebOverview2 =>
-      'Die Seite liest eine Datei, ein Bild oder Zwischenablageinhalte nur, wenn Sie aktiv einen Import, Scan oder Einfügevorgang auslösen; sie liest niemals andere Tabs, Daten anderer Websites oder nicht ausgewählte Dateien.';
-
-  @override
-  String get privacySectionOverviewWeb => 'Übersicht';
-
-  @override
-  String get privacyRemoveWeb =>
-      'Löschen Sie die Daten dieser Website in Ihren Browsereinstellungen (oder schließen Sie einfach den Tab, da nichts auf einem Server gespeichert wird)';
-
-  @override
   String get privacyIosOverview1 =>
       'OmniTrace sammelt keine Daten, die mit Ihrer Identität verknüpft sind, und verwendet keine Daten zum Tracking, sodass keine App-Tracking-Transparenz-Berechtigung (ATT) erforderlich ist.';
 
@@ -2625,7 +2610,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDataHandling3 =>
-      'Analyseergebnisse und Verlauf werden nur in einer lokalen Datenbank auf Ihrem Gerät gespeichert; das Deinstallieren der App oder das Löschen des Verlaufs entfernt sie vollständig — OmniTrace speichert keine Kopien an anderer Stelle.';
+      'Analyseergebnisse und Verlauf werden nur im privaten Ordner dieser App auf Ihrem Gerät gespeichert; ein Eintrag enthält den analysierten Text, die Werte, die Uhrzeit und beim Import eines Dokuments den Namen der Quelldatei. Wenn Sie den Verlauf in der App löschen oder die App entfernen, werden diese Daten gelöscht. OmniTrace behält keine Kopie.';
 
   @override
   String get privacyNetworkIntro =>
@@ -2633,7 +2618,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyNetwork1 =>
-      '1. Modellkatalog & -download: verbindet sich mit GitHub Releases/Hugging Face, um das von Ihnen gewählte Erkennungsmodell herunterzuladen — dies lädt nur das Modell herunter und sendet niemals Benutzerdaten.';
+      '1. Modellkatalog und Downloads: verbindet sich mit GitHub Releases / Hugging Face, um die von Ihnen gewählten Erkennungsmodelle herunterzuladen. Es wird nur heruntergeladen, niemals werden Nutzerdaten hochgeladen. Da heruntergeladene Modelle jederzeit erneut abgerufen werden können, sind sie von iCloud- und Gerätesicherungen ausgenommen.';
 
   @override
   String get privacyNetwork2 =>
@@ -2645,7 +2630,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyNetwork4 =>
-      '4. Web-OCR-Fallback: Nur in der Web-Version verwendet OCR zunächst einen konfigurierten lokalen OCR-Server. Wenn Sie einen Gemini-API-Schlüssel eingeben, werden ausgewählte Bilder und gerenderte PDF-Seiten, die OCR benötigen, direkt von Ihrem Browser an die Gemini-API von Google gesendet; der Schlüssel wird nur im lokalen Speicher dieses Browsers gespeichert.';
+      '4. Texterkennung (OCR): nutzt die integrierte Engine des Betriebssystems (Apple Vision unter iOS / iPadOS / macOS, Google ML Kit unter Android, Windows.Media.Ocr unter Windows). Bilder und erkannter Text werden auf Ihrem Gerät verarbeitet und nie hochgeladen. Unter Android kann ML Kit gemäß den Bedingungen von Google Nutzungsstatistiken ohne Bild- oder Textinhalte senden.';
 
   @override
   String get privacyRightsIntro =>
@@ -2666,6 +2651,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get privacyDisclaimer =>
       'Diese Seite ist eine von OmniTrace verfasste Datenschutzerklärung, die das tatsächliche Funktionsverhalten widerspiegelt, kein formelles, von einem Anwalt geprüftes Rechtsdokument; für eine formelle Compliance-Prüfung nach den Gesetzen Ihrer Region konsultieren Sie bitte einen unabhängigen Anwalt.';
+
+  @override
+  String get privacyPurchaseApple =>
+      'Käufe und Testphase: Auf iPhone, iPad und Mac werden die 7-tägige Testphase und der einmalige Kauf der Pro-Version über den App Store abgewickelt. Ihre Zahlungsdaten verwaltet Apple; OmniTrace erhält weder Ihren Namen noch Ihren Apple Account oder Zahlungsdaten und prüft nur den Kaufstatus auf Ihrem Gerät.';
 
   @override
   String get privacySectionOverviewIos =>
@@ -4025,4 +4014,95 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsFastScreeningSubtitle =>
       'Bei Dokumenten mit vielen Sätzen wird zuerst jeder Absatz stichprobenartig geprüft; nur verdächtige Absätze und ihre Nachbarn werden Satz für Satz analysiert. Deutlich schneller; der Bericht nennt die Zahl der analysierten Sätze. Ausschalten, um jeden Satz zu analysieren.';
+
+  @override
+  String get settingsPrivacyPolicyWebLink => 'Datenschutzerklärung (Website)';
+
+  @override
+  String get settingsSupportLink => 'Support';
+
+  @override
+  String get proTitle => 'OmniTrace Pro';
+
+  @override
+  String get proSubtitle =>
+      'Einmal kaufen, alle Funktionen behalten. Kein Abo, kein Konto.';
+
+  @override
+  String proStatusTrial(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Gratis-Testphase: noch $days Tage',
+      one: 'Gratis-Testphase: noch 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get proStatusExpired => 'Deine Gratis-Testphase ist abgelaufen';
+
+  @override
+  String get proStatusPurchased =>
+      'Pro freigeschaltet. Danke für deine Unterstützung!';
+
+  @override
+  String proLockedExplain(int days) {
+    return 'Die $days-tägige Gratis-Testphase enthält alle Funktionen. Danach ist Pro für die weitere Nutzung erforderlich. Dein Verlauf bleibt sicher auf diesem Gerät gespeichert und ist sofort wieder verfügbar, sobald du Pro kaufst oder wiederherstellst.';
+  }
+
+  @override
+  String get proFeatureAnalysis =>
+      'Unbegrenzte Analyse von Texten, Bildern und Dokumenten auf dem Gerät';
+
+  @override
+  String get proFeatureReports =>
+      'Satzgenaue, nachvollziehbare Berichte und PDF-Export';
+
+  @override
+  String get proFeaturePrivacy =>
+      'Alles bleibt auf deinem Gerät – Dokumente werden nie hochgeladen';
+
+  @override
+  String proBuyButton(String price) {
+    return 'Pro kaufen · $price';
+  }
+
+  @override
+  String get proBuyButtonNoPrice => 'Pro kaufen';
+
+  @override
+  String get proRestoreButton => 'Käufe wiederherstellen';
+
+  @override
+  String get proStoreUnavailable =>
+      'Der App Store ist gerade nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get proPurchaseSuccess =>
+      'Pro freigeschaltet. Danke für deine Unterstützung!';
+
+  @override
+  String get proPurchasePending =>
+      'Dein Kauf wartet auf Genehmigung. Pro wird nach der Genehmigung automatisch freigeschaltet.';
+
+  @override
+  String get proPurchaseFailed =>
+      'Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es erneut.';
+
+  @override
+  String get proRestoreSuccess =>
+      'Kauf wiederhergestellt. Pro ist freigeschaltet.';
+
+  @override
+  String get proRestoreNone =>
+      'Für diese Apple-ID wurde kein früherer Pro-Kauf gefunden.';
+
+  @override
+  String get proRestoreFailed =>
+      'Käufe konnten nicht wiederhergestellt werden. Prüfe Verbindung und Apple-ID und versuche es erneut.';
+
+  @override
+  String get proOneTimeNote =>
+      'Einmalzahlung über deine Apple-ID. Kein Abonnement.';
 }

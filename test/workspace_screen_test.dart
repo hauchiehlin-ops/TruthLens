@@ -9,9 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:omnitrace/core/services/calibration_service.dart';
 import 'package:omnitrace/core/detection/model_catalog_service.dart';
-import 'package:omnitrace/core/detection/llm_manager.dart';
 import 'package:omnitrace/core/detection/model_manager.dart';
-import 'package:omnitrace/core/detection/report_llm_service.dart';
 import 'package:omnitrace/core/detection/detection_engine.dart';
 import 'package:omnitrace/core/detection/orchestrator.dart';
 import 'package:omnitrace/core/models/detection_result.dart';
@@ -103,32 +101,6 @@ void main() {
       expect(find.byTooltip('Import File'), findsWidgets);
       expect(tester.takeException(), isNull);
     }
-  });
-
-  testWidgets('overflow menu exposes public SEO tools and guides', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(1400, 900));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final prefs = await _preferences();
-
-    await tester.pumpWidget(_testApp(prefs));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byTooltip('More options'));
-    await tester.pumpAndSettle();
-    expect(find.text('Public tools and guides'), findsOneWidget);
-
-    await tester.tap(find.text('Public tools and guides'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Free short-text detector'), findsOneWidget);
-    expect(find.text('Traditional Chinese detector'), findsOneWidget);
-    expect(find.text('Local AI detection vs cloud upload'), findsOneWidget);
-    expect(find.text('PDF AI detection limits'), findsOneWidget);
-    expect(find.text('DOCX editing history evidence'), findsOneWidget);
-    expect(find.text('Low burstiness in AI writing'), findsOneWidget);
-    expect(find.text('Fake citations and reference checks'), findsOneWidget);
   });
 
   testWidgets('mobile default mode uses the responsive single-column flow', (
@@ -556,7 +528,14 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.drag(flow, const Offset(0, 900));
+    // 報告改為同步以模板生成後，拖曳點可能落在內層的即時發現清單而捲不動外層；
+    // 直接把外層清單捲回頂端，回到「新的分析」按鈕。
+    tester
+        .state<ScrollableState>(
+          find.descendant(of: flow, matching: find.byType(Scrollable)).first,
+        )
+        .position
+        .jumpTo(0);
     await tester.pump(const Duration(milliseconds: 350));
     await tester.tap(find.text('New analysis'));
     await tester.pump(const Duration(milliseconds: 350));
@@ -604,14 +583,6 @@ Widget _testApp(
   providers: [
     ChangeNotifierProvider.value(value: prefs),
     ChangeNotifierProvider<ModelManager>.value(value: _FakeModelManager()),
-    ChangeNotifierProvider<LlmManager>(
-      create: (context) =>
-          LlmManager(modelManager: context.read<ModelManager>()),
-    ),
-    Provider<ReportLlmService>(
-      create: (context) =>
-          ReportLlmService(llmManager: context.read<LlmManager>()),
-    ),
     ChangeNotifierProvider<CalibrationService>.value(
       value: CalibrationService(),
     ),

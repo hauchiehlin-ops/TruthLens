@@ -760,7 +760,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get privacySealNoticeText =>
-      'ตราประทับความเป็นส่วนตัว 100% บนเครื่อง OmniTrace: ประมวลผลบนอุปกรณ์โดยไม่มีการบันทึกบนคลาวด์';
+      'ประกาศการวิเคราะห์บนอุปกรณ์: ผลการตัดสินด้วย AI ทั้งหมดในรายงานนี้คำนวณบนอุปกรณ์ของคุณ และไม่มีการอัปโหลดเอกสารไปยังเซิร์ฟเวอร์ใด ๆ';
 
   @override
   String get reportModelCalibrationTitle => 'การปรับเกณฑ์มาตรฐานโมเดลอัตโนมัติ';
@@ -2535,21 +2535,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get privacyWebOverview1 =>
-      'OmniTrace ทำงานเป็นเว็บแอปทั้งหมดในแท็บเบราว์เซอร์ของคุณ ไม่ต้องติดตั้งใด ๆ ข้อความในเอกสารและผลการวิเคราะห์จะไม่ออกจากอุปกรณ์ของคุณ และโมเดลตรวจจับที่ดาวน์โหลดจะถูกแคชไว้ในที่จัดเก็บข้อมูลแบบแซนด์บ็อกซ์ของเบราว์เซอร์เอง（OPFS）เท่านั้น ไม่ใช่บนเซิร์ฟเวอร์ใด ๆ';
-
-  @override
-  String get privacyWebOverview2 =>
-      'หน้านี้จะอ่านไฟล์ รูปภาพ หรือเนื้อหาคลิปบอร์ดเฉพาะเมื่อคุณเลือกที่จะนำเข้า สแกน หรือวางอย่างจริงจังเท่านั้น จะไม่อ่านแท็บอื่น ข้อมูลของเว็บไซต์อื่น หรือไฟล์ที่คุณไม่ได้เลือก';
-
-  @override
-  String get privacySectionOverviewWeb => 'ภาพรวม';
-
-  @override
-  String get privacyRemoveWeb =>
-      'ล้างข้อมูลของเว็บไซต์นี้ในการตั้งค่าเบราว์เซอร์ของคุณ（หรือเพียงปิดแท็บ เนื่องจากไม่มีการจัดเก็บข้อมูลใด ๆ บนเซิร์ฟเวอร์）';
-
-  @override
   String get privacyIosOverview1 =>
       'OmniTrace ไม่เก็บรวบรวมข้อมูลใดๆ ที่เชื่อมโยงกับตัวตนของคุณ และไม่ใช้ข้อมูลใดๆ เพื่อการติดตาม จึงไม่จำเป็นต้องขอสิทธิ์ App Tracking Transparency (ATT)';
 
@@ -2591,7 +2576,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get privacyDataHandling3 =>
-      'ผลการวิเคราะห์และประวัติจะถูกจัดเก็บเฉพาะในฐานข้อมูลในเครื่องของอุปกรณ์คุณเท่านั้น การถอนการติดตั้งแอปหรือล้างประวัติจะลบข้อมูลเหล่านี้ทั้งหมด OmniTrace จะไม่เก็บสำเนาไว้ที่ใดเลย';
+      'ผลการวิเคราะห์และประวัติจะถูกเก็บไว้เฉพาะในโฟลเดอร์ส่วนตัวของแอปนี้บนอุปกรณ์ของคุณ บันทึกประกอบด้วยข้อความที่วิเคราะห์ คะแนน เวลา และชื่อไฟล์ต้นฉบับเมื่อมีการนำเข้าเอกสาร การล้างประวัติในแอปหรือการลบแอปจะลบข้อมูลเหล่านี้ OmniTrace ไม่เก็บสำเนาใด ๆ';
 
   @override
   String get privacyNetworkIntro =>
@@ -2599,7 +2584,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get privacyNetwork1 =>
-      '1. แคตตาล็อกโมเดลและการดาวน์โหลด: เชื่อมต่อกับ GitHub Releases／Hugging Face เพื่อดาวน์โหลดไฟล์โมเดลตรวจจับที่คุณเลือก เป็นเพียงการดาวน์โหลดโมเดลเท่านั้น จะไม่อัปโหลดข้อมูลผู้ใช้ใดๆ';
+      '1. แคตตาล็อกและการดาวน์โหลดโมเดล: เชื่อมต่อ GitHub Releases / Hugging Face เพื่อดาวน์โหลดโมเดลตรวจจับที่คุณเลือก ดาวน์โหลดเท่านั้นและไม่อัปโหลดข้อมูลผู้ใช้ใด ๆ เนื่องจากโมเดลที่ดาวน์โหลดสามารถดาวน์โหลดใหม่ได้ทุกเมื่อ จึงไม่รวมอยู่ในการสำรองข้อมูล iCloud หรืออุปกรณ์';
 
   @override
   String get privacyNetwork2 =>
@@ -2611,7 +2596,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get privacyNetwork4 =>
-      '4. ทางเลือกสำรอง Web OCR: เฉพาะเวอร์ชันเว็บเท่านั้น OCR จะใช้เซิร์ฟเวอร์ OCR ในเครื่องก่อนหากตั้งค่าไว้ หากคุณเลือกป้อนคีย์ Gemini API รูปภาพที่เลือกและหน้า PDF ที่แสดงผลซึ่งต้องใช้ OCR จะถูกส่งจากเบราว์เซอร์ของคุณโดยตรงไปยัง Gemini API ของ Google โดยคีย์จะถูกเก็บไว้ในที่จัดเก็บข้อมูลท้องถิ่นของเบราว์เซอร์นั้นเท่านั้น';
+      '4. การรู้จำข้อความ (OCR): ใช้เอนจินที่มาพร้อมระบบปฏิบัติการ (Apple Vision บน iOS / iPadOS / macOS, Google ML Kit บน Android, Windows.Media.Ocr บน Windows) รูปภาพและข้อความที่รู้จำได้จะถูกประมวลผลบนอุปกรณ์และไม่ถูกอัปโหลด บน Android ML Kit อาจส่งสถิติการใช้งานที่ไม่มีเนื้อหารูปภาพหรือข้อความตามข้อกำหนดของ Google';
 
   @override
   String get privacyRightsIntro =>
@@ -2632,6 +2617,10 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get privacyDisclaimer =>
       'เนื้อหาในหน้านี้เป็นคำอธิบายด้านความเป็นส่วนตัวที่ OmniTrace เขียนขึ้นตามพฤติกรรมการทำงานจริง ไม่ใช่เอกสารทางกฎหมายที่ผ่านการตรวจสอบโดยทนายความ หากต้องการการตรวจสอบการปฏิบัติตามกฎหมายอย่างเป็นทางการตามกฎหมายในภูมิภาคของคุณ แนะนำให้ปรึกษาที่ปรึกษากฎหมายมืออาชีพแยกต่างหาก';
+
+  @override
+  String get privacyPurchaseApple =>
+      'การซื้อและการทดลองใช้: บน iPhone, iPad และ Mac การทดลองใช้ 7 วันและการซื้อเวอร์ชันโปรแบบครั้งเดียวดำเนินการผ่าน App Store ข้อมูลการชำระเงินอยู่ภายใต้การจัดการของ Apple โดย OmniTrace จะไม่ได้รับชื่อ บัญชี Apple หรือข้อมูลการชำระเงินของคุณ และตรวจสอบสถานะการซื้อบนอุปกรณ์เท่านั้น';
 
   @override
   String get privacySectionOverviewIos =>
@@ -3983,4 +3972,85 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get settingsFastScreeningSubtitle =>
       'เอกสารที่มีประโยคจำนวนมากจะสุ่มตัวอย่างจากแต่ละย่อหน้าก่อน แล้ววิเคราะห์รายประโยคเฉพาะย่อหน้าที่น่าสงสัยและย่อหน้าข้างเคียง เร็วขึ้นมาก และรายงานจะระบุจำนวนประโยคที่วิเคราะห์จริง ปิดเพื่อวิเคราะห์ทุกประโยค';
+
+  @override
+  String get settingsPrivacyPolicyWebLink => 'นโยบายความเป็นส่วนตัว (เว็บไซต์)';
+
+  @override
+  String get settingsSupportLink => 'ฝ่ายสนับสนุน';
+
+  @override
+  String get proTitle => 'OmniTrace Pro';
+
+  @override
+  String get proSubtitle =>
+      'ซื้อครั้งเดียว ใช้ทุกฟีเจอร์ได้ตลอด ไม่มีการสมัครสมาชิก ไม่ต้องมีบัญชี';
+
+  @override
+  String proStatusTrial(int days) {
+    return 'ทดลองใช้ฟรี: เหลือ $days วัน';
+  }
+
+  @override
+  String get proStatusExpired => 'การทดลองใช้ฟรีสิ้นสุดแล้ว';
+
+  @override
+  String get proStatusPurchased => 'ปลดล็อก Pro แล้ว ขอบคุณที่สนับสนุน!';
+
+  @override
+  String proLockedExplain(int days) {
+    return 'การทดลองใช้ฟรี $days วันรวมทุกฟีเจอร์ หลังจากสิ้นสุดต้องซื้อ Pro เพื่อใช้งานต่อ ประวัติของคุณถูกเก็บไว้อย่างปลอดภัยบนอุปกรณ์นี้ และใช้งานได้อีกครั้งทันทีเมื่อซื้อหรือกู้คืน Pro';
+  }
+
+  @override
+  String get proFeatureAnalysis =>
+      'วิเคราะห์ข้อความ รูปภาพ และเอกสารบนอุปกรณ์ได้ไม่จำกัด';
+
+  @override
+  String get proFeatureReports => 'รายงานที่อธิบายได้ระดับประโยคและส่งออก PDF';
+
+  @override
+  String get proFeaturePrivacy =>
+      'ทุกอย่างอยู่บนอุปกรณ์ของคุณ ไม่มีการอัปโหลดเอกสาร';
+
+  @override
+  String proBuyButton(String price) {
+    return 'ซื้อ Pro · $price';
+  }
+
+  @override
+  String get proBuyButtonNoPrice => 'ซื้อ Pro';
+
+  @override
+  String get proRestoreButton => 'กู้คืนการซื้อ';
+
+  @override
+  String get proStoreUnavailable =>
+      'ไม่สามารถเชื่อมต่อ App Store ได้ในขณะนี้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
+
+  @override
+  String get proPurchaseSuccess => 'ปลดล็อก Pro แล้ว ขอบคุณที่สนับสนุน!';
+
+  @override
+  String get proPurchasePending =>
+      'การซื้อกำลังรอการอนุมัติ Pro จะปลดล็อกโดยอัตโนมัติเมื่อได้รับอนุมัติ';
+
+  @override
+  String get proPurchaseFailed =>
+      'ไม่สามารถทำการซื้อให้เสร็จได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get proRestoreSuccess => 'กู้คืนการซื้อแล้ว Pro ปลดล็อกแล้ว';
+
+  @override
+  String get proRestoreNone =>
+      'ไม่พบการซื้อ Pro ก่อนหน้านี้สำหรับ Apple ID นี้';
+
+  @override
+  String get proRestoreFailed =>
+      'ไม่สามารถกู้คืนการซื้อได้ โปรดตรวจสอบการเชื่อมต่อและ Apple ID แล้วลองอีกครั้ง';
+
+  @override
+  String get proOneTimeNote =>
+      'ชำระเงินครั้งเดียวผ่าน Apple ID ของคุณ ไม่ใช่การสมัครสมาชิก';
 }

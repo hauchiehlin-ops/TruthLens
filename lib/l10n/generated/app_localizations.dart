@@ -88,8 +88,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -97,9 +96,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1339,7 +1336,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySealNoticeText.
   ///
   /// In en, this message translates to:
-  /// **'OmniTrace Zero-Cloud Privacy Audit Seal: Processed 100% on-device without cloud upload or database persistence.'**
+  /// **'On-device analysis notice: every AI judgment in this report was computed on your device; the document was not uploaded to any server.'**
   String get privacySealNoticeText;
 
   /// No description provided for @reportModelCalibrationTitle.
@@ -4040,30 +4037,6 @@ abstract class AppLocalizations {
   /// **'Last updated: {date}'**
   String privacyLastUpdated(String date);
 
-  /// No description provided for @privacyWebOverview1.
-  ///
-  /// In en, this message translates to:
-  /// **'OmniTrace runs entirely as a web app in your browser tab. There is nothing to install; document text and analysis never leave your device, and downloaded detection models are cached in your browser\'s own sandboxed storage (OPFS), not on any server.'**
-  String get privacyWebOverview1;
-
-  /// No description provided for @privacyWebOverview2.
-  ///
-  /// In en, this message translates to:
-  /// **'The page only reads a file, image, or clipboard content when you actively choose to import, scan, or paste it; it never reads other tabs, other sites\' data, or files you have not selected.'**
-  String get privacyWebOverview2;
-
-  /// No description provided for @privacySectionOverviewWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Overview'**
-  String get privacySectionOverviewWeb;
-
-  /// No description provided for @privacyRemoveWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'clearing this site\'s data in your browser settings (or simply closing the tab, since nothing is stored on any server)'**
-  String get privacyRemoveWeb;
-
   /// No description provided for @privacyIosOverview1.
   ///
   /// In en, this message translates to:
@@ -4127,7 +4100,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDataHandling3.
   ///
   /// In en, this message translates to:
-  /// **'Analysis results and history are stored only in your browser\'s local storage on your device. History includes the analyzed text, scores, time, and the source file name when you imported a file; clearing History in the app, or clearing this site\'s data in your browser, removes this local copy — OmniTrace keeps no copy anywhere.'**
+  /// **'Analysis results and history are stored only in this app\'s private folder on your device; a record contains the analyzed text, scores, time, and the source file name when a document was imported. Clearing history in the app or deleting the app removes this data. OmniTrace keeps no copy.'**
   String get privacyDataHandling3;
 
   /// No description provided for @privacyNetworkIntro.
@@ -4139,7 +4112,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyNetwork1.
   ///
   /// In en, this message translates to:
-  /// **'1. Model catalog & download: connects to GitHub Releases / Hugging Face to download the detection model you chose — this only downloads the model and never uploads any user data.'**
+  /// **'1. Model catalog and downloads: connects to GitHub Releases / Hugging Face to download the detection models you choose. It only downloads and never uploads user data. Because downloaded models can always be fetched again, they are excluded from iCloud and device backups.'**
   String get privacyNetwork1;
 
   /// No description provided for @privacyNetwork2.
@@ -4157,7 +4130,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyNetwork4.
   ///
   /// In en, this message translates to:
-  /// **'4. Web OCR fallback: on the Web version only, OCR first uses a local OCR server if configured. If you choose to enter a Gemini API key, selected images and rendered pages from PDFs that require OCR are sent directly from your browser to Google\'s Gemini API; the key is stored only in that browser\'s local storage.'**
+  /// **'4. Text recognition (OCR): uses the operating system\'s built-in engine (Apple Vision on iOS / iPadOS / macOS, Google ML Kit on Android, Windows.Media.Ocr on Windows). Images and the recognized text are processed on your device and are never uploaded. On Android, ML Kit may send usage statistics that contain no image or text content, under Google\'s terms.'**
   String get privacyNetwork4;
 
   /// No description provided for @privacyRightsIntro.
@@ -4195,6 +4168,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This page is a privacy explanation OmniTrace wrote to reflect its actual functional behavior, not a lawyer-reviewed formal legal document; for a formal compliance review under the laws of your region, please consult independent legal counsel.'**
   String get privacyDisclaimer;
+
+  /// No description provided for @privacyPurchaseApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases and trial: on iPhone, iPad and Mac, the 7-day trial and the one-time Pro purchase are handled by the App Store. Apple manages your payment details; OmniTrace never receives your name, Apple Account or payment data, and only checks the purchase status on your device.'**
+  String get privacyPurchaseApple;
 
   /// No description provided for @privacySectionOverviewIos.
   ///
@@ -6296,6 +6275,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For documents with many sentences, sample each paragraph first and run every sentence only in suspicious paragraphs and their neighbors. Much faster; the report states how many sentences were analyzed. Turn off to analyze every sentence.'**
   String get settingsFastScreeningSubtitle;
+
+  /// No description provided for @settingsPrivacyPolicyWebLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy (website)'**
+  String get settingsPrivacyPolicyWebLink;
+
+  /// No description provided for @settingsSupportLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get settingsSupportLink;
+
+  /// No description provided for @proTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OmniTrace Pro'**
+  String get proTitle;
+
+  /// No description provided for @proSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy once and keep every feature. No subscription, no account.'**
+  String get proSubtitle;
+
+  /// Remaining free-trial days on Apple platforms
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Free trial: 1 day left} other{Free trial: {days} days left}}'**
+  String proStatusTrial(int days);
+
+  /// No description provided for @proStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your free trial has ended'**
+  String get proStatusExpired;
+
+  /// No description provided for @proStatusPurchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro unlocked. Thank you for your support!'**
+  String get proStatusPurchased;
+
+  /// No description provided for @proLockedExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'The {days}-day free trial includes every feature. After it ends, OmniTrace requires Pro to use. Your history stays safely on this device and is available again as soon as you buy or restore Pro.'**
+  String proLockedExplain(int days);
+
+  /// No description provided for @proFeatureAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited on-device analysis of text, images and documents'**
+  String get proFeatureAnalysis;
+
+  /// No description provided for @proFeatureReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Explainable sentence-level reports and PDF export'**
+  String get proFeatureReports;
+
+  /// No description provided for @proFeaturePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays on your device — documents are never uploaded'**
+  String get proFeaturePrivacy;
+
+  /// No description provided for @proBuyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Pro · {price}'**
+  String proBuyButton(String price);
+
+  /// No description provided for @proBuyButtonNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Pro'**
+  String get proBuyButtonNoPrice;
+
+  /// No description provided for @proRestoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Purchases'**
+  String get proRestoreButton;
+
+  /// No description provided for @proStoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The App Store is unavailable right now. Check your connection and try again.'**
+  String get proStoreUnavailable;
+
+  /// No description provided for @proPurchaseSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro unlocked. Thank you for your support!'**
+  String get proPurchaseSuccess;
+
+  /// No description provided for @proPurchasePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase is awaiting approval. Pro will unlock automatically once it is approved.'**
+  String get proPurchasePending;
+
+  /// No description provided for @proPurchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase could not be completed. Please try again.'**
+  String get proPurchaseFailed;
+
+  /// No description provided for @proRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase restored. Pro is unlocked.'**
+  String get proRestoreSuccess;
+
+  /// No description provided for @proRestoreNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No previous Pro purchase was found for this Apple ID.'**
+  String get proRestoreNone;
+
+  /// No description provided for @proRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore purchases. Check your connection and Apple ID, then try again.'**
+  String get proRestoreFailed;
+
+  /// No description provided for @proOneTimeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time payment charged to your Apple ID. Not a subscription.'**
+  String get proOneTimeNote;
 }
 
 class _AppLocalizationsDelegate

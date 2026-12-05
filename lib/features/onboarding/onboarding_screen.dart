@@ -7,7 +7,6 @@ import '../../core/detection/device_capabilities.dart';
 import '../../core/detection/model_display_names.dart';
 import '../../core/detection/model_provisioner.dart';
 import '../../core/services/preferences_service.dart';
-import '../../core/services/pwa_install.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'model_options_list.dart';
 
@@ -54,16 +53,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   static String _mb(int bytes) => (bytes / 1048576).round().toString();
-
-  /// 安裝成應用程式後再問一次持久化——這正是 Chromium 最可能改判的時機，
-  /// 接著重新整理套組，讓警告在真的獲准時自己消失。
-  Future<void> _installApp() async {
-    final outcome = await PwaInstall.prompt();
-    if (!mounted || outcome != PwaInstallOutcome.accepted) return;
-    await DeviceCapabilities.requestPersistentStorage();
-    if (!mounted) return;
-    await _prepare();
-  }
 
   Future<void> _finish() async {
     await context.read<PreferencesService>().setFirstRunHandled();
@@ -171,53 +160,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ).textTheme.bodySmall,
                                   ),
                                 ),
-                              if (!bundle.storagePersisted) ...[
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 8),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Icon(
-                                        LucideIcons.triangleAlert,
-                                        size: 16,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.error,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          l10n.onboardingStorageNotPersisted,
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // 只有 Chromium 會給這個事件。Safari 必須手動
-                                // 「加入主畫面」，那時沒有按鈕可按，上面那段
-                                // 說明就是使用者僅有的指引，因此不能省略。
-                                if (PwaInstall.canInstall)
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(top: 8),
-                                      child: FilledButton.tonalIcon(
-                                        onPressed: _installApp,
-                                        icon: Icon(
-                                          LucideIcons.download,
-                                          size: 18,
-                                        ),
-                                        label: Text(
-                                          l10n.onboardingInstallAppButton,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
                             ],
                           ),
                         ),

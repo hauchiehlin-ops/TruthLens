@@ -43,9 +43,12 @@ def language_of(text: str) -> str:
     return "zh" if len(CJK.findall(text)) / max(len(text), 1) > 0.15 else "en"
 
 
-def load_cells(n: int, seed: int = 20260818):
+def load_cells(n: int, seed: int = 20260818, data: Path | None = None):
+    """data：JSONL（每列 text、label，1 = AI）。預設沿用舊的 HC3 train.jsonl；
+    商業發行請改用 build_ppl_calibration_set.py 產出的可商用語料。"""
     cells = {(lang, label): [] for lang in ("zh", "en") for label in (0, 1)}
-    rows = [json.loads(l) for l in (BASE / "data" / "train.jsonl").open(encoding="utf-8")]
+    path = data or (BASE / "data" / "train.jsonl")
+    rows = [json.loads(l) for l in path.open(encoding="utf-8")]
     random.Random(seed).shuffle(rows)
     for row in rows:
         text = " ".join(row["text"].split())
@@ -98,9 +101,11 @@ def onnx_scorer(onnx_path: str, tokenizer_path: str, max_length: int):
     sess = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
     tok = AutoTokenizer.from_pretrained(tokenizer_path)
     cfg = _json.loads((Path(tokenizer_path) / "config.json").read_text())
-    layers = cfg["num_hidden_layers"]
-    kv_heads = cfg["num_key_value_heads"]
-    head_dim = cfg["hidden_size"] // cfg["num_attention_heads"]
+    # GPT-2 系（distilgpt2）的 config 用 n_layer／n_head／n_embd，且無 KV 分組。
+    layers = cfg.get("num_hidden_layers", cfg.get("n_layer", 0))
+    heads = cfg.get("num_attention_heads", cfg.get("n_head", 1))
+    kv_heads = cfg.get("num_key_value_heads", heads)
+    head_dim = cfg.get("hidden_size", cfg.get("n_embd", 0)) // heads
     names = {i.name for i in sess.get_inputs()}
 
     def ppl(text: str) -> float:
@@ -138,6 +143,7 @@ def main() -> None:
     ap.add_argument("--tokenizer", help="ONNX 模式的 tokenizer／config 目錄")
     ap.add_argument("--n", type=int, default=150)
     ap.add_argument("--max-length", type=int, default=384)
+    ap.add_argument("--data", type=Path, help="校準語料 JSONL（text、label）；預設為 HC3 的 data/train.jsonl")
     args = ap.parse_args()
 
     if args.onnx:
@@ -162,7 +168,7 @@ def main() -> None:
                 loss = model(ids, labels=ids).loss
             return math.exp(loss.item())
 
-    cells = load_cells(args.n)
+    cells = load_cells(args.n, data=args.data)
     print()
     print(f"{'語言':<6}{'真人中位數':>12}{'AI 中位數':>12}{'AUC':>8}   採用判定")
     print("-" * 60)

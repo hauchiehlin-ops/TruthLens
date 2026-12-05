@@ -24,12 +24,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'Dart scorer reproduces the official PAN 2025 baseline decision',
+    'Dart scorer reproduces the Python-exported model decision',
     () async {
       Pan25TfidfScorer.resetForTesting();
       final scorer = await Pan25TfidfScorer.load();
 
-      expect(scorer.score(geminiExcerpt), closeTo(0.79900766, 1e-6));
+      // 參考值由 training/train_en_lexical_svm.py 的 score_asset() 對同一份
+      // 資產計算（2026-12-05 起改用 DACTYL＋MAGE 訓練的權重，取代只限研究
+      // 用途的 PAN 2025 官方權重）。換資產時兩邊一起重算。
+      expect(scorer.score(geminiExcerpt), closeTo(0.80402575, 1e-6));
     },
   );
 

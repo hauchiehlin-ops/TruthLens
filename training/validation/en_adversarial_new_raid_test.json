@@ -1,0 +1,140 @@
+{
+  "corpus_id": "raid_adv_test",
+  "component": "aigc-detector-zhv3-int8",
+  "documents_scored": 5980,
+  "operating_point": 0.993,
+  "max_len": 192,
+  "human_documents": 2990,
+  "machine_documents": 2990,
+  "fpr": 0.006020066889632107,
+  "fpr_upper_95": 0.008835093001649667,
+  "recall": 0.525418060200669,
+  "calibration": {
+    "corpus": "data/en_adversarial/dev.json",
+    "documents": 5980,
+    "human_documents": 2990,
+    "target_fpr": 0.005,
+    "chosen_threshold": 0.993,
+    "calibration_fpr": 0.0026755852842809363,
+    "calibration_fpr_upper_95": 0.004742212863130084,
+    "calibration_recall": 0.5110367892976588
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.5,
+      "fpr": 0.17792642140468226,
+      "fpr_upper_95": 0.18972090184994161,
+      "recall": 0.9023411371237459
+    },
+    {
+      "threshold": 0.7,
+      "fpr": 0.11337792642140468,
+      "fpr_upper_95": 0.12326712707453673,
+      "recall": 0.8558528428093646
+    },
+    {
+      "threshold": 0.8,
+      "fpr": 0.09063545150501673,
+      "fpr_upper_95": 0.0996457678862097,
+      "recall": 0.828428093645485
+    },
+    {
+      "threshold": 0.9,
+      "fpr": 0.06354515050167224,
+      "fpr_upper_95": 0.07128521947295399,
+      "recall": 0.7832775919732441
+    },
+    {
+      "threshold": 0.95,
+      "fpr": 0.042140468227424746,
+      "fpr_upper_95": 0.0486095732088662,
+      "recall": 0.7364548494983277
+    },
+    {
+      "threshold": 0.99,
+      "fpr": 0.012709030100334449,
+      "fpr_upper_95": 0.016546389413902237,
+      "recall": 0.5789297658862876
+    },
+    {
+      "threshold": 0.999,
+      "fpr": 0.0,
+      "fpr_upper_95": 0.0009040969225966145,
+      "recall": 0.0
+    }
+  ],
+  "per_generator": {
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-RedditWritingPrompts-testing": {
+      "n": 10,
+      "above_threshold_rate": 0.0
+    },
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-abstracts-testing": {
+      "n": 89,
+      "above_threshold_rate": 0.0
+    },
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-news-testing": {
+      "n": 32,
+      "above_threshold_rate": 0.0
+    },
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-reviews-testing": {
+      "n": 22,
+      "above_threshold_rate": 0.0
+    },
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-student_essays-testing": {
+      "n": 30,
+      "above_threshold_rate": 0.0
+    },
+    "ShantanuT01/fine-tuned-Llama-3.2-1B-Instruct-apollo-mini-tweets-testing": {
+      "n": 47,
+      "above_threshold_rate": 0.0
+    },
+    "chatgpt": {
+      "n": 149,
+      "above_threshold_rate": 0.7718120805369127
+    },
+    "cohere": {
+      "n": 165,
+      "above_threshold_rate": 0.23030303030303031
+    },
+    "cohere-chat": {
+      "n": 159,
+      "above_threshold_rate": 0.44025157232704404
+    },
+    "gpt2": {
+      "n": 326,
+      "above_threshold_rate": 0.450920245398773
+    },
+    "gpt3": {
+      "n": 171,
+      "above_threshold_rate": 0.38596491228070173
+    },
+    "gpt4": {
+      "n": 165,
+      "above_threshold_rate": 0.6181818181818182
+    },
+    "human": {
+      "n": 2990,
+      "above_threshold_rate": 0.006020066889632107
+    },
+    "llama-chat": {
+      "n": 322,
+      "above_threshold_rate": 0.6645962732919255
+    },
+    "mistral": {
+      "n": 301,
+      "above_threshold_rate": 0.5614617940199336
+    },
+    "mistral-chat": {
+      "n": 324,
+      "above_threshold_rate": 0.6759259259259259
+    },
+    "mpt": {
+      "n": 322,
+      "above_threshold_rate": 0.5683229813664596
+    },
+    "mpt-chat": {
+      "n": 356,
+      "above_threshold_rate": 0.6966292134831461
+    }
+  }
+}

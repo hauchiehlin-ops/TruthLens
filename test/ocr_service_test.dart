@@ -4,7 +4,7 @@ import 'package:omnitrace/core/services/ocr_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.truthlens/ocr');
+  const channel = MethodChannel('com.omnitrace/ocr');
   final service = OcrService();
 
   tearDown(() {

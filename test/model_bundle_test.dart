@@ -34,7 +34,7 @@ void main() {
     );
   });
 
-  test('空間充足時建議核心三顆，報告 LLM 因非必要被排除', () async {
+  test('空間充足時建議核心三顆，且不含已移除的報告 LLM', () async {
     final bundle = await provisioner.recommendBundle(
       _device(quotaBytes: 8000 * _mb),
     );
@@ -46,11 +46,9 @@ void main() {
     ]);
     expect(bundle.count, 3);
     expect(
-      bundle.excluded.any(
-        (e) => e.role == 'llm' && e.decision == BundleDecision.skipOptional,
-      ),
-      isTrue,
-      reason: '1.6GB 的報告 LLM 不影響判讀結論，永遠不該進預設套組',
+      [...bundle.included, ...bundle.excluded].any((e) => e.role == 'llm'),
+      isFalse,
+      reason: 'App 版不提供端上 LLM，套組不得出現 llm 角色',
     );
   });
 

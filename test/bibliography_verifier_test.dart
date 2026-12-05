@@ -94,7 +94,7 @@ void main() {
             .every(
               (result) =>
                   result.verificationSource ==
-                  'TruthLens built-in classical-reference index',
+                  'OmniTrace built-in classical-reference index',
             ),
         isTrue,
       );

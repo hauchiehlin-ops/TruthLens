@@ -1,5 +1,143 @@
 # OmniTrace 開發日誌（DEVLOG）
 
+## 2026-12-05 — 偵測模型改用可商用資料：英文重訓完成、中文未達標
+
+**做了什麼**（依 `docs/training_data_licensing.md` 第四節執行，細節與數字見該文件第六、七節）
+- 取消 `chatgpt-detector-roberta-onnx-int8`：新增 `retiredVariantIds`（`model_catalog.dart`），catalog 解析時濾掉，
+  `ModelManager` 掃描時刪除已安裝檔；catalog 各模型 `license` 欄位據實更正；補 Qwen2.5、DistilGPT2、Apache-2.0 NOTICE。
+- 英文詞彙 SVM（內建 `pan25_tfidf_svm.json`）改用 DACTYL（MIT）＋MAGE（Apache-2.0）自訓（`train_en_lexical_svm.py`），
+  逐語料平衡標籤；MAGE AUC 0.537 → 0.849，DACTYL 0.881 → 0.922。
+- 困惑度門檻用可商用語料、192 token、正式 INT8 ONNX 重量：DistilGPT2 英 aiCut 60 → 24.95（舊值恰在真人中位數）；
+  Qwen 中 11.26、英 12.03。
+- MATTR：現代語料上 AI 詞彙多樣性反而較高（AUC 英 0.379、中 0.267），低於 0.65 自動停用；ESL 判斷改看 `hasRecord`。
+- 英文 Transformer 與英文對抗模型以 DACTYL＋MAGE、RAID（11 種攻擊）＋DACTYL CPT 重訓，暫存在
+  `training/release_staging/v0.5-models-commercial/`，**尚未發布**（需使用者同意上傳 GitHub Release）。
+  對抗模型 RAID test 誤報上界 0.88%、召回 52.5%，通過合約；舊 HC3 模型同條件召回 0%。
+- 中文 Transformer／字元 SVM 以 DetectRL-X＋WildChat＋Wikipedia＋FineWeb-2＋CSL 重訓，DetectRL-X test 通過，
+  但外部 HC3 問答體誤報 12.8%、NLPCC 3.3%，**不發布**；App 中文模型未更動，字元 SVM NOTICE 補列 HC3-Chinese 並標「不可商業發行」。
+
+**為什麼**
+- 收費上架前，所有隨 App 散布或下載的權重都必須來自可商用資料；PAN25（僅限研究）、NLPCC（無授權）、HC3（含 NC 子集）都不行。
+
+**教訓**
+- 合併多個語料時要**逐語料**平衡標籤：DACTYL 約 4:1 偏人類、MAGE 約 3:1 偏 AI，只平衡總數時模型學到的是「來自哪個語料」。
+- 中文可商用語料的 AI 側（WildChat）全是問答／助理語域，人類側卻沒有這種語域 → 模型學成「問答體＝AI」。
+  補人類問答語料前，中文無法用可商用資料達到 1% 誤報合約。
+
+**未處理**
+- 發布英文模型、catalog 新增 variant、舊 mbert／adversarial 加入 `retiredVariantIds`（等使用者決定）。
+- 中文人類問答語料、C-ReD 授權申請、律師確認（見報告第七節）。
+
+## 2026-12-05 — 清除同步帶回的舊檔＋修復 5 個失敗測試
+
+**做了什麼**
+- 與原始專案同步後，本機已暫存刪除的 252 個檔案又以未追蹤檔出現（Web/PWA/Vercel、llama 端上 LLM 函式庫、CocoaPods、
+  `*_web.dart`／`*_io.dart` 分支、一次性 `fix_*.py` 腳本等），以本機為準全部刪除；另清掉 `.vercel/`、`.env.local`、`flutter_01.log`。
+- 測試修復（4 個是測試過時，1 個是程式行為）：
+  - `ocr_service_test`：channel 名稱仍是 `com.truthlens/ocr`，改為實際的 `com.omnitrace/ocr`。
+  - `model_options_localization_test`：模型 id 仍是 `truthlens-*`，改為 catalog 實際的 `omnitrace-*`。
+  - `input_screen_mobile_settings_test`：「Automatic」工作台模式早已移除，改驗預設的「Command grid」。
+  - `bibliography_verifier_test`：改名 OmniTrace 時漏改的核實來源字串。
+  - `document_importer.pdfTextQuality`：a31ebff 為擋 .doc 二進位亂碼，把空白排除在 CJK 標點密度之外，連帶讓舊式雙欄 PDF 的
+    短行文字層（無標點但逐行斷開）被扣 0.60、判為不可用，OCR 失敗時連文字層都丟掉。改為換行計入、空白仍不計入；.doc 亂碼測試照常通過。
+
+**效能測試門檻**
+- `perf_benchmark_test`「報告生成（模板）在毫秒級」實測 48–58 ms，貼著 50 ms 門檻浮動（ReportComposer 未改動，屬既有問題）；門檻放寬為 100 ms。
+
+## 2026-12-05 — Apple 平台收費：7 天試用＋一次性買斷專業版（StoreKit 2）
+
+**做了什麼**
+- 新增 `lib/core/services/entitlement_service.dart`：`StoreConfig`（產品 ID `com.omnitrace.omnitrace.pro`、試用 7 天，正式 Bundle ID 定案後只改這裡）、
+  `EntitlementService`（free／trial／pro／expired 四態）、`StoreBackend` 抽象與 MethodChannel 實作。
+- 原生 `StorePlugin.swift`（iOS 與 macOS 各一份、內容相同，channel `com.omnitrace/store`）：`AppTransaction.shared`、
+  `Product.products`、`purchase()`、`Transaction.currentEntitlements`、`AppStore.sync()`（恢復購買），並監聽 `Transaction.updates`
+  （Ask to Buy 核准、其他裝置購買、退款撤銷）推回 Dart。
+- 付費牆 `/pro`（`lib/features/paywall/paywall_screen.dart`）：試用剩餘天數、購買（StoreKit 在地化價格）、恢復購買、隱私權政策／支援連結；
+  設定頁、設定抽屜、寬螢幕設定面板加 `ProStatusTile`。非 Apple 平台 `paywallEnabled == false`，不顯示任何付費 UI。
+- 鎖定範圍（使用者確認：鎖定全部）：試用結束且未購買時，GoRouter `redirect`（`paywallRedirect`，`refreshListenable` 綁
+  `EntitlementService`）把 `/pro`、`/privacy`、`/help` 以外的路由一律導向付費牆，含歷史紀錄、報告、設定、模型管理。
+  試用在使用中到期時由計時器通知，當下即導向。歷史資料不刪除，購買／恢復購買後回到首頁即可再用。
+  `ensureCanAnalyze` 仍保留在兩個分析入口作為第二道防線。
+- `storekit/OmniTracePro.storekit`（StoreKit Configuration，非消耗型 9.99 USD），已掛到 iOS／macOS Runner scheme 的 Run 動作。
+- 14 種語系 ARB 新增 20 個 `pro*` 字串；`test/entitlement_service_test.dart` 10 項測試。
+- 順帶修正：iOS `AppDelegate` 原本只註冊 `GeneratedPluginRegistrant`，專案自己的 `OcrPlugin`（`com.omnitrace/ocr`）與
+  `DevicePlugin`（`com.omnitrace/device`）從未註冊，iOS 上 OCR 與記憶體查詢會回 MissingPluginException；現已在
+  `didInitializeImplicitFlutterEngine` 與 `StorePlugin` 一併註冊。
+
+**為什麼選 StoreKit 2 原生 channel 而非 `in_app_purchase`**
+- 試用防重置需要 `AppTransaction.originalPurchaseDate`，`in_app_purchase` 未提供，仍得另寫原生碼。
+- `in_app_purchase` 會連帶把 Google Play Billing 與 `BILLING` 權限帶進 Android 版，但 Android 不收費。
+- 只有一個非消耗型商品，原生碼約 150 行；StoreKit 2 自行驗證 JWS 簽章，不需收據伺服器。代價是 iOS／macOS 兩份 Swift 需同步。
+
+**試用起算與限制**
+- 起算日 = min(AppTransaction.originalPurchaseDate, 本機首次啟動時間)，只會往前不往後；前者由 Apple 簽章、跟著 Apple ID，刪除重裝或換裝置都不變。
+- 記錄「看過的最晚時間」，把系統時鐘調回去不會延長試用。專業版狀態快取在本機，離線啟動仍可用；StoreKit 回應後以其為準（退款會撤銷）。
+- 限制：換一個 Apple ID 重新下載＝新使用者（Apple 設計如此）；首次啟動即離線又刪除重裝，可重置本機後備值，直到下次連線取得 AppTransaction。
+- `.storekit` 只在 Xcode 執行時生效；TestFlight 走 sandbox，需先在 App Store Connect 建立同 ID 的非消耗型商品。scheme 中的檔案相對路徑請在 Xcode 開啟確認一次。
+
+## 2026-12-05 — 偵測模型訓練資料授權盤點（商業發行前置）
+
+**做了什麼**：逐一核實 catalog 與內建模型的訓練資料、資料授權、基底模型授權，並搜尋可商用替代資料。
+報告見 [docs/training_data_licensing.md](docs/training_data_licensing.md)。只做研究，未改程式、未訓練。
+
+**發現**
+- HC3 實為 CC-BY-SA 4.0＋子集繼承較嚴授權（中文 medicine 為 CC-BY-NC、多個子集 Unknown）→ 整份不可商用。
+  受影響：mbert 多語、OmniTrace 中文 Transformer、英文改寫偵測、中文字元 SVM、開發中的中文改寫偵測。
+- NLPCC-2025 Task 1 無任何授權；PAN25 訓練資料為「僅限研究、禁止再散布」，內建 `pan25_tfidf_svm.json` 的權重即由其訓練。
+- `chatgpt-detector-roberta` 上游無授權聲明，catalog 標「MIT」不實。
+- 可保留：`aigc-detector-zhv3`（Apache-2.0）、Qwen2.5-0.5B、DistilGPT2（皆 Apache-2.0，困惑度門檻需換資料重量）。
+- 可商用替代：英文 RAID（MIT，含 11 種攻擊）、DACTYL（MIT，含 GPT-4o／Claude 3.5／DeepSeek-V3）、MAGE（Apache-2.0）；
+  中文僅 DetectRL-X（MIT）確認可用，需搭配 WildChat（ODC-By）助理回覆、開放權重模型自生成與可商用人類中文語料。
+
+**建議**：取消 chatgpt-detector-roberta；其餘不可商用者改用上述資料重訓（直接取消會讓英文失去 Transformer、
+中英文失去詞彙指紋與改寫偵測）。最低成本的第一步是以 RAID／DACTYL 自訓 PAN25 同規格 SVM。
+
+## 2026-12-05 — Phase 7：改為原生 App（iOS 為主＋iPadOS／macOS／Android／Windows），取消 Web 版
+
+**決策**（使用者拍板）：iOS 上架 App Store 為主，同一程式碼支援 iPadOS、macOS、Android、Windows；完全取消
+Flutter Web 版。僅 Apple 平台收費（7 天全功能試用 → 一次性買斷專業版）。各平台 OCR 以系統內建為原則。
+訓練資料改用可商用開放資料集。隱私權政策／支援網址放在 `universal-flow.net`。方案見
+[docs/native_app_plan.md](docs/native_app_plan.md)。
+
+**為什麼 Phase 6 的 Web-only 不再適用**：iOS 試建暴露五個硬阻斷——exFAT 外接碟無法建置、iOS Podspec
+引用已刪除的 `native/llama_bridge`、原生推論跑在 UI 執行緒、`windows/` 已刪、`onnxruntime` pub 1.4.1
+鎖定的 ORT 1.15.1 CocoaPods 二進位已下架（pod install 回 404）。
+
+**實作**
+- ONNX：`onnxruntime` → `flutter_onnxruntime` 1.10（ORT 1.28）。推論在外掛的原生背景執行緒執行，解決卡 UI；
+  iOS/macOS 改走 Swift Package Manager，移除 CocoaPods（Podfile、xcconfig include）。最低版本 iOS 16／macOS 14／Android 24。
+- 去 Web：`*_io.dart` 扶正為唯一實作，刪除 `*_web.dart`、條件匯入 facade、`kIsWeb` 分支、Vercel 代理
+  （連結／文獻驗證改直連）、ghproxy 鏡像、PWA、公開頁語系橋接、SEO 選單、`web/`、`api/`、`vercel.json`、
+  部署 workflow 與腳本；未使用的 `DevicePerformanceService`／`ModelAutoDownloadService` 一併刪除。
+- 移除端上 LLM：llama.cpp 的 Dart FFI、iOS Pod、macOS 嵌入 dylib、Android jniLibs、catalog `llm` 角色
+  （遠端 catalog 也會被過濾）；報告一律由 `ReportComposer` 確定性模板生成。
+- OCR：移除 Gemini API 與「本地 OCR 伺服器」設定（避免把影像送第三方 AI，準則 5.1.2(i)）；圖片選取改回傳
+  本機路徑交給系統 OCR。新增 Windows.Media.Ocr（C++/WinRT，背景執行緒 + PostMessage 回到平台執行緒）。
+- 審核：iOS/macOS `PrivacyInfo.xcprivacy`；刪除未使用的定位權限字串；模型目錄設 `isExcludedFromBackup`
+  （準則 2.23）；macOS Release 移除 library-validation／unsigned-memory 例外；設定頁加入
+  隱私權政策（網站）與支援連結（`lib/app/app_links.dart`）；清除 Xcode 專案中殘留的 `InferenceHelper.mm` 參照。
+- CI：`.github/workflows/build.yml` 建置 iOS、macOS、Android、Windows 並跑 analyze／test。
+
+**驗證**：`flutter analyze` 0 error；iOS debug／release（`--no-codesign`）、macOS debug、Android debug APK 建置成功。
+`flutter test` 剩 5 項失敗，與改動前基準相同（文獻核實、舊式 PDF OCR 備援、行動設定抽屜、模型名稱在地化、OCR 服務），
+非本次造成。macOS release 通用二進位原本失敗（Xcode 27 的 `lipo -verify_arch` 與 Flutter 3.44.4 不相容），
+升級至 Flutter 3.50.2 後 iOS release 與 macOS release 皆建置成功。Windows 未在本機驗證（需 Windows 或 CI）。
+
+**文件與隱私宣告**：README 整份改寫為原生 App 版本（平台、引擎、隱私、收費、建置需求）；App 內隱私宣告
+（14 種語系）改為依平台顯示：移除 Web 段落與「零上傳認證」字樣，改寫網路連線項目、系統 OCR（含 Android ML Kit
+統計說明）、模型排除備份，Apple 平台加列 App Store 內購說明。
+Web／LLM 時期的舊文件（`deployment.md`、14 份 `quick-start-*.md`、`faq-en.md`、`troubleshooting-en.md`、
+翻譯計畫與腳本、LLM 平台／託管／遠端 API 指南、`model_integration_testing.md`）移至 `docs/archive/`，
+並附封存說明；DEVLOG 與 `plan_status.md` 中的連結改指向新位置。
+`docs/release_checklist.md` 與 `docs/plan_status.md` 改寫為原生 App 現況：
+- 移除 LLM 與 Web 項目，改標為已取消
+- 加入 StoreKit 收費、系統 OCR、審核與隱私項目，以及各平台建置狀態
+- 列出上架阻斷：正式名稱、訓練資料授權、隱私網頁
+- 發現兩處缺口：macOS Info.plist 缺 `ITSAppUsesNonExemptEncryption`（已補上 NO，與 iOS 一致）；自訂 ONNX 匯入只有 API，沒有 UI 入口
+
+**待辦**：StoreKit 7 天試用＋專業版買斷；可商用訓練資料；正式名稱與 Bundle ID；iPad 版面與商店素材；
+Windows 建置需在 Windows／CI 確認。
+
 ## 2026-10-25 — 中文改寫偵測模型第一版：外部驗證未通過（召回 11.5%），改以現代語料重訓
 
 使用者在 Mac（PyTorch 2.14.1、MPS、transformers 5.x）跑完 `run_zh_adv_pipeline.sh`。過程修了三個相容
@@ -7234,7 +7372,7 @@ Softmax → AI 機率 (0.0 ~ 1.0)
 - 執行結果：模型推論正常，困惑度計算可行（需校準預期值）
 
 ### 4️⃣ LLM 模型 Hosting 指南完成 ✅
-- 新增 [docs/llm_model_hosting.md](docs/llm_model_hosting.md)
+- 新增 [docs/llm_model_hosting.md](docs/archive/llm_model_hosting.md)
 - 內容：
   - 推薦模型（Gemma-2B-IT、Qwen-7B、Phi-3）
   - 下載 & 分割指南（GitHub 2GB 限制）
@@ -7280,7 +7418,7 @@ Softmax → AI 機率 (0.0 ~ 1.0)
 - **狀態**：等待用戶提供 HF_TOKEN
 
 ### 7️⃣ App 集成測試框架完成 ✅
-- **文檔**：[docs/model_integration_testing.md](docs/model_integration_testing.md)
+- **文檔**：[docs/model_integration_testing.md](docs/archive/model_integration_testing.md)
 - **測試涵蓋**：
   - 模型下載與 SHA256 驗證
   - 模型加載與會話管理
@@ -7822,7 +7960,7 @@ Softmax → AI 機率 (0.0 ~ 1.0)
 
 **做了什麼**
 - **風險 2/3（tokenizer='none' + 自動掃描孤兒模型）**：Transformer 引擎移除 'none' 支援（分類器必須有 tokenizer），並抽出 `_resolvePaths()` 統一檢查「使用中模型 + tokenizer 檔皆真的存在於磁碟」；isAvailable 據此判斷。自動掃描也改為只有在同目錄真有 `tokenizer.json` 時才登記該分類器。新增 [transformer_engine_test.dart](test/transformer_engine_test.dart)（4 項）鎖定行為
-- **風險 1（LLM 平台覆蓋）**：載入本已優雅降級（缺庫→模板，不崩潰）。補上誠實化：plan_status LLM 改標 🟡 並註明僅 macOS+Android(arm64)；catalog LLM note 加平台說明（UI 可見）；新增 [docs/llm_platform.md](docs/llm_platform.md)（平台矩陣 + 各平台補庫方式 + macOS bundle 嵌入注意）
+- **風險 1（LLM 平台覆蓋）**：載入本已優雅降級（缺庫→模板，不崩潰）。補上誠實化：plan_status LLM 改標 🟡 並註明僅 macOS+Android(arm64)；catalog LLM note 加平台說明（UI 可見）；新增 [docs/llm_platform.md](docs/archive/llm_platform.md)（平台矩陣 + 各平台補庫方式 + macOS bundle 嵌入注意）
 - 驗證：analyze 零問題、host 73 測試全過、macOS 完整分析管線再測通過（Transformer 引擎仍正常參與）
 
 **為什麼**

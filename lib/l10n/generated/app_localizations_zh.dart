@@ -730,7 +730,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacySealNoticeText =>
-      'OmniTrace 零上傳安全認證：本檢測 100% 於裝置端離線計算，未經雲端傳輸與資料庫儲存。';
+      '裝置端分析聲明：本報告的 AI 判讀全部在您的裝置上完成，文件內容未上傳至任何伺服器。';
 
   @override
   String get reportModelCalibrationTitle => '模型基準自動校準';
@@ -2445,20 +2445,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get privacyWebOverview1 =>
-      'OmniTrace 完全以網頁應用程式的形式在您的瀏覽器分頁中執行，不需要安裝；文件文字與分析結果不會離開您的裝置，下載的偵測模型也只快取在瀏覽器自身的沙盒儲存空間（OPFS）中，不在任何伺服器上。';
-
-  @override
-  String get privacyWebOverview2 =>
-      '只有在您主動選擇匯入、掃描或貼上時，本頁才會讀取對應的檔案、圖片或剪貼簿內容；不會讀取其他分頁、其他網站的資料，或您未選擇的檔案。';
-
-  @override
-  String get privacySectionOverviewWeb => '概要';
-
-  @override
-  String get privacyRemoveWeb => '在瀏覽器設定中清除本網站的資料（或直接關閉分頁即可，因為沒有任何內容儲存在伺服器上）';
-
-  @override
   String get privacyIosOverview1 =>
       'OmniTrace 不收集任何與您的身分連結的資料，也不將任何資料用於追蹤，因此不需要 App 追蹤透明度（ATT）權限。';
 
@@ -2499,14 +2485,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyDataHandling3 =>
-      '分析結果與歷史紀錄僅儲存在您瀏覽器裝置本機的儲存空間中；紀錄包含分析文字、分數、時間，以及匯入文件時的來源檔名。在 App 內清除歷史紀錄，或在瀏覽器中清除本網站資料，即會移除此本機副本，OmniTrace 不持有任何副本。';
+      '分析結果與歷史紀錄只儲存在本 App 於您裝置上的私有資料夾；紀錄包含分析文字、分數、時間，以及匯入文件時的來源檔名。在 App 內清除歷史紀錄或刪除 App，即會移除這些資料，OmniTrace 不持有任何副本。';
 
   @override
   String get privacyNetworkIntro => '本 App 的核心 AI 偵測完全在裝置端執行，但下列支援或選用功能需要連線：';
 
   @override
   String get privacyNetwork1 =>
-      '1. 模型目錄與下載：連至 GitHub Releases／Hugging Face 下載您選擇的偵測模型檔案，僅為下載模型，不會上傳任何使用者資料。';
+      '1. 模型目錄與下載：連至 GitHub Releases／Hugging Face 下載您選擇的偵測模型檔案，只下載、不上傳任何使用者資料；下載的模型可隨時重新取得，因此不納入 iCloud 或裝置備份。';
 
   @override
   String get privacyNetwork2 => '2. 模型更新偵測：App 啟動時會連線比對版本號，僅傳送版本資訊，用於提示是否有新版本。';
@@ -2517,7 +2503,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyNetwork4 =>
-      '4. Web OCR 備援：僅 Web 版適用。OCR 會優先使用您設定的本地 OCR 伺服器；若您選擇輸入 Gemini API 金鑰，所選圖片及需要 OCR 的 PDF 頁面影像會由瀏覽器直接送往 Google Gemini API，金鑰只儲存在該瀏覽器的 localStorage。';
+      '4. 文字辨識（OCR）：使用作業系統內建的辨識引擎（iOS／iPadOS／macOS 為 Apple Vision、Android 為 Google ML Kit、Windows 為 Windows.Media.Ocr），圖片與辨識出的文字都在裝置上處理，不會上傳。Android 版的 ML Kit 可能依 Google 的條款傳送不含圖片與文字內容的使用統計。';
 
   @override
   String get privacyRightsIntro => '您可隨時於「歷史紀錄」清除本機分析紀錄，或於「設定」關閉超連結／文獻驗證功能，或直接';
@@ -2537,6 +2523,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get privacyDisclaimer =>
       '本頁內容為 OmniTrace 依實際功能行為撰寫的隱私權說明，非律師審閱之正式法律文件；如需與您所在地區的法規進行正式合規審查，建議另行諮詢專業法律意見。';
+
+  @override
+  String get privacyPurchaseApple =>
+      '購買與試用：在 iPhone、iPad 與 Mac 上，7 天試用與專業版買斷皆透過 App Store 處理，付款資訊由 Apple 管理，OmniTrace 不會取得您的姓名、Apple 帳號或付款資料；App 只在裝置上確認購買狀態。';
 
   @override
   String get privacySectionOverviewIos => '概要（對應 App Store 隱私權「營養標籤」）';
@@ -3835,6 +3825,78 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsFastScreeningSubtitle =>
       '句子很多的文件先在每段抽樣，只對可疑段落及其前後段逐句分析。速度大幅提升，報告會註明實際分析了多少句。關閉則逐句完整分析。';
+
+  @override
+  String get settingsPrivacyPolicyWebLink => '隱私權政策（網站）';
+
+  @override
+  String get settingsSupportLink => '支援與聯絡';
+
+  @override
+  String get proTitle => 'OmniTrace 專業版';
+
+  @override
+  String get proSubtitle => '一次買斷，永久使用所有功能。無訂閱、無需帳號。';
+
+  @override
+  String proStatusTrial(int days) {
+    return '免費試用：剩 $days 天';
+  }
+
+  @override
+  String get proStatusExpired => '免費試用已結束';
+
+  @override
+  String get proStatusPurchased => '專業版已解鎖，感謝支持！';
+
+  @override
+  String proLockedExplain(int days) {
+    return '$days 天免費試用包含所有功能。試用結束後需購買專業版才能繼續使用；歷史紀錄會安全保留在這台裝置上，購買或恢復購買後即可再次使用。';
+  }
+
+  @override
+  String get proFeatureAnalysis => '在裝置上無限次分析文字、圖片與文件';
+
+  @override
+  String get proFeatureReports => '逐句可解釋的報告與 PDF 匯出';
+
+  @override
+  String get proFeaturePrivacy => '所有內容留在你的裝置，文件絕不上傳';
+
+  @override
+  String proBuyButton(String price) {
+    return '購買專業版 · $price';
+  }
+
+  @override
+  String get proBuyButtonNoPrice => '購買專業版';
+
+  @override
+  String get proRestoreButton => '恢復購買';
+
+  @override
+  String get proStoreUnavailable => '目前無法連線 App Store，請檢查網路後再試一次。';
+
+  @override
+  String get proPurchaseSuccess => '專業版已解鎖，感謝支持！';
+
+  @override
+  String get proPurchasePending => '購買正在等待核准，核准後專業版會自動解鎖。';
+
+  @override
+  String get proPurchaseFailed => '無法完成購買，請再試一次。';
+
+  @override
+  String get proRestoreSuccess => '已恢復購買，專業版已解鎖。';
+
+  @override
+  String get proRestoreNone => '此 Apple ID 找不到先前的專業版購買紀錄。';
+
+  @override
+  String get proRestoreFailed => '無法恢復購買，請檢查網路與 Apple ID 後再試一次。';
+
+  @override
+  String get proOneTimeNote => '一次性付款，由你的 Apple ID 扣款，非訂閱制。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -4563,7 +4625,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get privacySealNoticeText =>
-      'OmniTrace 零上传离线隐私认证：内容 100% 于设备端完成运算，无云端数据库存储。';
+      '设备端分析声明：本报告的 AI 判读全部在您的设备上完成，文档内容未上传至任何服务器。';
 
   @override
   String get reportModelCalibrationTitle => '模型基准自动校准';
@@ -6278,20 +6340,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get privacyWebOverview1 =>
-      'OmniTrace 完全以网页应用程序的形式在您的浏览器标签页中运行，不需要安装；文档文本与分析结果不会离开您的设备，下载的检测模型也只缓存在浏览器自身的沙盒存储空间（OPFS）中，不在任何服务器上。';
-
-  @override
-  String get privacyWebOverview2 =>
-      '只有在您主动选择导入、扫描或粘贴时，本页才会读取对应的文件、图片或剪贴板内容；不会读取其他标签页、其他网站的数据，或您未选择的文件。';
-
-  @override
-  String get privacySectionOverviewWeb => '概要';
-
-  @override
-  String get privacyRemoveWeb => '在浏览器设置中清除本网站的数据（或直接关闭标签页即可，因为没有任何内容存储在服务器上）';
-
-  @override
   String get privacyIosOverview1 =>
       'OmniTrace 不收集任何与您的身分链接的数据，也不将任何数据用于追踪，因此不需要 App 追踪透明度（ATT）权限。';
 
@@ -6332,14 +6380,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get privacyDataHandling3 =>
-      '分析结果与历史纪录仅保存在您浏览器设备本机的存储空间中；纪录包含分析文本、分数、时间，以及导入文档时的来源文件名。在 App 内清除历史纪录，或在浏览器中清除本网站数据，即会移除此本机副本，OmniTrace 不持有任何副本。';
+      '分析结果与历史记录只保存在本 App 于您设备上的私有文件夹中；记录包含分析文本、分数、时间，以及导入文档时的来源文件名。在 App 内清除历史记录或删除 App，即会移除这些数据，OmniTrace 不持有任何副本。';
 
   @override
   String get privacyNetworkIntro => '本 App 的内核 AI 侦测完全在设备端运行，但下列支持或选用功能需要连接：';
 
   @override
   String get privacyNetwork1 =>
-      '1. 模型目录与下载：连至 GitHub Releases／Hugging Face 下载您选择的侦测模型文件，仅为下载模型，不会上传任何用户数据。';
+      '1. 模型目录与下载：连接 GitHub Releases／Hugging Face 下载您选择的检测模型文件，只下载、不上传任何用户数据；下载的模型可随时重新获取，因此不纳入 iCloud 或设备备份。';
 
   @override
   String get privacyNetwork2 => '2. 模型更新侦测：App 启动时会连接比对版本号，仅发送版本信息，用于提示是否有新版本。';
@@ -6350,7 +6398,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get privacyNetwork4 =>
-      '4. Web OCR 备用：仅 Web 版适用。OCR 会优先使用您设置的本地 OCR 服务器；若您选择输入 Gemini API 密钥，所选图片及需要 OCR 的 PDF 页面图像会由浏览器直接送往 Google Gemini API，密钥只保存在该浏览器的 localStorage。';
+      '4. 文字识别（OCR）：使用操作系统内置的识别引擎（iOS／iPadOS／macOS 为 Apple Vision，Android 为 Google ML Kit，Windows 为 Windows.Media.Ocr），图片与识别出的文字都在设备上处理，不会上传。Android 版的 ML Kit 可能依 Google 条款发送不含图片与文字内容的使用统计。';
 
   @override
   String get privacyRightsIntro => '您可随时于「历史纪录」清除本机分析纪录，或于「设置」关闭超链接／文献验证功能，或直接';
@@ -6370,6 +6418,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get privacyDisclaimer =>
       '本页内容为 OmniTrace 依实际功能行为撰写的隐私权说明，非律师审阅之正式法律文档；如需与您所在地区的法规进行正式合规审查，建议另行咨询专业法律意见。';
+
+  @override
+  String get privacyPurchaseApple =>
+      '购买与试用：在 iPhone、iPad 与 Mac 上，7 天试用与专业版买断均通过 App Store 处理，付款信息由 Apple 管理，OmniTrace 不会获取您的姓名、Apple 账户或付款资料；App 只在设备上确认购买状态。';
 
   @override
   String get privacySectionOverviewIos => '概要（对应 App Store 隐私权「营养标签」）';
@@ -7668,6 +7720,78 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get settingsFastScreeningSubtitle =>
       '句子很多的文档先在每段抽样，只对可疑段落及其前后段逐句分析。速度大幅提升，报告会注明实际分析了多少句。关闭则逐句完整分析。';
+
+  @override
+  String get settingsPrivacyPolicyWebLink => '隐私政策（网站）';
+
+  @override
+  String get settingsSupportLink => '支持与联系';
+
+  @override
+  String get proTitle => 'OmniTrace 专业版';
+
+  @override
+  String get proSubtitle => '一次买断，永久使用所有功能。无订阅、无需账号。';
+
+  @override
+  String proStatusTrial(int days) {
+    return '免费试用：剩 $days 天';
+  }
+
+  @override
+  String get proStatusExpired => '免费试用已结束';
+
+  @override
+  String get proStatusPurchased => '专业版已解锁，感谢支持！';
+
+  @override
+  String proLockedExplain(int days) {
+    return '$days 天免费试用包含所有功能。试用结束后需购买专业版才能继续使用；历史记录会安全保留在这台设备上，购买或恢复购买后即可再次使用。';
+  }
+
+  @override
+  String get proFeatureAnalysis => '在设备上无限次分析文字、图片与文档';
+
+  @override
+  String get proFeatureReports => '逐句可解释的报告与 PDF 导出';
+
+  @override
+  String get proFeaturePrivacy => '所有内容留在你的设备上，文档绝不上传';
+
+  @override
+  String proBuyButton(String price) {
+    return '购买专业版 · $price';
+  }
+
+  @override
+  String get proBuyButtonNoPrice => '购买专业版';
+
+  @override
+  String get proRestoreButton => '恢复购买';
+
+  @override
+  String get proStoreUnavailable => '目前无法连接 App Store，请检查网络后重试。';
+
+  @override
+  String get proPurchaseSuccess => '专业版已解锁，感谢支持！';
+
+  @override
+  String get proPurchasePending => '购买正在等待批准，批准后专业版会自动解锁。';
+
+  @override
+  String get proPurchaseFailed => '无法完成购买，请重试。';
+
+  @override
+  String get proRestoreSuccess => '已恢复购买，专业版已解锁。';
+
+  @override
+  String get proRestoreNone => '此 Apple ID 未找到之前的专业版购买记录。';
+
+  @override
+  String get proRestoreFailed => '无法恢复购买，请检查网络与 Apple ID 后重试。';
+
+  @override
+  String get proOneTimeNote => '一次性付款，由你的 Apple ID 扣款，非订阅制。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -8396,7 +8520,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get privacySealNoticeText =>
-      'OmniTrace 零上傳安全認證：本檢測 100% 於裝置端離線計算，未經雲端傳輸與資料庫儲存。';
+      '裝置端分析聲明：本報告的 AI 判讀全部在您的裝置上完成，文件內容未上傳至任何伺服器。';
 
   @override
   String get reportModelCalibrationTitle => '模型基準自動校準';
@@ -10111,20 +10235,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get privacyWebOverview1 =>
-      'OmniTrace 完全以網頁應用程式的形式在您的瀏覽器分頁中執行，不需要安裝；文件文字與分析結果不會離開您的裝置，下載的偵測模型也只快取在瀏覽器自身的沙盒儲存空間（OPFS）中，不在任何伺服器上。';
-
-  @override
-  String get privacyWebOverview2 =>
-      '只有在您主動選擇匯入、掃描或貼上時，本頁才會讀取對應的檔案、圖片或剪貼簿內容；不會讀取其他分頁、其他網站的資料，或您未選擇的檔案。';
-
-  @override
-  String get privacySectionOverviewWeb => '概要';
-
-  @override
-  String get privacyRemoveWeb => '在瀏覽器設定中清除本網站的資料（或直接關閉分頁即可，因為沒有任何內容儲存在伺服器上）';
-
-  @override
   String get privacyIosOverview1 =>
       'OmniTrace 不收集任何與您的身分連結的資料，也不將任何資料用於追蹤，因此不需要 App 追蹤透明度（ATT）權限。';
 
@@ -10165,14 +10275,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get privacyDataHandling3 =>
-      '分析結果與歷史紀錄僅儲存在您瀏覽器裝置本機的儲存空間中；紀錄包含分析文字、分數、時間，以及匯入文件時的來源檔名。在 App 內清除歷史紀錄，或在瀏覽器中清除本網站資料，即會移除此本機副本，OmniTrace 不持有任何副本。';
+      '分析結果與歷史紀錄只儲存在本 App 於您裝置上的私有資料夾；紀錄包含分析文字、分數、時間，以及匯入文件時的來源檔名。在 App 內清除歷史紀錄或刪除 App，即會移除這些資料，OmniTrace 不持有任何副本。';
 
   @override
   String get privacyNetworkIntro => '本 App 的核心 AI 偵測完全在裝置端執行，但下列支援或選用功能需要連線：';
 
   @override
   String get privacyNetwork1 =>
-      '1. 模型目錄與下載：連至 GitHub Releases／Hugging Face 下載您選擇的偵測模型檔案，僅為下載模型，不會上傳任何使用者資料。';
+      '1. 模型目錄與下載：連至 GitHub Releases／Hugging Face 下載您選擇的偵測模型檔案，只下載、不上傳任何使用者資料；下載的模型可隨時重新取得，因此不納入 iCloud 或裝置備份。';
 
   @override
   String get privacyNetwork2 => '2. 模型更新偵測：App 啟動時會連線比對版本號，僅傳送版本資訊，用於提示是否有新版本。';
@@ -10183,7 +10293,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get privacyNetwork4 =>
-      '4. Web OCR 備援：僅 Web 版適用。OCR 會優先使用您設定的本地 OCR 伺服器；若您選擇輸入 Gemini API 金鑰，所選圖片及需要 OCR 的 PDF 頁面影像會由瀏覽器直接送往 Google Gemini API，金鑰只儲存在該瀏覽器的 localStorage。';
+      '4. 文字辨識（OCR）：使用作業系統內建的辨識引擎（iOS／iPadOS／macOS 為 Apple Vision、Android 為 Google ML Kit、Windows 為 Windows.Media.Ocr），圖片與辨識出的文字都在裝置上處理，不會上傳。Android 版的 ML Kit 可能依 Google 的條款傳送不含圖片與文字內容的使用統計。';
 
   @override
   String get privacyRightsIntro => '您可隨時於「歷史紀錄」清除本機分析紀錄，或於「設定」關閉超連結／文獻驗證功能，或直接';
@@ -10203,6 +10313,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get privacyDisclaimer =>
       '本頁內容為 OmniTrace 依實際功能行為撰寫的隱私權說明，非律師審閱之正式法律文件；如需與您所在地區的法規進行正式合規審查，建議另行諮詢專業法律意見。';
+
+  @override
+  String get privacyPurchaseApple =>
+      '購買與試用：在 iPhone、iPad 與 Mac 上，7 天試用與專業版買斷皆透過 App Store 處理，付款資訊由 Apple 管理，OmniTrace 不會取得您的姓名、Apple 帳號或付款資料；App 只在裝置上確認購買狀態。';
 
   @override
   String get privacySectionOverviewIos => '概要（對應 App Store 隱私權「營養標籤」）';
@@ -11501,4 +11615,76 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsFastScreeningSubtitle =>
       '句子很多的文件先在每段抽樣，只對可疑段落及其前後段逐句分析。速度大幅提升，報告會註明實際分析了多少句。關閉則逐句完整分析。';
+
+  @override
+  String get settingsPrivacyPolicyWebLink => '隱私權政策（網站）';
+
+  @override
+  String get settingsSupportLink => '支援與聯絡';
+
+  @override
+  String get proTitle => 'OmniTrace 專業版';
+
+  @override
+  String get proSubtitle => '一次買斷，永久使用所有功能。無訂閱、無需帳號。';
+
+  @override
+  String proStatusTrial(int days) {
+    return '免費試用：剩 $days 天';
+  }
+
+  @override
+  String get proStatusExpired => '免費試用已結束';
+
+  @override
+  String get proStatusPurchased => '專業版已解鎖，感謝支持！';
+
+  @override
+  String proLockedExplain(int days) {
+    return '$days 天免費試用包含所有功能。試用結束後需購買專業版才能繼續使用；歷史紀錄會安全保留在這台裝置上，購買或恢復購買後即可再次使用。';
+  }
+
+  @override
+  String get proFeatureAnalysis => '在裝置上無限次分析文字、圖片與文件';
+
+  @override
+  String get proFeatureReports => '逐句可解釋的報告與 PDF 匯出';
+
+  @override
+  String get proFeaturePrivacy => '所有內容留在你的裝置，文件絕不上傳';
+
+  @override
+  String proBuyButton(String price) {
+    return '購買專業版 · $price';
+  }
+
+  @override
+  String get proBuyButtonNoPrice => '購買專業版';
+
+  @override
+  String get proRestoreButton => '恢復購買';
+
+  @override
+  String get proStoreUnavailable => '目前無法連線 App Store，請檢查網路後再試一次。';
+
+  @override
+  String get proPurchaseSuccess => '專業版已解鎖，感謝支持！';
+
+  @override
+  String get proPurchasePending => '購買正在等待核准，核准後專業版會自動解鎖。';
+
+  @override
+  String get proPurchaseFailed => '無法完成購買，請再試一次。';
+
+  @override
+  String get proRestoreSuccess => '已恢復購買，專業版已解鎖。';
+
+  @override
+  String get proRestoreNone => '此 Apple ID 找不到先前的專業版購買紀錄。';
+
+  @override
+  String get proRestoreFailed => '無法恢復購買，請檢查網路與 Apple ID 後再試一次。';
+
+  @override
+  String get proOneTimeNote => '一次性付款，由你的 Apple ID 扣款，非訂閱制。';
 }

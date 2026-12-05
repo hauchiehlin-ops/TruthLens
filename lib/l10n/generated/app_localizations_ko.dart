@@ -739,7 +739,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacySealNoticeText =>
-      'OmniTrace 제로 클라우드 개인정보 보호 인증: 100% 기기 내에서 연산되며 클라우드 데이터베이스에 저장되지 않습니다.';
+      '기기 내 분석 안내: 이 보고서의 AI 판정은 모두 사용자의 기기에서 계산되었으며, 문서는 어떤 서버에도 업로드되지 않았습니다.';
 
   @override
   String get reportModelCalibrationTitle => '모델 벤치마크 자동 보정';
@@ -2477,21 +2477,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get privacyWebOverview1 =>
-      'OmniTrace는 브라우저 탭에서 완전히 웹 앱으로 실행됩니다. 설치할 필요가 없으며, 문서 텍스트와 분석 결과는 기기를 벗어나지 않고, 다운로드된 감지 모델은 서버가 아닌 브라우저 자체의 샌드박스 저장소（OPFS）에만 캐시됩니다.';
-
-  @override
-  String get privacyWebOverview2 =>
-      '이 페이지는 사용자가 적극적으로 가져오기, 스캔 또는 붙여넣기를 선택할 때만 파일, 이미지 또는 클립보드 콘텐츠를 읽습니다. 다른 탭, 다른 사이트의 데이터 또는 선택하지 않은 파일은 절대 읽지 않습니다.';
-
-  @override
-  String get privacySectionOverviewWeb => '개요';
-
-  @override
-  String get privacyRemoveWeb =>
-      '브라우저 설정에서 이 사이트의 데이터를 지우기（또는 서버에 저장된 것이 없으므로 탭을 닫기만 해도 됩니다）';
-
-  @override
   String get privacyIosOverview1 =>
       'OmniTrace는 사용자의 신원과 연결된 데이터를 전혀 수집하지 않으며 추적 목적으로 어떤 데이터도 사용하지 않으므로 앱 추적 투명성（ATT） 권한이 필요하지 않습니다.';
 
@@ -2533,7 +2518,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyDataHandling3 =>
-      '분석 결과와 기록은 사용자 기기의 로컬 데이터베이스에만 저장됩니다. 앱을 삭제하거나 기록을 지우면 함께 제거되며, OmniTrace는 어떤 사본도 보관하지 않습니다.';
+      '분석 결과와 기록은 기기에 있는 이 앱의 전용 폴더에만 저장됩니다. 기록에는 분석한 텍스트, 점수, 시간, 문서를 가져온 경우 원본 파일 이름이 포함됩니다. 앱에서 기록을 지우거나 앱을 삭제하면 이 데이터가 제거되며, OmniTrace는 어떤 사본도 보관하지 않습니다.';
 
   @override
   String get privacyNetworkIntro =>
@@ -2541,7 +2526,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyNetwork1 =>
-      '1. 모델 카탈로그 및 다운로드: GitHub Releases／Hugging Face에 연결하여 선택한 감지 모델 파일을 다운로드합니다. 모델 다운로드만 수행하며 사용자 데이터를 업로드하지 않습니다.';
+      '1. 모델 카탈로그 및 다운로드: 선택한 탐지 모델을 GitHub Releases / Hugging Face에서 다운로드합니다. 다운로드만 하며 사용자 데이터는 업로드하지 않습니다. 다운로드한 모델은 언제든 다시 받을 수 있으므로 iCloud 및 기기 백업에서 제외됩니다.';
 
   @override
   String get privacyNetwork2 =>
@@ -2553,7 +2538,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyNetwork4 =>
-      '4. 웹 OCR 대체: 웹 버전에서만 OCR은 구성된 경우 로컬 OCR 서버를 먼저 사용합니다. Gemini API 키를 입력하도록 선택한 경우, 선택한 이미지와 OCR이 필요한 PDF 렌더링 페이지가 브라우저에서 Google의 Gemini API로 직접 전송됩니다. 키는 해당 브라우저의 로컬 저장소에만 저장됩니다.';
+      '4. 텍스트 인식(OCR): 운영체제 내장 인식 엔진(iOS / iPadOS / macOS는 Apple Vision, Android는 Google ML Kit, Windows는 Windows.Media.Ocr)을 사용합니다. 이미지와 인식된 텍스트는 기기에서 처리되며 업로드되지 않습니다. Android의 ML Kit는 Google 약관에 따라 이미지나 텍스트 내용이 포함되지 않은 사용 통계를 전송할 수 있습니다.';
 
   @override
   String get privacyRightsIntro =>
@@ -2574,6 +2559,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get privacyDisclaimer =>
       '이 페이지의 내용은 OmniTrace가 실제 기능 동작에 따라 작성한 개인정보 설명이며, 변호사의 검토를 거친 공식 법률 문서가 아닙니다. 거주 지역의 법규에 따른 공식 준수 검토가 필요한 경우 별도로 전문 법률 자문을 받으시기 바랍니다.';
+
+  @override
+  String get privacyPurchaseApple =>
+      '구매 및 체험: iPhone, iPad, Mac에서 7일 체험과 프로 버전 일회성 구매는 App Store를 통해 처리됩니다. 결제 정보는 Apple이 관리하며, OmniTrace는 이름, Apple 계정 또는 결제 정보를 받지 않고 기기에서 구매 상태만 확인합니다.';
 
   @override
   String get privacySectionOverviewIos => '개요（App Store 개인정보 \"영양성분표\"에 해당）';
@@ -3896,4 +3885,78 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsFastScreeningSubtitle =>
       '문장이 많은 문서는 먼저 단락마다 표본을 뽑고, 의심스러운 단락과 그 앞뒤 단락만 문장별로 분석합니다. 훨씬 빠르며, 보고서에 실제로 분석한 문장 수가 표시됩니다. 끄면 모든 문장을 분석합니다.';
+
+  @override
+  String get settingsPrivacyPolicyWebLink => '개인정보 처리방침(웹사이트)';
+
+  @override
+  String get settingsSupportLink => '지원';
+
+  @override
+  String get proTitle => 'OmniTrace Pro';
+
+  @override
+  String get proSubtitle => '한 번 구매로 모든 기능을 계속 사용하세요. 구독도 계정도 필요 없습니다.';
+
+  @override
+  String proStatusTrial(int days) {
+    return '무료 체험: $days일 남음';
+  }
+
+  @override
+  String get proStatusExpired => '무료 체험이 종료되었습니다';
+
+  @override
+  String get proStatusPurchased => 'Pro가 활성화되었습니다. 응원해 주셔서 감사합니다!';
+
+  @override
+  String proLockedExplain(int days) {
+    return '$days일 무료 체험에는 모든 기능이 포함됩니다. 체험이 끝나면 계속 사용하려면 Pro가 필요합니다. 기록은 이 기기에 안전하게 보관되며 Pro를 구매하거나 복원하면 바로 다시 사용할 수 있습니다.';
+  }
+
+  @override
+  String get proFeatureAnalysis => '텍스트·이미지·문서를 기기에서 무제한 분석';
+
+  @override
+  String get proFeatureReports => '문장 단위로 설명 가능한 보고서와 PDF 내보내기';
+
+  @override
+  String get proFeaturePrivacy => '모든 처리는 기기에서 — 문서는 절대 업로드되지 않습니다';
+
+  @override
+  String proBuyButton(String price) {
+    return 'Pro 구매 · $price';
+  }
+
+  @override
+  String get proBuyButtonNoPrice => 'Pro 구매';
+
+  @override
+  String get proRestoreButton => '구매 복원';
+
+  @override
+  String get proStoreUnavailable =>
+      '지금은 App Store에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.';
+
+  @override
+  String get proPurchaseSuccess => 'Pro가 활성화되었습니다. 응원해 주셔서 감사합니다!';
+
+  @override
+  String get proPurchasePending => '구매 승인을 기다리는 중입니다. 승인되면 Pro가 자동으로 활성화됩니다.';
+
+  @override
+  String get proPurchaseFailed => '구매를 완료할 수 없습니다. 다시 시도하세요.';
+
+  @override
+  String get proRestoreSuccess => '구매가 복원되었습니다. Pro가 활성화되었습니다.';
+
+  @override
+  String get proRestoreNone => '이 Apple ID로 이전 Pro 구매 내역을 찾을 수 없습니다.';
+
+  @override
+  String get proRestoreFailed =>
+      '구매를 복원할 수 없습니다. 연결과 Apple ID를 확인한 후 다시 시도하세요.';
+
+  @override
+  String get proOneTimeNote => 'Apple ID로 청구되는 일회성 결제입니다. 구독이 아닙니다.';
 }

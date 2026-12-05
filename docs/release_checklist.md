@@ -1,68 +1,108 @@
-# TruthLens 發佈與上架檢查清單（P4）
+# 上架檢查清單（原生 App）
 
-依 implementation_plan.md 第四階段。標記說明：✅ 完成 · 🟡 進行中 · ⬜ 未開始 · ⚠️ 阻塞（需決策）
+> 更新：2026-12-05（Phase 7）。範圍：**iOS 為主上架 App Store**，iPadOS 隨 iOS 發行，macOS 走 Mac App Store。
+> Android、Windows 只需可建置，不上架。整改方案見 [native_app_plan.md](native_app_plan.md)。
 
-## 0. 待拍板事項（阻塞上架）
+標記：✅ 完成 · 🟡 進行中 · ⬜ 未開始 · ⚠️ 阻塞（需決策或外部資源）
 
-- ⚠️ **正式 App 名稱**（TruthLens 為暫定；影響 bundle id、商標、商店頁）
-- ⚠️ **定價**（一次買斷區間；影響商店設定與稅務）
-- ⚠️ **檢測模型訓練數據授權**（第一版用 HC3，需確認其授權是否允許商用散布）
+## 0. 阻塞上架的事項
 
-## 1. 功能完整度
+- ⚠️ **正式名稱與 Bundle ID**：準備上架時再申請。目前沿用 `com.omnitrace.omnitrace`，App 顯示名稱暫為 OmniTrace。定案後需同步修改：
+  - Xcode 專案的 Bundle ID
+  - `StoreConfig.proProductId` 與 `storekit/OmniTracePro.storekit`
+  - `lib/app/app_links.dart` 的產品代號（目前為 `Kairumo`）
+- ⚠️ **訓練資料授權**：多數檢測模型用研究授權資料（HC3 等）訓練，商業發行前必須處理。盤點見 [training_data_licensing.md](training_data_licensing.md)。
+  - 可保留：3 個 Apache-2.0 模型
+  - 建議取消：`chatgpt-detector-roberta`
+  - 其餘 6 個需以可商用資料重訓，找不到資料則取消
+- ⚠️ **隱私權政策與支援網頁**：`https://universal-flow.net/Kairumo/<語系>/privacy|support` 須在送審前上線，內容與 App 內隱私宣告一致。
 
-- ✅ 五大畫面（輸入 / 分析 / 報告 / 歷史 / 設定）
-- ✅ 文件匯入（txt/md）、圖片 OCR（macOS Vision）
-- ✅ 報告匯出 PDF / CSV / JSON
-- ✅ 檢測引擎集成投票 + 信心閾值 + ESL 修正
-- 🟡 檢測模型（第一版訓練中；需上傳並填入 registry）
-- 🟡 本地 LLM 智慧報告（Gemma / llama.cpp 已接 `truthlens_llama` bridge；macOS、iOS、Android arm64-v8a/x86_64 已打包，Windows 需 Windows host 編譯驗證；缺模型或缺庫時透明模板回退）
-- ⬜ OCR：iOS / Android / Windows 原生端
-- ⬜ 檢測原生推論：iOS(CoreML) / Android(TFLite) / Windows(ONNX) 的 ONNX Runtime plugin
+## 1. 功能
 
-## 2. 各平台適配
+- ✅ 輸入：貼上文字、匯入 PDF／Word／純文字、拍照或選圖 OCR
+- ✅ 分析：四引擎集成投票（Transformer 40／統計 25／風格 20／對抗 15），不可用引擎自動重分配權重；ESL 修正
+- ✅ 報告：確定性模板（`ReportComposer`），逐句理由；匯出 PDF／CSV／JSON／PNG 摘要卡
+- ✅ 歷史：本機 SQLite
+- ✅ 模型管理：選擇性下載（GitHub Releases、HTTP 206 續傳、sha256 驗證），未下載時用內建小模型與啟發式引擎完整分析
+- ✅ 系統 OCR：Vision（iOS／iPadOS／macOS）、ML Kit（Android）、Windows.Media.Ocr（Windows）
+- ✅ 已移除端上 LLM、遠端 LLM、Web 版
+- 🟡 收費（Apple 平台）：StoreKit 2 已實作，尚未在 Sandbox／TestFlight 驗證，見第 3 節
+- 🟡 iPad 版面：同一 App 可建置執行，尚未逐畫面驗收（分割畫面、橫向、Stage Manager）
 
-| 平台 | 建置 | 原生 OCR | 原生推論 | 備註 |
-| :--- | :--- | :--- | :--- | :--- |
-| macOS | ✅ 綠燈 | ✅ Vision | 🟡 ONNX + LLM bridge | 主要開發驗證平台 |
-| iOS | 🟡 `--no-codesign` build 通過 | ⬜ | 🟡 LLM bridge 已打包；CoreML 檢測 bridge 待補 | 需 Files/Share Extension / 實機簽章驗證 |
-| Android | 🟡 debug APK build 通過 | ⬜ | 🟡 LLM bridge 已打包；TFLite 檢測 bridge 待補 | arm64-v8a/x86_64 LLM ABI；不宣稱 armeabi-v7a LLM |
-| Windows | ⬜ macOS 主機不可建置 | ⬜ | 🟡 LLM bridge 建置/打包腳本已補 | 需 Windows host 執行 build + smoke test |
+## 2. 各平台
 
-## 3. 商店資產與中繼資料
+| 平台 | 建置 | OCR | 推論 | 發行 | 待辦 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| iOS | ✅ debug／release（`--no-codesign`） | ✅ Vision | ✅ flutter_onnxruntime（SPM） | App Store | 實機簽章、TestFlight、實機效能 |
+| iPadOS | ✅（同 iOS） | ✅ Vision | ✅ | App Store | 版面驗收、iPad 截圖 |
+| macOS | ✅ debug／release | ✅ Vision | ✅ | Mac App Store | 沙盒下實測選檔、模型下載、OCR |
+| Android | ✅ debug APK | ✅ ML Kit | ✅ | 不上架 | 實機煙霧測試 |
+| Windows | ⬜ 本機無法驗證，交由 CI | ✅ Windows.Media.Ocr（未實測） | ✅（未實測） | 不上架 | 在 Windows 或 CI 確認建置與 OCR |
 
-- ⬜ App 圖示（各平台尺寸）
-- ⬜ 商店截圖 / 預覽影片
-- ⬜ App 描述、關鍵字、分類（Utilities / Education）
-- ⬜ 隱私政策頁（強調 100% 離線、無資料上傳——本 App 主要賣點）
-- ✅ macOS 顯示名稱設為 TruthLens（暫定）
+最低版本：iOS 16、macOS 14、Android API 24。專案須放在 APFS 磁碟。
 
-## 4. 隱私與權限
+## 3. 收費（僅 Apple 平台）
 
-- ✅ macOS 沙盒 entitlement：`files.user-selected.read-write`（選檔/存檔/OCR 選圖）
-- ⬜ iOS Info.plist：相機權限說明（相機 OCR 用）
-- ⬜ Apple 隱私清單（PrivacyInfo.xcprivacy）+ App Store 隱私問卷
-  - 本 App 不收集資料、無網路傳輸（模型下載除外）——填報應極簡
-- ⬜ Android：宣告僅必要網路用途（模型更新偵測、模型下載、URL/DOI 驗證可關閉）
+規則：7 天全功能免費試用，之後一次性買斷「專業版」（非消耗型）。Android、Windows 不收費，也不顯示付費 UI。
 
-## 5. 效能驗證（對照 plan 第十節目標）
+- ✅ `EntitlementService`、付費牆畫面、StoreKit 2 橋接（`ios|macos/Runner/StorePlugin.swift`，channel `com.omnitrace/store`）
+- ✅ 試用起算：以 `AppTransaction.originalPurchaseDate` 為準，取不到時用本機首次啟動時間
+- ✅ 恢復購買按鈕（準則 3.1.1）
+- ✅ 價格一律用 StoreKit 回傳的在地化字串
+- ⬜ App Store Connect 建立非消耗型產品（ID 隨正式 Bundle ID 定案）、填寫價格與審核截圖
+- ⬜ Sandbox 帳號實測：試用倒數、到期鎖定、購買、恢復購買、Ask to Buy、退款撤銷
+- ⬜ 付費牆文案符合準則 3.1.2：清楚說明試用到期後的限制與一次性價格
+- ⬜ 已知限制：換 Apple ID 重新下載會重新取得試用期。這是 StoreKit 的設計，可接受
 
-實測（macOS，distilbert 分類器 + distilgpt2 困惑度，INT8）：
-- ✅ 500 字分析 **0.35 秒**（目標 < 5 秒）
-- ✅ 5000 字分析（66 句）**1.06 秒**（目標 < 30 秒）
-- ✅ 純 Dart 熱路徑（前處理+啟發式+報告）5000 字約 1ms
-- ⬜ 冷啟動 < 3 秒（未系統量測）
-- ⬜ 記憶體峰值 < 2GB（含 LLM；需跨平台實機量測）
-- 基準測試：test/perf_benchmark_test.dart（host）、integration_test/perf_benchmark_test.dart（macOS 真實推論）
+## 4. 審核與隱私
 
-## 6. 品質
+- ✅ `PrivacyInfo.xcprivacy`（iOS、macOS），必要原因 API：CA92.1、C617.1、35F9.1
+- ✅ Info.plist：只保留相機與相簿權限說明，已移除未使用的定位權限字串
+- ✅ 模型目錄排除於 iCloud 備份（準則 2.23）
+- ✅ 不把文件內容或影像送往第三方 AI（準則 5.1.2(i)）
+- ✅ macOS Release entitlements 已移除 `allow-unsigned-executable-memory` 與 `disable-library-validation`
+- ✅ App 內隱私宣告（14 種語系）依平台顯示，設定頁有隱私權政策與支援連結
+- ⬜ App Store Connect 隱私問卷，建議填「不收集資料」：
+  - 連線只送版本號、網址、DOI，不與使用者身分連結
+  - 送審前請再核對所有第三方套件
+- ✅ 出口合規（加密）：只使用 HTTPS，可申報豁免。iOS 與 macOS 的 Info.plist 皆已設 `ITSAppUsesNonExemptEncryption` = NO
+- ⬜ 審核備註：說明 App 離線運作、模型為選擇性下載、試用與內購機制
 
-- ✅ 單元測試（檢測 / 匯出 / 報告 / 模型管理 / 多語系 / OCR，39 項）
-- ✅ `flutter analyze` 零問題
-- 🟡 整合測試（integration_test）涵蓋 ONNX 推論 + 效能基準
-- 🟡 無障礙：螢幕閱讀器語意標籤已加於輸入/分析/報告/歷史；設定/模型頁待補
+## 5. 商店資產
 
-## 7. 簽章與發佈
+- 🟡 App 圖示：已設定 iOS、macOS、Android、Windows，正式名稱定案後可能需重繪
+- ⬜ 截圖：iPhone 6.9"、iPad 13"、Mac
+- ⬜ App 描述、關鍵字、副標題（至少繁中與英文）
+- ⬜ 分類：Productivity（已設定 `LSApplicationCategoryType`），次分類可考慮 Education
+- ⬜ 年齡分級問卷
 
-- ⬜ Apple Developer 帳號、憑證、Provisioning / Notarization
-- ⬜ Google Play 開發者帳號、簽章金鑰
-- ⬜ 模型 CDN / GitHub Releases（`ModelManager` 差量下載已就緒，待實際 host）
+## 6. 效能
+
+目標：500 字 < 5 秒、冷啟動 < 3 秒、記憶體峰值 < 2GB。
+
+- ✅ macOS 實測（distilbert 分類器 + distilgpt2 困惑度，INT8）：
+  - 500 字 0.35 秒
+  - 5000 字 1.06 秒
+  - 這是改用 `flutter_onnxruntime` 之前的數據，需重測
+- ⬜ iPhone 實機：分析時間、冷啟動、記憶體峰值（下載最大模型時）
+- ⬜ 長文分析時 UI 不卡頓（推論在原生背景執行緒，tokenize 仍在 Dart 主 isolate）
+- 基準測試：`test/perf_benchmark_test.dart`（host）、`integration_test/perf_benchmark_test.dart`（真實推論）
+
+## 7. 品質
+
+- ✅ `flutter analyze`：0 error、0 warning
+- 🟡 `flutter test`：773 項通過，5 項失敗。這 5 項在 Phase 7 之前就已失敗，需修正：
+  - 文獻核實
+  - 舊式 PDF OCR 備援
+  - 行動設定抽屜
+  - 模型名稱在地化
+  - OCR 服務
+- ✅ CI：`.github/workflows/build.yml` 涵蓋 analyze／test、iOS、macOS、Android、Windows
+- 🟡 無障礙：輸入、分析、報告、歷史已加 Semantics；設定與模型頁待補；動態字級待驗收
+
+## 8. 簽章與發佈
+
+- ⬜ Apple Developer Program 帳號、App ID、憑證、Provisioning Profile
+- ⬜ iOS／iPadOS：Archive → TestFlight 內測 → 送審
+- ⬜ macOS：Mac App Store 簽章（沙盒）→ TestFlight → 送審
+- ✅ 模型託管：GitHub Releases（catalog 內有 URL 與 sha256）

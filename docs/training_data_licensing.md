@@ -1,0 +1,358 @@
+# 偵測模型訓練資料與授權盤點（2026-12-05）
+
+> 目的：App 將在 App Store 以「7 天試用＋一次性買斷」收費發行。本文件逐一盤點每個偵測模型的
+> 訓練資料、資料授權、基底模型授權，判斷能否商業發行，並提出可商用的替代資料與處置建議。
+> 授權資訊於 2026-12-05 以 Hugging Face API、GitHub API、Zenodo 與各資料集官方 README 實際查詢核實（連結見文末）。
+> **本文件不是法律意見**；標為「中／高風險」的項目上架前建議由律師確認。
+
+## 一、結論摘要
+
+| 模型（catalog id／檔案） | 引擎 | 語言 | 商用判定 | 建議 |
+|---|---|---|---|---|
+| `omnitrace-mbert-multilingual-int8` | A Transformer | 英（中僅備援） | ❌ 不可 | **改用 RAID＋DACTYL＋MAGE 重訓**（英文） |
+| `omnitrace-zh-detector-int8` | A Transformer | 中 | ❌ 不可（NLPCC 無授權、HC3-Chinese 含 NC 子集） | **改用 DetectRL-X＋自建可商用語料重訓** |
+| `aigc-detector-zhv3-int8` | A Transformer | 中 | ⚠️ 可（上游宣告 Apache-2.0），訓練資料未揭露 | **保留**；記錄殘餘風險 |
+| `chatgpt-detector-roberta-onnx-int8` | A Transformer | 英 | ❌ 不可（模型無授權聲明＋HC3 訓練；catalog 標「MIT」不實） | **取消** |
+| `qwen05b-ppl-int8` | B 統計 | 英／中／多 | ✅ 可（Apache-2.0，未微調） | **保留**；以可商用語料重新校準門檻 |
+| `distilgpt2-ppl-int8` | B 統計 | 英 | ✅ 可（Apache-2.0，未微調） | **保留**；同上重新校準 |
+| `omnitrace-adversarial-distil-int8` | D 對抗 | 英 | ❌ 不可（HC3） | **改用 RAID（含 11 種攻擊）＋DACTYL 重訓** |
+| `assets/models/detectrl_zh_char_svm.json`（內建） | C 風格 | 中 | ❌ 不可（NLPCC＋HC3-Chinese） | **只用 DetectRL-X＋可商用人類語料重訓** |
+| `assets/models/pan25_tfidf_svm.json`（內建） | C 風格 | 英 | ❌ 不可（權重由「僅限研究、禁止再散布」的 PAN25 資料訓練） | **改用 RAID／DACTYL 重訓**（腳本已有，成本低） |
+| 進行中：中文改寫偵測（`prepare_zh_adversarial.py`） | D 對抗 | 中 | ❌ 目前配方不可（HC3-Chinese＋NLPCC） | 換成 DetectRL-X 的改寫策略檔＋自建語料 |
+| 校準表：`perplexity_calibration.dart`、`lexical_calibration.dart` | B、C | 英／中 | ⚠️ 低風險（只是由 HC3 量出的數字門檻） | 換可商用語料重新量測，移除 HC3 依賴 |
+
+**最重要的三點**
+
+1. **HC3 不是「研究用途」授權，而是 CC-BY-SA 4.0＋子集授權繼承**：官方 README 寫明「來源資料集授權比
+   CC-BY-SA 嚴格者，從其授權」。中文 `medicine` 子集為 **CC-BY-NC 4.0（禁止商用）**，英文 medicine／finance、
+   中文 nlpcc_dbqa／law 為「Unknown」，`baike` 無授權，`open_qa`（WikiQA）為微軟研究用授權。整份使用＝不可商用。
+   catalog 的「研究用途」標示結論對、理由不精確，應更正。
+2. **PAN25 TF-IDF/SVM 是隱藏的風險點**：基線程式碼是 Apache-2.0（NOTICE 這部分正確），但隨附的
+   `tfidf_model.pkl` 是用 Zenodo 上「Copyrighted Material, No Redistribution… may be used only for research
+   purposes」的 PAN25 訓練集訓練的。我們把它的詞彙、IDF 與係數打包進 App，等於散布研究限定資料的衍生物。
+3. **NLPCC-2025 Task 1（DetectRL-ZH）沒有任何授權聲明**（GitHub repo 無 LICENSE，README 只有比賽用資料限制）。
+   預設是「保留所有權利」，不能用於商業模型。它目前混在中文 Transformer、中文字元 SVM 與中文改寫偵測三處。
+
+## 二、逐模型盤點
+
+### A. Transformer 引擎（權重 40%）
+
+#### 1. `omnitrace-mbert-multilingual-int8`
+- 訓練資料：HC3（英）＋HC3-Chinese，`training/prepare_data.py`／`config.py`（`Hello-SimpleAI/HC3`、`HC3-Chinese`）
+- 資料授權：CC-BY-SA 4.0，但子集繼承較嚴格授權（含 CC-BY-NC、Unknown、微軟研究授權）；AI 側為 2022 年 ChatGPT 輸出
+- 基底模型：`distilbert/distilbert-base-multilingual-cased` — **Apache-2.0** ✅
+- 判定：❌ 不可商用（資料）
+- 建議：英文改用 RAID＋DACTYL＋MAGE 重訓（見第三節）；中文已有專用模型，此變體不需再宣稱中文
+
+#### 2. `omnitrace-zh-detector-int8`
+- 訓練資料：DetectRL-X 中文（MIT）＋NLPCC-2025 Task 1（**無授權**）＋HC3-Chinese（含 NC 子集）
+- 基底模型：`hfl/chinese-roberta-wwm-ext` — **Apache-2.0** ✅
+- 判定：❌ 不可商用（三份語料中兩份不乾淨）
+- 建議：以 DetectRL-X 中文為核心重訓，人類側補可商用中文語料、AI 側以開放權重模型自行生成（第三節「中文」）
+- 重要提醒：README 已記錄「只用 DetectRL-X 會把 67% 真人問答指控為 AI」——人類文本分布太窄。
+  拿掉 NLPCC 與 HC3 後，**必須**補上多元的可商用人類中文文本，否則會重演這個失敗；
+  「助理回覆」語域（現由 HC3 提供，召回 31.4% → 89.8% 的主要來源）也會失去，需自建
+
+#### 3. `aigc-detector-zhv3-int8`
+- 來源：`yuchuantian/AIGC_detector_zhv3`，HF 卡與 GitHub repo 皆為 **Apache-2.0** ✅
+- 訓練資料：上游未揭露 v3 的資料（v1/v2 論文以 HC3 為主；v3 稱針對 DeepSeek-V3、GPT-4 等）
+- 判定：⚠️ 可商用——授權人明確以 Apache-2.0 釋出權重，我們依其授權使用；殘餘風險是上游訓練資料的權利，
+  屬上游責任，但應記錄在案
+- 建議：**保留**。NOTICE 已正確。注意它外部召回僅 27.4%，品質上本來就不是主力
+
+#### 4. `chatgpt-detector-roberta-onnx-int8`
+- 來源：`onnx-community/chatgpt-detector-roberta-ONNX` ← `Hello-SimpleAI/chatgpt-detector-roberta`
+- 授權：**兩個 HF 卡都沒有 license 欄位**，`Hello-SimpleAI/chatgpt-comparison-detection` GitHub repo 也無 LICENSE。
+  catalog 標示的「MIT」查無根據。基底 `roberta-base` 為 MIT，但微調後的權重未授權
+- 訓練資料：完整 HC3（英）
+- 判定：❌ 不可商用（無授權＋HC3）
+- 建議：**取消**。英文能力由重訓後的英文模型取代
+
+### B. 統計引擎（權重 25%）
+
+#### 5. `qwen05b-ppl-int8`
+- 來源：`onnx-community/Qwen2.5-0.5B`（卡上 base_model 指向 `Qwen/Qwen2.5-0.5B`，**Apache-2.0**）✅
+- 未做微調，只當困惑度語言模型。門檻在 `perplexity_calibration.dart` 以 HC3 160 筆量測
+- 判定：✅ 可商用；HC3 只用於量出數字門檻，風險低，但為了乾淨應換資料重量
+- Binoculars 規劃中的 `Qwen2.5-0.5B-Instruct` 亦為 Apache-2.0 ✅
+- 附帶義務：Apache-2.0 需保留授權與 NOTICE——目前 `assets/models/` 沒有 Qwen 的 NOTICE，建議補上
+
+#### 6. `distilgpt2-ppl-int8`
+- 來源：`Xenova/distilgpt2` ← `distilbert/distilgpt2`（**Apache-2.0**，預訓練於 OpenWebText）✅
+- 判定：✅ 可商用。同樣補 NOTICE、以可商用語料重新校準
+
+### C. 風格引擎（權重 20%）——兩個內建檔案
+
+#### 7. `detectrl_zh_char_svm.json`
+- 檔案內 `source` 欄位：DetectRL-X（MIT）＋NLPCC 2025 Task 1＋**HC3-Chinese**
+  （注意：`DETECTRL_ZH_SVM_NOTICE.txt` 漏列了 HC3-Chinese，與檔案內容不一致）
+- 內容是 50,000 個字元 2–5-gram、IDF 與線性係數。不含整句原文，但 n-gram 本身取自語料
+- 判定：❌ 不可商用（NLPCC 無授權、HC3-Chinese 含 NC）
+- 建議：重訓。管線 `export_detectrl_zh_char_svm.py` 與語料無關，只需換輸入；同 #2 的人類文本多樣性要求
+
+#### 8. `pan25_tfidf_svm.json`
+- 來源：PAN 2025 官方基線 `pan25_genai_baselines/tfidf_model.pkl`，`export_pan25_tfidf.py` 直接轉成 JSON
+- 程式碼授權：`pyproject.toml` 為 **Apache-2.0**（pan-code repo 整體為 MIT）
+- 權重的訓練資料：Zenodo 10.5281/zenodo.14962653，授權「**Copyrighted Material, No Redistribution**；
+  may be used only for research purposes」
+- 內容：1,000 個英文詞 1–4-gram＋係數，原文重現風險極低，但仍屬研究限定資料的衍生物
+- 判定：❌ 不建議商用（Apache-2.0 只涵蓋程式碼，不能替資料授權背書）
+- 建議：用 RAID 或 DACTYL 自行訓練同規格 TF-IDF/SVM 取代。這是全部處置中**成本最低**的一項
+
+### D. 對抗引擎（權重 15%）
+
+#### 9. `omnitrace-adversarial-distil-int8`
+- 訓練資料：HC3（英）＋以 `humarin/chatgpt_paraphraser_on_T5_base` 改寫的 HC3 ChatGPT 答案
+- 改寫器授權：OpenRAIL（允許商用，附使用限制）；只用於產生訓練資料、不隨 App 散布，可接受
+- 基底：distilbert-multilingual（Apache-2.0）✅
+- 判定：❌ 不可商用（HC3）
+- 建議：改用 **RAID**——它本身就含 11 種對抗攻擊（同義詞替換、同形字、零寬字元、改寫、拼字錯誤等），
+  與 D 引擎任務直接吻合；再加 DACTYL 的 CPT 對抗樣本。仍可沿用 T5 改寫器擴增
+
+#### 10. 中文改寫偵測（開發中，未上 catalog）
+- `prepare_zh_adversarial.py` 目前吃 HC3-Chinese＋NLPCC＋（可選）LLM 人類化語料
+- 建議：換成 DetectRL-X 中文的各改寫策略檔（`binary_paraphrase*`、`backtranslation`、`polish` 等，
+  MIT），加上規則式洗滌 `zh_laundering.py` 與自行生成的人類化語料。DetectRL-X 正好就是為「改寫規避」設計的
+
+### 另需注意
+
+- **HF repo `hauchieh/truthlens-models` 卡片標示 Apache-2.0**：其中由 HC3／NLPCC 訓練的權重不能自行宣告為
+  Apache-2.0。重訓前建議改卡片說明或下架這些檔案。
+- **AI 生成側的服務條款**：OpenAI／Google／Anthropic 的條款一般讓使用者擁有輸出，限制在「開發與其競爭的模型」；
+  偵測分類器通常不被視為競爭模型，風險低。但最乾淨的作法是 AI 側優先用**開放權重模型在本機生成**
+  （Qwen2.5／Qwen3：Apache-2.0；DeepSeek-V3-0324：MIT），商用 API 生成的樣本作為補充並保留生成紀錄。
+- **資料集授權 ≠ 底層文本授權**：RAID、DACTYL、MAGE、DetectRL-X 的人類文本多半取自新聞、Reddit、評論等，
+  資料集作者的 MIT／Apache 授權只能涵蓋其本身擁有的權利。訓練模型（不散布原文）是業界普遍做法，風險低，
+  但內建檔案（SVM 的 n-gram 詞表）應避免包含長片段原文——目前 n-gram 上限 4–5 字，可接受。
+
+## 三、可商用替代資料集
+
+### 英文（優先序）
+
+| 資料集 | 授權 | 規模 | 生成器（年份） | 語言 | 適用 |
+|---|---|---|---|---|---|
+| [RAID](https://github.com/liamdugan/raid)（[HF](https://huggingface.co/datasets/liamdugan/raid)） | **MIT**（repo 與 HF 卡皆是） | 1,000 萬＋篇（含攻擊）；11 領域 | ChatGPT、GPT-4、GPT-3、GPT-2 XL、Llama 2 70B、Cohere、MPT-30B、Mistral 7B（2023） | 英（另含捷克、德文新聞） | A 英文、**D 對抗（含 11 種攻擊）**、C 英文 SVM |
+| [DACTYL](https://huggingface.co/datasets/ShantanuT01/DACTYL) | **MIT** | 約 64 萬（人類 49 萬／AI 14.5 萬）＋1.6 萬對抗 | GPT-4o／4o-mini、**Claude 3.5 Haiku／Sonnet**、Gemini 1.5、Llama 3.2／3.3、Mistral、DeepSeek-V3（2024–2025） | 英 | A 英文主力（現代生成器、**含 Claude**）、學生作文與摘要語域 |
+| [MAGE](https://huggingface.co/datasets/yaful/MAGE) | **Apache-2.0** | 約 44.7 萬 | 27 個 LLM（OpenAI、LLaMA、GLM、FLAN-T5…，2023） | 英 | A 英文、生成器多樣性 |
+| [Beemo](https://huggingface.co/datasets/toloka/beemo) | **MIT** | 約 6.5k（含專家編輯） | 10 個開源指令模型；GPT-4o／Llama-3.1 編輯（2024） | 英 | 「人機混寫／編輯後 AI」的困難樣本與評測 |
+| [AI Text Detection Pile](https://huggingface.co/datasets/artem9k/ai-text-detection-pile) | **MIT** | 約 140 萬 | GPT-2、GPT-3、ChatGPT（2019–2023） | 英 | 補量；生成器偏舊，只作輔助 |
+| [human_ai_generated_text](https://huggingface.co/datasets/dmitva/human_ai_generated_text) | CC-BY-4.0 | 100 萬＋ | 未詳細記載 | 英 | 僅備用（來源文件不足） |
+
+### 中文與多語
+
+| 資料集 | 授權 | 規模 | 生成器（年份） | 語言 | 備註 |
+|---|---|---|---|---|---|
+| [DetectRL-X](https://huggingface.co/datasets/WUJUNCHAO/DetectRL-X) | **MIT** | 每策略檔 12.48 萬（8 語 × 4 LLM × 6 領域；中文約 1.56 萬／檔），二元＋三元、11 種以上改寫策略 | DeepSeek-V3、Gemini-2.5-Flash、GPT-4o、Qwen-Max（2025） | 中、英、阿、法、德、葡、俄、西 | **中文唯一確認可商用的現代偵測語料**；人類文本領域窄（新聞、小說、SEO、Wiki 等），需搭配下列人類語料 |
+| [WildChat-4.8M](https://huggingface.co/datasets/allenai/WildChat-4.8M)／[1M](https://huggingface.co/datasets/allenai/WildChat-1M) | **ODC-By** | 數百萬對話（含大量中文） | GPT-3.5／GPT-4／GPT-4o（2023–2025） | 多語含中 | **助理回覆語域的 AI 側**（取代 HC3 的作用）；使用者提問多為短句，不宜當人類側 |
+| [Chinese FineWeb-Edu v2](https://huggingface.co/datasets/opencsg/chinese-fineweb-edu-v2) | Apache-2.0 | 億級 | — | 中 | 人類側（網頁教育文本）；需過濾 2023 後可能混入的 AI 文 |
+| [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2)（`cmn_Hani`） | ODC-By | 極大 | — | 多語含中 | 人類側；同上需時間過濾 |
+| [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia)（zh） | CC-BY-SA／GFDL | 百萬級條目 | — | 中 | 人類側說明文；注意 ShareAlike 是否延及模型屬法律灰區 |
+
+**查過但不可用**：C-ReD（2026，中文 9 個 LLM、5 領域，品質最符合需求，但 [GitHub](https://github.com/HeraldofLight/C-ReD) 無授權——可**寫信向作者申請商用授權**）、
+M4／M4GT-Bench／SemEval-2024 Task 8（官方 repo 無 LICENSE，第三方鏡像標 Apache-2.0 但不具效力）、
+OpenTuringBench（CC-BY-NC-4.0）、QiYuan-tech/LLM-Detector（無授權且需申請存取）、COLING 2025 MGT（無授權）、
+NLPCC-2025（無授權）、PAN25（僅限研究）。
+
+**中文的現實**：沒有任何一份可商用語料同時涵蓋「多元人類文本＋助理回覆語域＋學術長文」。建議組合：
+
+1. **AI 側**：DetectRL-X 中文（2025 生成器、改寫策略）＋WildChat 中文助理回覆＋以 Qwen2.5／Qwen3（Apache-2.0）、
+   DeepSeek-V3-0324（MIT）在本機生成的作文、問答、研究計畫書（沿用 `binoculars/generate_ai_corpus.py`
+   的 `zh-proposal` 等語域；商用 API 的 Claude／Gemini 樣本作補充）
+2. **人類側**：DetectRL-X 人類文本＋Chinese FineWeb-Edu／FineWeb-2（只取 2022 年以前快照）＋中文維基
+3. **助理語域的人類側**是最大缺口：可考慮自行委託撰寫，或以使用者明示同意的方式蒐集（須另訂隱私條款，
+   且與「文件不上傳」原則衝突，不建議）。短期內接受此語域誤報監控較弱，並在報告中說明
+
+## 四、處置建議與能力缺口
+
+### 若只「取消」不可商用模型、不重訓
+
+| 引擎 | 失去的模型 | 剩下 | 缺口 |
+|---|---|---|---|
+| A Transformer（40%） | mbert、zh-detector、chatgpt-roberta | 只剩 `aigc-detector-zhv3`（中文） | **英文完全沒有 Transformer**；中文退回外部召回 27.4%、助理語域 31.4% 的模型 |
+| B 統計（25%） | — | Qwen0.5B、DistilGPT2 | 無（門檻需換資料重量） |
+| C 風格（20%） | 中文字元 SVM、PAN25 英文 SVM | 只剩啟發式（過渡詞、句式、MATTR） | **中英文都失去詞彙指紋通道** |
+| D 對抗（15%） | 英文改寫偵測 | 無模型，只有規則式 `evasion_scanner`（同形字、零寬字元） | **改寫／人類化規避偵測全語言失效**；中文改寫模型也無法以現行配方上線 |
+
+結論：直接取消會讓英文只剩統計引擎＋啟發式，中文只剩上游 zhv3。這不是可接受的上架狀態，因此建議**重訓而非取消**，
+唯一真正取消的是 `chatgpt-detector-roberta`（功能與重訓後的英文模型重疊）。
+
+### 建議執行順序
+
+1. **立即（零訓練成本）**：從 catalog 移除 `chatgpt-detector-roberta-onnx-int8`；更正各條目 `license` 欄位；
+   補 Qwen／DistilGPT2／xlm-roberta 等 NOTICE；修正 `DETECTRL_ZH_SVM_NOTICE.txt` 漏列 HC3-Chinese
+2. **PAN25 SVM → RAID／DACTYL 重訓**（`export_pan25_tfidf.py` 改為自訓，數分鐘）
+3. **英文 Transformer＋英文對抗**：RAID＋DACTYL＋MAGE，基底可升級為 plan 指定的 `FacebookAI/xlm-roberta-base`（**MIT** ✅）
+4. **中文 Transformer、中文字元 SVM、中文改寫偵測**：依第三節組合重建語料後重訓；驗收沿用 `benchmark_contract.json`
+   （1% 誤報上界），外部測試集可繼續用 SemEval／NLPCC／HC3——**僅作評測、不訓練、不散布**通常屬合理使用範圍，
+   但上架前請律師確認評測用途是否亦受 NLPCC／PAN25 條款限制
+5. **校準表**：Qwen／DistilGPT2 困惑度門檻與 MATTR 門檻，改用 DACTYL（英）與 DetectRL-X（中）重新量測
+6. **（可選）**寫信向 C-ReD 作者申請商用授權；若取得，它是中文最理想的補充
+
+### 每個模型的最終處置
+
+| 模型 | 處置 |
+|---|---|
+| `omnitrace-mbert-multilingual-int8` | 改用 RAID＋DACTYL＋MAGE 重訓（建議同時換 xlm-roberta-base），僅宣稱英文 |
+| `omnitrace-zh-detector-int8` | 改用 DetectRL-X＋WildChat 中文＋自生成＋可商用人類中文重訓 |
+| `aigc-detector-zhv3-int8` | 保留 |
+| `chatgpt-detector-roberta-onnx-int8` | 取消 |
+| `qwen05b-ppl-int8` | 保留，重新校準 |
+| `distilgpt2-ppl-int8` | 保留，重新校準 |
+| `omnitrace-adversarial-distil-int8` | 改用 RAID（含攻擊）＋DACTYL 對抗樣本重訓 |
+| `detectrl_zh_char_svm.json` | 只用可商用語料重訓 |
+| `pan25_tfidf_svm.json` | 改用 RAID／DACTYL 自訓取代 |
+| 中文改寫偵測（開發中） | 改用 DetectRL-X 改寫策略檔＋規則洗滌＋自生成人類化語料 |
+
+## 五、查證來源
+
+- HC3 授權表：<https://github.com/Hello-SimpleAI/chatgpt-comparison-detection>（README「Dataset Copyright」）；HF 卡 <https://huggingface.co/datasets/Hello-SimpleAI/HC3>（cc-by-sa-4.0）
+- chatgpt-detector-roberta：<https://huggingface.co/Hello-SimpleAI/chatgpt-detector-roberta>、<https://huggingface.co/onnx-community/chatgpt-detector-roberta-ONNX>（皆無 license 欄位）
+- AIGC_detector_zhv3：<https://huggingface.co/yuchuantian/AIGC_detector_zhv3>、<https://github.com/YuchuanTian/AIGC_text_detector>（Apache-2.0）
+- hfl/chinese-roberta-wwm-ext：<https://huggingface.co/hfl/chinese-roberta-wwm-ext>（Apache-2.0）
+- distilbert-base-multilingual-cased：<https://huggingface.co/distilbert/distilbert-base-multilingual-cased>（Apache-2.0）
+- Qwen2.5-0.5B：<https://huggingface.co/Qwen/Qwen2.5-0.5B>（Apache-2.0）；ONNX 版 <https://huggingface.co/onnx-community/Qwen2.5-0.5B>
+- distilgpt2：<https://huggingface.co/distilbert/distilgpt2>（Apache-2.0）
+- xlm-roberta-base：<https://huggingface.co/FacebookAI/xlm-roberta-base>（MIT）
+- T5 改寫器：<https://huggingface.co/humarin/chatgpt_paraphraser_on_T5_base>（OpenRAIL）
+- DetectRL-X：<https://huggingface.co/datasets/WUJUNCHAO/DetectRL-X>（MIT）
+- NLPCC-2025 Task 1：<https://github.com/NLP2CT/NLPCC-2025-Task1>（無 LICENSE）
+- PAN25 資料：<https://zenodo.org/records/14962653>（Copyrighted, No Redistribution, research only）；基線 <https://github.com/pan-webis-de/pan-code/tree/master/clef25/generative-authorship-verification/pan25_genai_baselines>（Apache-2.0）
+- RAID：<https://github.com/liamdugan/raid>（MIT）
+- DACTYL：<https://huggingface.co/datasets/ShantanuT01/DACTYL>（MIT）、論文 <https://arxiv.org/abs/2508.00619>
+- MAGE：<https://huggingface.co/datasets/yaful/MAGE>（Apache-2.0）
+- Beemo：<https://huggingface.co/datasets/toloka/beemo>（MIT）
+- WildChat：<https://huggingface.co/datasets/allenai/WildChat-4.8M>（ODC-By）
+- C-ReD：<https://arxiv.org/abs/2604.11796>、<https://github.com/HeraldofLight/C-ReD>（無授權）
+- M4GT-Bench：<https://github.com/mbzuai-nlp/M4GT-Bench>（無 LICENSE）；OpenTuringBench <https://huggingface.co/datasets/MLNTeam-Unical/OpenTuringBench>（CC-BY-NC-4.0）
+
+## 六、執行紀錄（2026-12-05）
+
+依第四節順序實際執行。所有門檻只在 dev／校準切分上選定，test 與外部集只用於報告；驗收沿用 `benchmark_contract.json`（偽陽性 Wilson 95% 上界 ≤ 1%、召回 ≥ 50%）。
+
+### 已完成並已改進 App（未 commit）
+
+| 項目 | 變更 | 結果 |
+|---|---|---|
+| `chatgpt-detector-roberta-onnx-int8` | 從 catalog 移除；`retiredVariantIds` 讓 App 濾掉並刪除已安裝檔案（`model_catalog.dart`、`model_manager.dart`）；說明頁連結改指 zhv3 | 已取消 |
+| catalog `license` 欄位 | mbert、zh-detector、adversarial 標「不可商業發行，待重訓」；zhv3、Qwen、DistilGPT2 寫明 Apache-2.0 | 已更正 |
+| NOTICE | 新增 `QWEN2_5_NOTICE.txt`、`DISTILGPT2_NOTICE.txt`、`APACHE-2.0.txt`；`PAN25_NOTICE.txt` 改寫為新來源 | 已補 |
+| 英文詞彙 SVM（`pan25_tfidf_svm.json`） | 以 `train_en_lexical_svm.py` 用 DACTYL＋MAGE（逐語料平衡標籤）重訓，格式與 Dart scorer 相容 | DACTYL AUC 0.881→**0.922**、MAGE AUC 0.537→**0.849**；MAGE 召回 20%→67.7%（誤報持平約 15%）。**已替換內建檔** |
+| MATTR 門檻（`lexical_calibration.dart`） | 用 `tool/measure_lexical_calibration_test.dart` 以 App 斷詞量測 | 現代語料上 AI 的詞彙多樣性**高於**真人（AUC 英 0.379、中 0.267），信號反向 → 低於 0.65 自動停用，ESL 判斷改看是否有校準紀錄 |
+| 困惑度門檻（`perplexity_calibration.dart`） | `calibrate_multilingual_ppl.py --data`，192 token、正式 INT8 ONNX | Qwen 中 aiCut 11.26（AUC 0.713）、Qwen 英 12.03（0.793）、DistilGPT2 英 24.95（0.679；舊值 60 恰在真人中位數，等於一半真人被標 AI）；DistilGPT2 中 AUC 0.486 維持不用 |
+
+### 已訓練、已暫存，**尚未發布**（需你決定）
+
+暫存於 `training/release_staging/v0.5-models-commercial/`（已加入 `.gitignore`）。
+
+| 模型 | 資料 | 門檻（dev 0.5% 誤報） | 測試結果 | 舊模型同條件 |
+|---|---|---|---|---|
+| 英文偵測 `en_detector_commercial_int8.onnx`（distilbert-multilingual，sha256 `e872b654…5e91a66`，135,746,769 B） | DACTYL＋MAGE | 0.984 | 同分布 test：誤報 0.3%（上界 0.51%）、召回 50.1% ✅；**RAID 外部（未參與訓練）**：無攻擊 誤報 0.42%（上界 0.65%）、召回 32.6%；受攻擊 誤報 0.53%（上界 0.76%）、召回 26.4% | 舊 HC3 mbert 在 ≤1% 誤報下召回 **0%** |
+| 英文對抗 `en_adversarial_commercial_int8.onnx`（sha256 `3ac9324c…d60a`，135,746,769 B） | RAID 11 種攻擊（逐攻擊×標籤平衡）＋DACTYL CPT | 0.993 | RAID test：誤報 0.6%（上界 0.88%）、召回 52.5% ✅ 通過合約 | 舊 HC3 對抗模型召回 **0%** |
+
+兩者 tokenizer 相同（`*_tokenizer.json`，sha256 `3c4ee679…`，2,919,627 B）。
+
+### 中文：已訓練，**未通過合約，不發布**
+
+| 模型 | 資料 | 門檻 | DetectRL-X test | NLPCC test（外部，僅評測） | HC3-Chinese test（外部，僅評測） |
+|---|---|---|---|---|---|
+| 字元 SVM v1 `zh_char_svm_commercial.json` | DetectRL-X＋WildChat 中文助理回覆＋Wikipedia＋FineWeb-2（2022-11 前） | 真人 99.5 百分位 | 誤報 0.68%、召回 97.7% | **誤報 22%** | **誤報 26.5%** |
+| Transformer `zh_detector_commercial`（hfl/chinese-roberta-wwm-ext，INT8 103 MB） | 同上＋CSL 摘要 8,000＋FineWeb 30,000（`data/zh_commercial2`） | 0.777（dev 0.5%） | 誤報 0.45%（上界 0.62%）、召回 83.8% ✅ | 誤報 3.3%（上界 3.7%）、召回 65.1% ❌ | **誤報 12.8%**（上界 13.9%）、召回 91.7% ❌ |
+| 字元 SVM v2 `zh_char_svm_commercial2.json`（2.3 MB） | 同 `zh_commercial2` | 真人 99.5 百分位 | 誤報 0.85%、召回 97.3% | 誤報 8.4%、召回 88.7% ❌ | **誤報 11.3%**、召回 85.7% ❌ |
+
+**判讀**：同分布表現很好，但外部集的「真人問答／論壇」文本被大量誤判——正是第三節預言的缺口：
+可商用語料裡沒有**人類寫的**問答與助理語域文本，而 AI 側的 WildChat 全是這種語域，模型因此學到「問答體＝AI」。
+加入學術摘要（CSL）與更多網頁文把 NLPCC 誤報從 22% 壓到 3.3%，但 HC3 的問答體仍有 12.8%。
+作為對照，現役（不可商用）zhv3 在 HC3 誤報 0.15%、召回 31%。**中文在補到人類問答語料之前無法用可商用資料達標**，
+因此 App 內的中文模型本次**沒有更動**（字元 SVM 的 NOTICE 已補列 HC3-Chinese 並標示「不可商業發行」）。
+
+## 七、剩餘步驟（需要你本人執行或決定）
+
+以下依建議順序排列。標 🔒 的是我不能代做（對外發布、法律、寄信、帳號）；其餘我可以在你同意後接手。
+
+### 1. 發布英文新模型（🔒 需你同意對外上傳）
+
+模型檔不進 git，App 從 GitHub Releases 下載。步驟：
+
+```bash
+cd training/release_staging/v0.5-models-commercial
+shasum -a 256 *.onnx *.json          # 與第六節表格核對
+gh release create v0.5-models-commercial --repo hauchiehlin-ops/TruthLens \
+  --title "v0.5 可商用重訓模型" \
+  --notes "英文偵測與對抗模型改用 DACTYL(MIT)+MAGE(Apache-2.0)+RAID(MIT) 重訓；不含 HC3/PAN25/NLPCC。" \
+  en_detector_commercial_int8.onnx en_detector_commercial_tokenizer.json \
+  en_adversarial_commercial_int8.onnx en_adversarial_commercial_tokenizer.json
+```
+
+上傳後要改的程式（你說「發布」我就一併做）：
+
+1. `assets/model_catalog.json` 新增兩個 variant：
+   - 下載網址：`https://github.com/hauchiehlin-ops/TruthLens/releases/download/v0.5-models-commercial/<檔名>`
+   - sha256 與大小照第六節
+   - `tokenizer`: `bert-wordpiece`、`languages: ["en"]`
+   - `ai_evidence_threshold`：偵測 0.984、對抗 0.993
+   - `license`：寫明資料來源與授權
+2. `lib/core/detection/model_catalog.dart` 的 `retiredVariantIds` 加入 `omnitrace-mbert-multilingual-int8`、`omnitrace-adversarial-distil-int8`。
+   已安裝的舊檔會在下次啟動時刪除，並自動切到新模型。
+3. 說明頁與 `model_display_names` 的名稱，以及 `test/model_options_localization_test.dart` 的預期 id。
+4. **App 讀的是 GitHub main 上的遠端 catalog**，所以 catalog 改完必須 push 到 main 才會生效。
+   commit 後用 `./scripts/commit_and_bump.sh "改善：英文模型改用可商用資料重訓"`。
+5. **Hugging Face `hauchieh/truthlens-models` 的模型卡**目前把 HC3 衍生的權重標為 Apache-2.0，這不正確。
+   請到 HF 網頁把舊檔標為「研究用途、不可商用」，或直接刪除；新檔上傳時再標正確來源。
+
+### 2. 中文模型
+
+請見上面的中文結果。**沒通過合約的中文模型不要發布。**
+App 目前的中文仍是舊模型（zh-detector、字元 SVM），它們不可商用，所以上架前必須在兩條路中擇一：
+
+- **A（較快）**：中文 Transformer 只保留 `aigc-detector-zhv3`（Apache-2.0）。
+  - 舊的 `omnitrace-zh-detector-int8` 加入 `retiredVariantIds`。
+  - 內建字元 SVM 換成可商用版，即使外部誤報較高，也要把它在 `orchestrator` 的權重降低，或只在 DetectRL-X 類文體上採信。
+  - 中文改寫偵測先不上線，由規則式 `evasion_scanner` 頂替。
+- **B（品質較好，需 1–3 週）**：補齊中文人類語料的缺口後重訓。缺的是助理回覆語域和問答體的**人類**文本。做法如下：
+  1. **自行生成 AI 側**：用 Qwen2.5／Qwen3（Apache-2.0）或 DeepSeek-V3（MIT）在本機以 `binoculars/generate_ai_corpus.py` 生成問答、作文、研究計畫書，每語域 2,000 篇以上。
+     - 商用 API（Claude／GPT／Gemini）的輸出能否用來訓練偵測器，要看各家條款（見第 3 步），先只用開放權重模型。
+  2. **補人類側**：
+     - 學術：CSL 摘要已用。
+     - 問答／論壇：可找授權明確的 CC-BY 中文問答，例如 Wikipedia 討論頁或 Zhihu 的開放子集。逐一確認授權後再加入 `prepare_zh_commercial.py` 的 loader。
+     - 實在找不到時，**付費委託**撰寫 500–1,000 篇問答體人類文本。這是最乾淨的來源。
+  3. 重跑：
+     ```bash
+     cd training
+     .venv/bin/python prepare_zh_commercial.py --csl 8000 --fineweb 30000 --out-dir data/zh_commercial3
+     .venv/bin/python train_zh_detector.py --data-dir data/zh_commercial3 --out-dir artifacts/zh_detector_commercial3
+     ```
+     驗收看 NLPCC／HC3 外部集的誤報上界 ≤ 1%。這兩個集只能用於評測，不能放進訓練。
+  4. **中文改寫偵測**：DetectRL-X 的 `polishing`、`decoder_paraphrasing`、`backtranslation` 三個策略檔已下載到 `training/data/commercial/detectrl_x/`。
+     把 `prepare_zh_adversarial.py` 的 HC3／NLPCC 來源換成這三個檔與 `zh_laundering.py` 規則洗滌，人類側同上。
+
+### 3. 法律確認（🔒 建議請律師，約 1–2 小時諮詢）
+
+請帶這份文件去，逐條問：
+
+| 問題 | 為何要問 |
+|---|---|
+| WildChat（ODC-By）裡的 GPT 回覆用於訓練**偵測器**，是否違反 OpenAI 條款「不得用輸出開發競爭模型」 | 偵測器不是生成模型，一般認為不構成競爭，但需確認 |
+| DACTYL／MAGE／RAID 內含 Claude、GPT、Gemini 輸出，同上 | 同上 |
+| CSL 原始 repo 沒有授權聲明，只有 NeuCLIR 的鏡像標 Apache-2.0；這樣是否足夠 | 中風險；不行就用 `--csl 0` 重訓 |
+| Wikipedia CC-BY-SA 的 ShareAlike 是否延及模型權重 | 業界普遍認為不延及，但屬灰區 |
+| NLPCC／HC3／PAN25 **只用於評測報告**（不訓練、不散布）是否可行 | 合理使用通常成立，但 NLPCC 無授權 |
+| 上游 `AIGC_detector_zhv3` 未揭露訓練資料，以其 Apache-2.0 釋出為依據使用，責任如何分攤 | 保留此模型的前提 |
+
+### 4. 申請 C-ReD 商用授權（🔒 寄信）
+
+C-ReD 是目前最符合中文需求的資料集，但沒有授權聲明。可寫信給論文作者（arXiv 2604.11796 首頁有通訊作者信箱），範例：
+
+> 您好，我們正在開發一款在裝置端執行的 AI 文本偵測 App（付費上架 App Store），希望使用 C-ReD 訓練中文偵測模型。資料本身不會散布，只散布訓練後的模型權重。請問是否同意商業使用？若需要，我們可以在 App 內與文件中註明出處。
+
+取得書面同意後，在 `prepare_zh_commercial.py` 加入 loader，並在 NOTICE 記錄授權信的日期。
+
+### 5. 在實機上確認（我可以代做，需要模擬器）
+
+- 困惑度門檻是在 Python ONNX Runtime 上以 192 token 量測的。請在 iOS 實機或模擬器分析幾篇已知的人類／AI 文章，確認報告中的困惑度數值與量測尺度一致（英文 DistilGPT2 真人中位數約 60、AI 約 44）。
+- 新英文模型發布後，在 App 的模型管理頁下載，確認 sha256 驗證通過、舊 mbert 被自動刪除。
+
+### 6. 發布前的最後檢查
+
+- `flutter test`：2026-12-05 本次修改後全數通過（780 項，3 項略過）；`flutter analyze` 無 error。
+- `assets/models/` 內每個內建檔都要有對應的 NOTICE。設定頁的「開放原始碼授權」要能顯示它們。
+- App Store 審查備註寫明：模型在裝置端執行，訓練資料來源與授權見 App 內「授權」頁。

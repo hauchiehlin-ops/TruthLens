@@ -756,7 +756,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySealNoticeText =>
-      'OmniTrace Zero-Cloud Privacy Audit Seal: Processed 100% on-device without cloud upload or database persistence.';
+      'On-device analysis notice: every AI judgment in this report was computed on your device; the document was not uploaded to any server.';
 
   @override
   String get reportModelCalibrationTitle => 'Model Benchmark Auto-Calibration';
@@ -2533,21 +2533,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get privacyWebOverview1 =>
-      'OmniTrace runs entirely as a web app in your browser tab. There is nothing to install; document text and analysis never leave your device, and downloaded detection models are cached in your browser\'s own sandboxed storage (OPFS), not on any server.';
-
-  @override
-  String get privacyWebOverview2 =>
-      'The page only reads a file, image, or clipboard content when you actively choose to import, scan, or paste it; it never reads other tabs, other sites\' data, or files you have not selected.';
-
-  @override
-  String get privacySectionOverviewWeb => 'Overview';
-
-  @override
-  String get privacyRemoveWeb =>
-      'clearing this site\'s data in your browser settings (or simply closing the tab, since nothing is stored on any server)';
-
-  @override
   String get privacyIosOverview1 =>
       'OmniTrace does not collect any data linked to your identity, and does not use any data for tracking, so it does not require App Tracking Transparency (ATT) permission.';
 
@@ -2589,7 +2574,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDataHandling3 =>
-      'Analysis results and history are stored only in your browser\'s local storage on your device. History includes the analyzed text, scores, time, and the source file name when you imported a file; clearing History in the app, or clearing this site\'s data in your browser, removes this local copy — OmniTrace keeps no copy anywhere.';
+      'Analysis results and history are stored only in this app\'s private folder on your device; a record contains the analyzed text, scores, time, and the source file name when a document was imported. Clearing history in the app or deleting the app removes this data. OmniTrace keeps no copy.';
 
   @override
   String get privacyNetworkIntro =>
@@ -2597,7 +2582,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNetwork1 =>
-      '1. Model catalog & download: connects to GitHub Releases / Hugging Face to download the detection model you chose — this only downloads the model and never uploads any user data.';
+      '1. Model catalog and downloads: connects to GitHub Releases / Hugging Face to download the detection models you choose. It only downloads and never uploads user data. Because downloaded models can always be fetched again, they are excluded from iCloud and device backups.';
 
   @override
   String get privacyNetwork2 =>
@@ -2609,7 +2594,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNetwork4 =>
-      '4. Web OCR fallback: on the Web version only, OCR first uses a local OCR server if configured. If you choose to enter a Gemini API key, selected images and rendered pages from PDFs that require OCR are sent directly from your browser to Google\'s Gemini API; the key is stored only in that browser\'s local storage.';
+      '4. Text recognition (OCR): uses the operating system\'s built-in engine (Apple Vision on iOS / iPadOS / macOS, Google ML Kit on Android, Windows.Media.Ocr on Windows). Images and the recognized text are processed on your device and are never uploaded. On Android, ML Kit may send usage statistics that contain no image or text content, under Google\'s terms.';
 
   @override
   String get privacyRightsIntro =>
@@ -2630,6 +2615,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyDisclaimer =>
       'This page is a privacy explanation OmniTrace wrote to reflect its actual functional behavior, not a lawyer-reviewed formal legal document; for a formal compliance review under the laws of your region, please consult independent legal counsel.';
+
+  @override
+  String get privacyPurchaseApple =>
+      'Purchases and trial: on iPhone, iPad and Mac, the 7-day trial and the one-time Pro purchase are handled by the App Store. Apple manages your payment details; OmniTrace never receives your name, Apple Account or payment data, and only checks the purchase status on your device.';
 
   @override
   String get privacySectionOverviewIos =>
@@ -3985,4 +3974,92 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsFastScreeningSubtitle =>
       'For documents with many sentences, sample each paragraph first and run every sentence only in suspicious paragraphs and their neighbors. Much faster; the report states how many sentences were analyzed. Turn off to analyze every sentence.';
+
+  @override
+  String get settingsPrivacyPolicyWebLink => 'Privacy Policy (website)';
+
+  @override
+  String get settingsSupportLink => 'Support';
+
+  @override
+  String get proTitle => 'OmniTrace Pro';
+
+  @override
+  String get proSubtitle =>
+      'Buy once and keep every feature. No subscription, no account.';
+
+  @override
+  String proStatusTrial(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Free trial: $days days left',
+      one: 'Free trial: 1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get proStatusExpired => 'Your free trial has ended';
+
+  @override
+  String get proStatusPurchased => 'Pro unlocked. Thank you for your support!';
+
+  @override
+  String proLockedExplain(int days) {
+    return 'The $days-day free trial includes every feature. After it ends, OmniTrace requires Pro to use. Your history stays safely on this device and is available again as soon as you buy or restore Pro.';
+  }
+
+  @override
+  String get proFeatureAnalysis =>
+      'Unlimited on-device analysis of text, images and documents';
+
+  @override
+  String get proFeatureReports =>
+      'Explainable sentence-level reports and PDF export';
+
+  @override
+  String get proFeaturePrivacy =>
+      'Everything stays on your device — documents are never uploaded';
+
+  @override
+  String proBuyButton(String price) {
+    return 'Buy Pro · $price';
+  }
+
+  @override
+  String get proBuyButtonNoPrice => 'Buy Pro';
+
+  @override
+  String get proRestoreButton => 'Restore Purchases';
+
+  @override
+  String get proStoreUnavailable =>
+      'The App Store is unavailable right now. Check your connection and try again.';
+
+  @override
+  String get proPurchaseSuccess => 'Pro unlocked. Thank you for your support!';
+
+  @override
+  String get proPurchasePending =>
+      'Your purchase is awaiting approval. Pro will unlock automatically once it is approved.';
+
+  @override
+  String get proPurchaseFailed =>
+      'The purchase could not be completed. Please try again.';
+
+  @override
+  String get proRestoreSuccess => 'Purchase restored. Pro is unlocked.';
+
+  @override
+  String get proRestoreNone =>
+      'No previous Pro purchase was found for this Apple ID.';
+
+  @override
+  String get proRestoreFailed =>
+      'Could not restore purchases. Check your connection and Apple ID, then try again.';
+
+  @override
+  String get proOneTimeNote =>
+      'One-time payment charged to your Apple ID. Not a subscription.';
 }

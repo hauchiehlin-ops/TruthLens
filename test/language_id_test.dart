@@ -213,7 +213,8 @@ void main() {
     test('英文有可用門檻', () {
       final cal = PerplexityCalibration.of('en');
       expect(cal, isNotNull);
-      expect(cal!.aiCut, 60);
+      // 2026-12-05 以可商用語料（DACTYL）、App 的 192 token 尺度重新校準
+      expect(cal!.aiCut, 24.95);
       // humanCut 已停用：高困惑度不再作為人類證據
       expect(cal.humanCut, isNull);
     });

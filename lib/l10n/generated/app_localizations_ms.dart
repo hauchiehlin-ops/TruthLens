@@ -762,7 +762,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacySealNoticeText =>
-      'Pek Privasi 100% Luar Talian OmniTrace: Diproses pada peranti tanpa storan awan.';
+      'Notis analisis pada peranti: semua penilaian AI dalam laporan ini dikira pada peranti anda; dokumen tidak dimuat naik ke mana-mana pelayan.';
 
   @override
   String get reportModelCalibrationTitle =>
@@ -2551,21 +2551,6 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get privacyWebOverview1 =>
-      'OmniTrace beroperasi sepenuhnya sebagai aplikasi web dalam tab pelayar anda. Tiada apa yang perlu dipasang; teks dokumen dan hasil analisis tidak pernah meninggalkan peranti anda, dan model pengesanan yang dimuat turun disimpan cache hanya dalam storan kotak pasir pelayar anda sendiri (OPFS), bukan pada mana-mana pelayan.';
-
-  @override
-  String get privacyWebOverview2 =>
-      'Halaman hanya membaca fail, imej atau kandungan papan keratan apabila anda secara aktif memilih untuk mengimport, mengimbas atau menampalnya; ia tidak pernah membaca tab lain, data tapak lain, atau fail yang tidak anda pilih.';
-
-  @override
-  String get privacySectionOverviewWeb => 'Gambaran keseluruhan';
-
-  @override
-  String get privacyRemoveWeb =>
-      'memadamkan data tapak ini dalam tetapan pelayar anda (atau hanya menutup tab, kerana tiada apa-apa disimpan pada mana-mana pelayan)';
-
-  @override
   String get privacyIosOverview1 =>
       'OmniTrace tidak mengumpul sebarang data yang dikaitkan dengan identiti anda, dan tidak menggunakan sebarang data untuk penjejakan, jadi ia tidak memerlukan kebenaran Ketelusan Penjejakan Apl (ATT).';
 
@@ -2607,7 +2592,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyDataHandling3 =>
-      'Hasil analisis dan sejarah hanya disimpan dalam pangkalan data tempatan pada peranti anda; menyahpasang apl atau mengosongkan sejarah membuangnya sepenuhnya — OmniTrace tidak menyimpan sebarang salinan di mana-mana.';
+      'Keputusan analisis dan sejarah disimpan hanya dalam folder peribadi aplikasi ini pada peranti anda; setiap rekod mengandungi teks yang dianalisis, skor, masa dan nama fail sumber apabila dokumen diimport. Mengosongkan sejarah dalam aplikasi atau memadam aplikasi akan membuang data ini. OmniTrace tidak menyimpan sebarang salinan.';
 
   @override
   String get privacyNetworkIntro =>
@@ -2615,7 +2600,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyNetwork1 =>
-      '1. Katalog & muat turun model: menyambung ke GitHub Releases/Hugging Face untuk memuat turun model pengesanan yang anda pilih — ini hanya memuat turun model dan tidak pernah memuat naik sebarang data pengguna.';
+      '1. Katalog dan muat turun model: menyambung ke GitHub Releases / Hugging Face untuk memuat turun model pengesanan yang anda pilih. Ia hanya memuat turun dan tidak memuat naik data pengguna. Oleh kerana model yang dimuat turun boleh diperoleh semula pada bila-bila masa, ia dikecualikan daripada sandaran iCloud dan peranti.';
 
   @override
   String get privacyNetwork2 =>
@@ -2627,7 +2612,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyNetwork4 =>
-      '4. Sandaran Web OCR: hanya pada versi web, OCR mula-mula menggunakan pelayan OCR tempatan jika dikonfigurasi. Jika anda memilih untuk memasukkan kunci API Gemini, imej yang dipilih dan halaman PDF yang dipaparkan yang memerlukan OCR dihantar terus dari pelayar anda ke API Gemini Google; kunci hanya disimpan dalam storan tempatan pelayar itu.';
+      '4. Pengecaman teks (OCR): menggunakan enjin terbina dalam sistem pengendalian (Apple Vision pada iOS / iPadOS / macOS, Google ML Kit pada Android, Windows.Media.Ocr pada Windows). Imej dan teks yang dikenal pasti diproses pada peranti anda dan tidak dimuat naik. Pada Android, ML Kit mungkin menghantar statistik penggunaan yang tidak mengandungi kandungan imej atau teks, tertakluk kepada terma Google.';
 
   @override
   String get privacyRightsIntro =>
@@ -2648,6 +2633,10 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get privacyDisclaimer =>
       'Halaman ini ialah penjelasan privasi yang ditulis OmniTrace untuk mencerminkan perilaku fungsi sebenarnya, bukan dokumen undang-undang formal yang disemak peguam; untuk semakan pematuhan formal di bawah undang-undang wilayah anda, sila rujuk peguam bebas.';
+
+  @override
+  String get privacyPurchaseApple =>
+      'Pembelian dan percubaan: pada iPhone, iPad dan Mac, percubaan 7 hari dan pembelian sekali versi Pro dikendalikan oleh App Store. Butiran pembayaran diurus oleh Apple; OmniTrace tidak menerima nama, Akaun Apple atau data pembayaran anda dan hanya menyemak status pembelian pada peranti anda.';
 
   @override
   String get privacySectionOverviewIos =>
@@ -4009,4 +3998,88 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get settingsFastScreeningSubtitle =>
       'Bagi dokumen yang mempunyai banyak ayat, setiap perenggan disampel dahulu dan hanya perenggan yang mencurigakan serta perenggan bersebelahan dianalisis ayat demi ayat. Jauh lebih pantas; laporan menyatakan bilangan ayat yang dianalisis. Matikan untuk menganalisis setiap ayat.';
+
+  @override
+  String get settingsPrivacyPolicyWebLink => 'Dasar Privasi (laman web)';
+
+  @override
+  String get settingsSupportLink => 'Sokongan';
+
+  @override
+  String get proTitle => 'OmniTrace Pro';
+
+  @override
+  String get proSubtitle =>
+      'Beli sekali dan guna semua ciri selamanya. Tiada langganan, tiada akaun.';
+
+  @override
+  String proStatusTrial(int days) {
+    return 'Percubaan percuma: $days hari lagi';
+  }
+
+  @override
+  String get proStatusExpired => 'Percubaan percuma anda telah tamat';
+
+  @override
+  String get proStatusPurchased =>
+      'Pro dibuka. Terima kasih atas sokongan anda!';
+
+  @override
+  String proLockedExplain(int days) {
+    return 'Percubaan percuma $days hari merangkumi semua ciri. Selepas tamat, anda memerlukan Pro untuk terus menggunakan aplikasi. Sejarah anda kekal selamat pada peranti ini dan boleh digunakan semula sebaik sahaja anda membeli atau memulihkan Pro.';
+  }
+
+  @override
+  String get proFeatureAnalysis =>
+      'Analisis teks, imej dan dokumen tanpa had pada peranti';
+
+  @override
+  String get proFeatureReports =>
+      'Laporan boleh dijelaskan peringkat ayat dan eksport PDF';
+
+  @override
+  String get proFeaturePrivacy =>
+      'Semuanya kekal pada peranti anda — dokumen tidak pernah dimuat naik';
+
+  @override
+  String proBuyButton(String price) {
+    return 'Beli Pro · $price';
+  }
+
+  @override
+  String get proBuyButtonNoPrice => 'Beli Pro';
+
+  @override
+  String get proRestoreButton => 'Pulihkan Pembelian';
+
+  @override
+  String get proStoreUnavailable =>
+      'App Store tidak dapat dicapai sekarang. Semak sambungan anda dan cuba lagi.';
+
+  @override
+  String get proPurchaseSuccess =>
+      'Pro dibuka. Terima kasih atas sokongan anda!';
+
+  @override
+  String get proPurchasePending =>
+      'Pembelian anda menunggu kelulusan. Pro akan dibuka secara automatik setelah diluluskan.';
+
+  @override
+  String get proPurchaseFailed =>
+      'Pembelian tidak dapat diselesaikan. Sila cuba lagi.';
+
+  @override
+  String get proRestoreSuccess => 'Pembelian dipulihkan. Pro dibuka.';
+
+  @override
+  String get proRestoreNone =>
+      'Tiada pembelian Pro terdahulu ditemui untuk Apple ID ini.';
+
+  @override
+  String get proRestoreFailed =>
+      'Tidak dapat memulihkan pembelian. Semak sambungan dan Apple ID anda, kemudian cuba lagi.';
+
+  @override
+  String get proOneTimeNote =>
+      'Bayaran sekali yang dicaj ke Apple ID anda. Bukan langganan.';
 }

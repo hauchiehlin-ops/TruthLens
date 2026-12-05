@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:omnitrace/core/detection/model_catalog_service.dart';
 import 'package:omnitrace/core/detection/model_manager.dart';
 import 'package:omnitrace/core/detection/model_provisioner.dart';
-import 'package:omnitrace/core/services/ocr_config_notifier.dart';
 import 'package:omnitrace/core/services/preferences_service.dart';
 import 'package:omnitrace/core/utils/app_version.dart';
 import 'package:omnitrace/features/home/home_screen.dart';
@@ -93,19 +92,15 @@ void main() {
     expect(find.text('Models to download'), findsOneWidget);
 
     // 首次啟動的使用者不知道哪些 role 必要，所以清單要預先勾好核心模型；
-    // 1.6GB 的報告 LLM 只影響報告文字，預設不勾但仍列出讓使用者自己決定。
     final tiles = tester
         .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
         .toList();
     expect(tiles, isNotEmpty);
-    final llm = tester.widget<CheckboxListTile>(
-      find.ancestor(
-        of: find.textContaining('Gemma 2'),
-        matching: find.byType(CheckboxListTile),
-      ),
+    expect(
+      find.textContaining('Gemma 2'),
+      findsNothing,
+      reason: 'App 版不提供端上 LLM，不得列入下載清單',
     );
-    expect(llm.value, isFalse, reason: '報告用 LLM 不影響判讀結論，不該預設勾選');
-    expect(llm.onChanged, isNotNull, reason: '預設不勾不等於不能選');
     expect(
       tiles.where((t) => t.value == true),
       isNotEmpty,
@@ -192,7 +187,6 @@ Widget _testApp(
       ChangeNotifierProvider<ModelManager>.value(value: modelManager),
       Provider.value(value: catalogService),
       Provider.value(value: provisioner),
-      ChangeNotifierProvider(create: (_) => OcrConfigNotifier()),
     ],
     child: MaterialApp(
       locale: const Locale('en'),

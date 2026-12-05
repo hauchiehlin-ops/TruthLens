@@ -49,41 +49,37 @@ void main() {
   });
 
   group('逐語言門檻', () {
-    test('中英文各有實測門檻，且中文較低（字級計詞的基準本就不同）', () {
-      final zh = LexicalCalibration.of('zh');
-      final en = LexicalCalibration.of('en');
-      expect(zh, isNotNull);
-      expect(en, isNotNull);
-      expect(zh!.aiCut, lessThan(en!.aiCut));
+    test('中英文都有量測紀錄，但現代語料上可分性不足，不得採計', () {
+      // 2026-12-05 以可商用語料重測：現代 AI 的 MATTR 高於真人，
+      // 「低多樣性＝AI」方向反轉（AUC 中文 0.267、英文 0.379）。
+      for (final lang in ['zh', 'en']) {
+        expect(LexicalCalibration.hasRecord(lang), isTrue, reason: lang);
+        expect(LexicalCalibration.of(lang), isNull, reason: lang);
+      }
     });
 
     test('未校準的語言查不到，呼叫端必須不採計此指標', () {
       for (final code in ['ja', 'ko', 'th', 'ru', 'fr', 'de', 'und']) {
         expect(LexicalCalibration.of(code), isNull, reason: code);
+        expect(LexicalCalibration.hasRecord(code), isFalse, reason: code);
       }
     });
 
-    test('沒有人類側門檻——高詞彙多樣性不作為人類證據', () {
-      // 現代 LLM 中文輸出 MATTR 0.783–0.802，高於真人中位 0.669。
-      // 若把高多樣性當成人類證據，等於主動把 AI 推向人類。
+    test('可用的語言必須達到最低可分性', () {
       for (final lang in LexicalCalibration.calibratedLanguages) {
         final t = LexicalCalibration.of(lang);
         if (t == null) continue;
-        // 型別上就沒有 humanCut 欄位可用，這裡確認門檻落在合理區間
         expect(t.aiCut, inInclusiveRange(0.3, 0.9));
         expect(t.auc, greaterThanOrEqualTo(LexicalThresholds.minimumUsableAuc));
       }
     });
   });
 
-  test('真實英文論文的 MATTR 高於 AI 側切點，不會被誤判', () {
+  test('真實英文論文不會因用詞多樣性被推向 AI', () {
     final t = PreprocessedText.from(paper);
     expect(t.language.code, 'en');
-    expect(
-      t.movingAverageTypeTokenRatio,
-      greaterThan(LexicalCalibration.of('en')!.aiCut),
-      reason: '一篇真人論文不該因用詞多樣性被推向 AI',
-    );
+    // MATTR 已不採計，任何英文文件都不會因它得到 AI 證據
+    expect(LexicalCalibration.of('en'), isNull);
     // 對照：原始 TTR 全文時為 0.405，逼近舊門檻 0.40，
     // 再長一點就會純粹因為長度被判為偏 AI
     expect(t.typeTokenRatio, lessThan(0.45));

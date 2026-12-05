@@ -509,13 +509,13 @@ void main() {
       );
       final features = score.features;
       final burstinessMass = features['burstiness_weighted_ai_mass']!;
-      final mattrMass = features['mattr_weighted_ai_mass']!;
       final activeWeight = features['statistical_active_weight']!;
-      final expectedSum = burstinessMass + mattrMass;
+      // MATTR 在現代語料上可分性不足（lexical_calibration.dart），不再採計
+      final expectedSum = burstinessMass;
 
       expect(features['burstiness_signed_contribution'], greaterThan(0));
-      expect(features['mattr_signed_contribution'], greaterThan(0));
-      expect(activeWeight, closeTo(0.50, 1e-9));
+      expect(features['mattr_weighted_ai_mass'], isNull);
+      expect(activeWeight, closeTo(0.30, 1e-9));
       expect(features['statistical_weighted_sum'], closeTo(expectedSum, 1e-9));
       expect(score.aiProbability, closeTo(expectedSum / activeWeight, 1e-9));
       expect(
@@ -686,30 +686,6 @@ void _perplexityLanguageGate() {
 
     test('空字串不崩潰', () {
       expect(StatisticalEngine.supportsPerplexity('   '), isFalse);
-    });
-
-    test('iOS Web 會略過過大的困惑度模型以避免分頁重載', () {
-      expect(
-        StatisticalEngine.shouldSkipPerplexityOnConstrainedWeb(
-          constrainedMobileWeb: true,
-          modelSizeBytes: 488 * 1000 * 1000,
-        ),
-        isTrue,
-      );
-      expect(
-        StatisticalEngine.shouldSkipPerplexityOnConstrainedWeb(
-          constrainedMobileWeb: true,
-          modelSizeBytes: 120 * 1000 * 1000,
-        ),
-        isFalse,
-      );
-      expect(
-        StatisticalEngine.shouldSkipPerplexityOnConstrainedWeb(
-          constrainedMobileWeb: false,
-          modelSizeBytes: 488 * 1000 * 1000,
-        ),
-        isFalse,
-      );
     });
   });
 }

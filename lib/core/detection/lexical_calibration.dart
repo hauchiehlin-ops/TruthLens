@@ -46,26 +46,34 @@ class LexicalThresholds {
 /// 0.669——若把高多樣性當成人類證據，等於主動把現代 AI 文本推向人類。
 /// 這與困惑度的人類側停用是同一個理由。
 const Map<String, LexicalThresholds> _table = {
+  // 2026-12-05 以可商用語料重新量測（舊值以 HC3 量出，HC3 不可商業發行，
+  // 見 docs/training_data_licensing.md）。結果是「低多樣性＝AI」在現代語料上
+  // 方向反轉：AI 的 MATTR 反而高於真人，AUC 低於 0.5。兩個語言都低於
+  // minimumUsableAuc，[LexicalCalibration.of] 因此回傳 null，統計引擎不再
+  // 採計 MATTR——在 10% 誤報下只抓到 3–5% 的 AI，留著只會誤傷真人。
+  // 紀錄保留，供 ESL 偏差修正判斷「此語言的 MATTR 尺度已量測過」。
+  // 重測：flutter test tool/measure_lexical_calibration_test.dart
   'zh': LexicalThresholds(
-    aiCut: 0.607,
-    auc: 0.704,
-    sampleCount: 240,
+    aiCut: 0.628,
+    auc: 0.267,
+    sampleCount: 739,
     provenance:
-        'HC3 中文語料 240 筆（≥300 字元），以 production 的斷詞程式碼量測：'
-        '真人 MATTR 中位 0.669、AI 0.642、AUC 0.704。'
-        '切點取偽陽性 10% 預算下的 0.607。'
-        '現代 LLM 中文輸出 MATTR 0.783–0.802，此切點抓不到（0/3），'
-        '但誤傷率低，作為單向證據仍有價值。',
+        'DetectRL-X 中文測試集（MIT）＋中文維基／FineWeb-2（2022-11 前）真人、'
+        'WildChat 中文助理回覆（ODC-By），以 production 的斷詞程式碼量測：'
+        '真人 MATTR 中位 0.717、AI 0.780、AUC 0.267（AI 多樣性較高）。'
+        '偽陽性 10% 預算下切點 0.628 只命中 3.5% 的 AI。不採用。'
+        '（舊 HC3 量測：AUC 0.704，2022 年 ChatGPT 樣本，已不具代表性。）',
   ),
   'en': LexicalThresholds(
-    aiCut: 0.632,
-    auc: 0.837,
-    sampleCount: 240,
+    aiCut: 0.616,
+    auc: 0.379,
+    sampleCount: 800,
     provenance:
-        'HC3 英文語料 240 筆（≥300 字元），以 production 的斷詞程式碼量測：'
-        '真人 MATTR 中位 0.708、AI 0.625、AUC 0.837。'
-        '切點取偽陽性 10% 預算下的 0.632。'
-        '尚未以現代英文語料重測。',
+        'DACTYL 測試集（MIT；GPT-4o、Claude 3.5、Gemini 1.5、Llama 3.x、'
+        'DeepSeek-V3 等）400＋400 筆，以 production 的斷詞程式碼量測：'
+        '真人 MATTR 中位 0.700、AI 0.720、AUC 0.379（AI 多樣性較高）。'
+        '偽陽性 10% 預算下切點 0.616 只命中 4.8% 的 AI。不採用。'
+        '（舊 HC3 量測：AUC 0.837，2022 年 ChatGPT 樣本，已不具代表性。）',
   ),
 };
 

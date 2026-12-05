@@ -767,7 +767,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacySealNoticeText =>
-      'Знак 100% локальной конфиденциальности OmniTrace: Обработка на устройстве без сохранения в облаке.';
+      'Уведомление об анализе на устройстве: все оценки ИИ в этом отчёте вычислены на вашем устройстве; документ не загружался ни на один сервер.';
 
   @override
   String get reportModelCalibrationTitle => 'Автокалибровка бенчмарка моделей';
@@ -2556,21 +2556,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get privacyWebOverview1 =>
-      'OmniTrace полностью работает как веб-приложение во вкладке вашего браузера. Ничего не нужно устанавливать; текст документа и результаты анализа никогда не покидают ваше устройство, а загруженные модели обнаружения кэшируются только в собственном изолированном хранилище браузера (OPFS), а не на сервере.';
-
-  @override
-  String get privacyWebOverview2 =>
-      'Страница читает файл, изображение или содержимое буфера обмена только тогда, когда вы активно выбираете импорт, сканирование или вставку; она никогда не читает другие вкладки, данные других сайтов или невыбранные файлы.';
-
-  @override
-  String get privacySectionOverviewWeb => 'Обзор';
-
-  @override
-  String get privacyRemoveWeb =>
-      'очистив данные этого сайта в настройках браузера (или просто закрыв вкладку, поскольку на сервере ничего не хранится)';
-
-  @override
   String get privacyIosOverview1 =>
       'OmniTrace не собирает никаких данных, связанных с вашей личностью, и не использует никакие данные для отслеживания, поэтому не требует разрешения App Tracking Transparency (ATT).';
 
@@ -2612,7 +2597,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyDataHandling3 =>
-      'Результаты анализа и история хранятся только в локальной базе данных на вашем устройстве; удаление приложения или очистка истории полностью удаляет их — OmniTrace не хранит никаких копий где-либо.';
+      'Результаты анализа и история хранятся только в собственной папке приложения на вашем устройстве; запись содержит проанализированный текст, оценки, время и имя исходного файла, если документ был импортирован. Очистка истории в приложении или удаление приложения удаляет эти данные. OmniTrace не хранит никаких копий.';
 
   @override
   String get privacyNetworkIntro =>
@@ -2620,7 +2605,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyNetwork1 =>
-      '1. Каталог и загрузка моделей: подключается к GitHub Releases/Hugging Face для загрузки выбранной вами модели обнаружения — это только загружает модель и никогда не отправляет никакие данные пользователя.';
+      '1. Каталог и загрузка моделей: подключение к GitHub Releases / Hugging Face для загрузки выбранных вами моделей обнаружения. Только загрузка — данные пользователя никогда не отправляются. Поскольку загруженные модели можно получить повторно в любой момент, они исключены из резервных копий iCloud и устройства.';
 
   @override
   String get privacyNetwork2 =>
@@ -2632,7 +2617,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyNetwork4 =>
-      '4. Резервный веб-OCR: только в веб-версии OCR сначала использует локальный сервер OCR, если он настроен. Если вы решите ввести ключ API Gemini, выбранные изображения и отрисованные страницы PDF, требующие OCR, отправляются напрямую из вашего браузера в API Gemini Google; ключ хранится только в локальном хранилище этого браузера.';
+      '4. Распознавание текста (OCR): используется встроенный механизм операционной системы (Apple Vision в iOS / iPadOS / macOS, Google ML Kit в Android, Windows.Media.Ocr в Windows). Изображения и распознанный текст обрабатываются на устройстве и никуда не отправляются. В Android ML Kit может отправлять статистику использования без содержимого изображений и текста в соответствии с условиями Google.';
 
   @override
   String get privacyRightsIntro =>
@@ -2653,6 +2638,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get privacyDisclaimer =>
       'Эта страница представляет собой объяснение конфиденциальности, написанное OmniTrace для отражения фактического функционального поведения, а не формальный юридический документ, проверенный юристом; для формальной проверки соответствия законам вашего региона обратитесь к независимому юристу.';
+
+  @override
+  String get privacyPurchaseApple =>
+      'Покупки и пробный период: на iPhone, iPad и Mac 7-дневный пробный период и разовая покупка версии Pro обрабатываются App Store. Платёжными данными управляет Apple; OmniTrace не получает ваше имя, Apple ID или платёжные данные и лишь проверяет статус покупки на устройстве.';
 
   @override
   String get privacySectionOverviewIos =>
@@ -4013,4 +4002,94 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsFastScreeningSubtitle =>
       'В документах с большим числом предложений сначала проверяется выборка из каждого абзаца, а по предложениям анализируются только подозрительные абзацы и соседние с ними. Значительно быстрее; в отчёте указано, сколько предложений проанализировано. Отключите, чтобы анализировать каждое предложение.';
+
+  @override
+  String get settingsPrivacyPolicyWebLink =>
+      'Политика конфиденциальности (сайт)';
+
+  @override
+  String get settingsSupportLink => 'Поддержка';
+
+  @override
+  String get proTitle => 'OmniTrace Pro';
+
+  @override
+  String get proSubtitle =>
+      'Купите один раз и пользуйтесь всеми функциями. Без подписки и аккаунта.';
+
+  @override
+  String proStatusTrial(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Бесплатный период: осталось $days дня',
+      many: 'Бесплатный период: осталось $days дней',
+      few: 'Бесплатный период: осталось $days дня',
+      one: 'Бесплатный период: остался $days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get proStatusExpired => 'Бесплатный пробный период закончился';
+
+  @override
+  String get proStatusPurchased => 'Pro разблокирован. Спасибо за поддержку!';
+
+  @override
+  String proLockedExplain(int days) {
+    return 'Бесплатный пробный период ($days дн.) включает все функции. После него для дальнейшего использования нужен Pro. История надёжно хранится на этом устройстве и снова станет доступна сразу после покупки или восстановления Pro.';
+  }
+
+  @override
+  String get proFeatureAnalysis =>
+      'Неограниченный анализ текстов, изображений и документов на устройстве';
+
+  @override
+  String get proFeatureReports =>
+      'Объяснимые отчёты по каждому предложению и экспорт в PDF';
+
+  @override
+  String get proFeaturePrivacy =>
+      'Всё остаётся на вашем устройстве — документы никогда не загружаются';
+
+  @override
+  String proBuyButton(String price) {
+    return 'Купить Pro · $price';
+  }
+
+  @override
+  String get proBuyButtonNoPrice => 'Купить Pro';
+
+  @override
+  String get proRestoreButton => 'Восстановить покупки';
+
+  @override
+  String get proStoreUnavailable =>
+      'App Store сейчас недоступен. Проверьте подключение и повторите попытку.';
+
+  @override
+  String get proPurchaseSuccess => 'Pro разблокирован. Спасибо за поддержку!';
+
+  @override
+  String get proPurchasePending =>
+      'Покупка ожидает одобрения. Pro разблокируется автоматически после одобрения.';
+
+  @override
+  String get proPurchaseFailed =>
+      'Не удалось завершить покупку. Повторите попытку.';
+
+  @override
+  String get proRestoreSuccess => 'Покупка восстановлена. Pro разблокирован.';
+
+  @override
+  String get proRestoreNone =>
+      'Для этого Apple ID не найдено предыдущих покупок Pro.';
+
+  @override
+  String get proRestoreFailed =>
+      'Не удалось восстановить покупки. Проверьте подключение и Apple ID и повторите попытку.';
+
+  @override
+  String get proOneTimeNote => 'Разовый платёж с вашего Apple ID. Не подписка.';
 }

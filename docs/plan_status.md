@@ -1,72 +1,99 @@
 # 計劃完成度對照（對 implementation_plan.md）
 
-狀態：✅ 完成 · 🟡 部分/可運作但待強化 · ❌ 未做
+> 更新：2026-12-05（Phase 7：原生 App，取消 Web 版與端上 LLM）。
+> 上架進度見 [release_checklist.md](release_checklist.md)，整改方案見 [native_app_plan.md](native_app_plan.md)。
+
+狀態：✅ 完成 · 🟡 可運作但待強化 · ❌ 未做 · ⛔ 已取消
 
 ## 模組 1：多層級檢測引擎（Ensemble）
+
 | 子項 | 狀態 | 說明 |
 | :--- | :--- | :--- |
-| A. Transformer 分類器 | ✅ | 真實 ONNX Runtime 端上推論；WordPiece + RoBERTa BPE tokenizer（皆逐 id 對齊原生、macOS 實測） |
-| B. 統計分析（Perplexity/Burstiness） | 🟡 | Burstiness/TTR/Entropy 啟發式可用；真 DistilGPT2 困惑度未接 |
-| C. 風格特徵（Stylometry） | 🟡 | 規則式特徵庫（過渡詞、句式重複）可用；XGBoost 未加 |
-| D. 對抗防禦（改寫偵測） | ❌ | 專用改寫分類器未訓練（stub，unavailable） |
-| 集成加權投票 | ✅ | 40/25/20/15，不可用引擎自動重分配權重 |
-| ESL 偏差修正 | ✅ | 啟發式偵測 + 統計權重降半（可關） |
-| 逐句熱力分數 | ✅ | 已改用神經模型逐句機率（本次強化） |
+| A. Transformer 分類器 | ✅ | `flutter_onnxruntime`（ORT 1.28）端上推論，原生背景執行緒；WordPiece＋RoBERTa BPE tokenizer。可選模型：多語言 mBERT、中文偵測器、`aigc-detector-zhv3` |
+| B. 統計分析 | ✅ | Burstiness／TTR／Entropy 啟發式；已安裝困惑度模型（DistilGPT2、Qwen2.5-0.5B）時納入真 Perplexity，門檻依「模型 × 語言」查表 |
+| C. 風格特徵 | 🟡 | 規則式特徵庫（過渡詞、句式重複等）；XGBoost 未加入 |
+| D. 對抗防禦 | 🟡 | 改寫偵測分類器（`omnitrace-adversarial-distil-int8`）需下載才啟用，未安裝時回報 unavailable；中文版外部召回不足，仍在重訓 |
+| 集成加權投票 | ✅ | 40／25／20／15，不可用引擎自動重分配權重 |
+| ESL 偏差修正 | ✅ | 偵測非母語寫作時降低統計引擎權重（可關） |
+| 逐句熱力分數 | ✅ | 神經模型逐句機率 |
 
-## 模組 2：AI 動態報告生成
+## 模組 2：報告生成
+
 | 子項 | 狀態 | 說明 |
 | :--- | :--- | :--- |
-| 確定性回退（模板+規則生成） | ✅ | ReportComposer 選版面 + 中文解讀 |
-| 動態版面決策 | ✅ | 依判定/混合/改寫選模板 |
-| 本地 LLM（Gemma, llama.cpp） | 🟡 | FFI 載入與推論已整合、<4GB RAM 保護、缺庫平台優雅退回模板。macOS/iOS/Android arm64-v8a/x86_64 已打包 TruthLens bridge；Windows 已提供建置/打包腳本但仍需 Windows host 實機驗證（見 [llm_platform.md](llm_platform.md)） |
+| 確定性模板（`ReportComposer`） | ✅ | 依判定、混合、改寫選版面，逐句理由 |
+| 本地 LLM（Gemma／llama.cpp） | ⛔ | Phase 7 移除：體積、記憶體與審核風險高，模板已足以說明判定 |
+| 遠端 LLM | ⛔ | 移除：不得把文件內容送往第三方 AI（App Store 準則 5.1.2(i)） |
 
-## 模組 3：OCR
+## 模組 3：OCR（系統內建）
+
 | 平台 | 狀態 |
 | :--- | :--- |
+| iOS／iPadOS（Vision） | ✅ |
 | macOS（Vision） | ✅ 實測可辨識中英 |
-| iOS（Vision） | ✅ 原生實作（Vision 框架） |
-| Android（ML Kit） | ✅ 原生實作（Google ML Kit） |
-| Windows（Windows.Media.Ocr） | ✅ 原生實作（Windows.Media.Ocr） |
+| Android（ML Kit，裝置端） | ✅ |
+| Windows（Windows.Media.Ocr） | 🟡 C++/WinRT 已實作（`windows/runner/native_channels.cpp`），未在 Windows 實測 |
+| Gemini／本地伺服器 OCR | ⛔ 隨 Web 版移除 |
 
 ## 模組 4：本地資料管理
+
 | 子項 | 狀態 |
 | :--- | :--- |
-| SQLite 歷史紀錄 | ✅ |
+| SQLite 歷史紀錄 | ✅（Windows 用 sqflite_common_ffi） |
 | 偏好設定 | ✅ |
-| 模型檔管理（分層下載 + 多變體 + 硬體選型 + 更新/刪除/切換） | ✅ |
-| 匯出（PDF/CSV/JSON/PNG） | ✅ PNG 摘要卡已實作（SummaryCard，macOS 實測） |
-| 自訂 ONNX 模型匯入 | ✅ 支持本機 ONNX 模型匯入、Tokenizer 設定、與匯入前推論測試 |
+| 模型管理（選擇性下載、HTTP 206 續傳、sha256、多變體、硬體選型、更新／刪除／切換） | ✅ 存於 Application Support，排除於備份 |
+| 匯出（PDF／CSV／JSON／PNG 摘要卡） | ✅ |
+| 自訂 ONNX 模型匯入 | 🟡 `ModelManager.importLocalModel` 與測試存在，目前沒有 UI 入口 |
+
+## 模組 5：收費（僅 Apple 平台）
+
+| 子項 | 狀態 |
+| :--- | :--- |
+| 7 天全功能試用 | ✅ 依 `AppTransaction.originalPurchaseDate` 起算，後備為本機首次啟動時間 |
+| 專業版一次性買斷（StoreKit 2，非消耗型） | ✅ 已實作，待 Sandbox／TestFlight 驗證 |
+| 恢復購買、付費牆 | ✅ |
+| Android／Windows | ✅ 不收費，不顯示付費 UI |
 
 ## UI/UX
+
 | 子項 | 狀態 |
 | :--- | :--- |
-| 五大畫面 + 首啟引導 | ✅ |
-| Material 3 深色優先、Inter/Noto | ✅ |
-| 分析動畫（粒子/波形） | ✅ AnalysisWave（脈動環 + 流動正弦波 CustomPainter） |
-| 無障礙（螢幕閱讀器語意） | 🟡 輸入/分析/報告/歷史已加 Semantics；設定/模型頁待補 |
-| 自訂模型匯入頁面 | ✅ 包含完整匯入設定、測試推論與儲存流程 |
+| 輸入／分析／報告／歷史 + 首啟引導；設定併入 InputScreen endDrawer | ✅ |
+| Material 3 深色優先、Inter／Noto | ✅ |
+| 分析動畫（AnalysisWave） | ✅ |
+| 14 種介面語系 | ✅ |
+| 隱私宣告（依平台顯示）、隱私權政策與支援連結 | ✅ |
+| iPad 版面 | 🟡 可執行，未逐畫面驗收 |
+| 無障礙（螢幕閱讀器語意） | 🟡 輸入／分析／報告／歷史已加 Semantics；設定與模型頁待補 |
 
-## 其他
-| 項目 | 狀態 |
-| :--- | :--- |
-| 模型更新機制（遠端 catalog + 版本更新 + 熱替換） | ✅ |
-| 效能基準量測（第十節目標） | ✅ 500 字 0.35s、5000 字 1.06s（macOS 真實推論，遠低於目標） |
-| 報告匯出 PNG 摘要卡 | ✅ SummaryCard（macOS 實測渲染正確） |
+## 平台支援
 
-## 四大作業系統支援
-| 面向 | iOS | Android | macOS | Windows |
+| 面向 | iOS／iPadOS | macOS | Android | Windows |
 | :--- | :--- | :--- | :--- | :--- |
-| 專案 runner 已建立 | ✅ | ✅ | ✅ | ✅ |
-| 核心檢測 + ONNX 推論（onnxruntime 全平台） | 應可 | 應可 | ✅ 實測 | 應可 |
-| 儲存/匯入/匯出/報告 | 應可 | 應可 | ✅ | 應可 |
-| OCR 原生端 | ✅ | ✅ | ✅ | ✅ |
-| 裝置 RAM 偵測原生端 | ✅ | ✅ | ✅ | ✅ |
-| 實機建置驗證 | ❌ | ❌ | ✅ | ❌（無法於 macOS 建置） |
+| 發行 | App Store | Mac App Store | 不上架 | 不上架 |
+| 建置（本機） | ✅ debug／release | ✅ debug／release | ✅ debug APK | ⬜ 交由 CI |
+| ONNX 推論 | ✅ SPM | ✅ SPM | ✅ | 🟡 未實測 |
+| 系統 OCR | ✅ | ✅ | ✅ | 🟡 未實測 |
+| 裝置記憶體偵測、排除備份 | ✅ | ✅ | ✅（無需排除） | ✅（無需排除） |
+| 實機執行驗證 | ⬜ | ✅ | ⬜ | ⬜ |
 
-**結論**：架構與核心功能（含真實 ONNX 推論）設計為四平台通用，理論上四平台皆可運作；但目前**僅 macOS 經實機建置與端上推論驗證**。要「同時滿足四大 OS」尚需：各平台實機建置測試、補 OCR 與裝置偵測的原生端、各平台簽章與權限設定。
+Web 版（含 iOS Safari）已於 Phase 7 取消，相關程式碼與文件已移除或封存至 [archive/](archive/)。
 
-## 建議優先強化（可再優化）
-1. **準確性**：接真 DistilGPT2 困惑度（B）、訓練對抗改寫模型（D）、集成權重校準；多語言模型上架 host
-2. **跨平台**：iOS 共用 Vision OCR、Android ML Kit、Windows OCR；各平台實機建置
-3. **體驗**：無障礙、分析動畫、PNG 摘要卡、更清楚的模型下載/切換回饋
-4. **智慧報告**：接 llama.cpp 讓 LLM 真正生成報告
+## 建議優先處理
+
+1. **上架阻斷**：
+   - 訓練資料授權：以可商用資料重訓或取消模型，見 [training_data_licensing.md](training_data_licensing.md)
+   - 正式名稱與 Bundle ID
+   - 隱私權政策與支援網頁上線
+2. **Apple 實機驗證**：
+   - iPhone／iPad 效能（500 字 < 5 秒、冷啟動 < 3 秒、記憶體 < 2GB）
+   - StoreKit Sandbox 全流程
+   - iPad 版面
+3. **品質**：
+   - 修正 5 項既有測試失敗
+   - Windows 在 CI 確認建置
+   - 無障礙補齊
+4. **準確性**：
+   - 中文改寫偵測重訓
+   - 風格引擎加入 XGBoost
+   - 集成權重校準

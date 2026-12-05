@@ -49,7 +49,7 @@ class ModelDiagnosticService {
   /// 生成完整診斷報告（所有 role）
   Future<List<ModelDiagnosticReport>> generateFullReport() async {
     final reports = <ModelDiagnosticReport>[];
-    for (final role in ['transformer', 'statistical', 'adversarial', 'llm']) {
+    for (final role in ['transformer', 'statistical', 'adversarial']) {
       final report = await generateRoleReport(role);
       reports.add(report);
     }

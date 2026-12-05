@@ -44,13 +44,13 @@ void main() {
     final zh = await AppLocalizations.delegate.load(const Locale('zh'));
 
     const knownIds = [
-      'truthlens-mbert-multilingual-int8',
-      'truthlens-zh-detector-int8',
+      'omnitrace-mbert-multilingual-int8',
+      'omnitrace-zh-detector-int8',
       'aigc-detector-zhv3-int8',
       'chatgpt-detector-roberta-onnx-int8',
       'qwen05b-ppl-int8',
       'distilgpt2-ppl-int8',
-      'truthlens-adversarial-distil-int8',
+      'omnitrace-adversarial-distil-int8',
     ];
     final han = RegExp('[一-鿿]');
     for (final id in knownIds) {

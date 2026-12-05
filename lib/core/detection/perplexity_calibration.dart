@@ -72,17 +72,18 @@ const String defaultPerplexityModelId = 'distilgpt2-ppl-int8';
 const Map<String, Map<String, PerplexityThresholds>> _table = {
   'distilgpt2-ppl-int8': {
     'en': PerplexityThresholds(
-      aiCut: 60,
-      // 人類側停用，理由同 qwen05b-ppl-int8：HC3 的 AI 樣本是 2022 年的罐頭
-      // 回覆，據此得出的「高困惑度＝人類」在現代 LLM 輸出上不成立。
+      aiCut: 24.95,
+      // 人類側停用：高困惑度不作為人類證據（現代 AI 輸出也常落在高區間）。
       humanCut: null,
-      auc: 0.996,
-      sampleCount: 600,
+      auc: 0.679,
+      sampleCount: 800,
       provenance:
-          'HC3 英文語料 600 筆（fp32 distilgpt2）測得 AUC 0.996；門檻 60 沿用自'
-          ' production INT8 管線的既有值。原本的 humanCut 150 已停用——'
-          '它曾讓一篇真人學術論文得到正確的 15%，但同一條規則也會把困惑度同樣'
-          '偏高的現代 AI 文本推向人類。低召回率可以接受，反向誤判不行。',
+          '2026-12-05 以可商用語料重測（舊值以 HC3 量出，HC3 不可商業發行）：'
+          'DACTYL 測試集（MIT）真人與 AI 各 400 筆，以 production 的 INT8 ONNX'
+          '（Xenova/distilgpt2 decoder_model_quantized）、App 相同的 192 token 截斷量測。'
+          '真人中位數 60.1、AI 43.6、AUC 0.679；偽陽性預算 5% 下切點 24.95'
+          '命中 14.8%、實際誤傷 4.8%。舊門檻 60 恰在真人中位數上，'
+          '在現代語料上會把約一半真人推向 AI。重測：training/calibrate_multilingual_ppl.py',
     ),
     'zh': PerplexityThresholds(
       // 保留量測值供追溯，但 AUC 未達採用標準，會被 isUsable 擋下
@@ -106,33 +107,31 @@ const Map<String, Map<String, PerplexityThresholds>> _table = {
   // runtime.kv_cache 帶入。實測 INT8 產物可正常推論並算出困惑度。
   'qwen05b-ppl-int8': {
     'zh': PerplexityThresholds(
-      aiCut: 11.19,
+      aiCut: 11.26,
       // 刻意為 null：高困惑度不作為人類撰寫的證據
       humanCut: null,
-      auc: 0.965,
-      sampleCount: 160,
+      auc: 0.713,
+      sampleCount: 739,
       provenance:
-          'HC3 中文語料 160 筆，以 production 的 INT8 ONNX 量測：'
-          '偽陽性預算 5% 下切點 11.19 命中 75.0%、實際誤傷 5.0%、AUC 0.965。'
-          '但 HC3 的 AI 樣本是 2022 年問答式的罐頭回覆。'
-          '以 18 篇 2026 世代 LLM 輸出（題材對齊、語域分散）重測：'
-          '困惑度中位數 72.3、AUC 僅 0.603、依此門檻無一被判為偏 AI。'
-          '因此低於 aiCut 仍是有效的 AI 證據（誤傷真人僅 2%），'
-          '但高於任何門檻都不再構成人類證據——現代 AI 文本正落在那個區間。'
-          '重測：training/binoculars/evaluate_modern_ai.py',
+          '2026-12-05 以可商用語料重測（舊值以 HC3 量出，HC3 不可商業發行）：'
+          'DetectRL-X 中文測試集（MIT）＋中文維基／FineWeb-2（2022-11 前）真人、'
+          'WildChat 中文助理回覆（ODC-By），以 production 的 INT8 ONNX、App 相同的'
+          ' 192 token 截斷量測。真人中位數 30.3、AI 19.4、AUC 0.713；'
+          '偽陽性預算 5% 下切點 11.26 命中 11.2%、實際誤傷 4.5%。'
+          '召回低但誤傷受控，只作單向 AI 證據。重測：training/calibrate_multilingual_ppl.py',
     ),
     'en': PerplexityThresholds(
-      aiCut: 11.45,
+      aiCut: 12.03,
       humanCut: null,
-      auc: 0.988,
-      sampleCount: 160,
+      auc: 0.793,
+      sampleCount: 800,
       provenance:
-          'HC3 英文語料 160 筆，以 production 的 INT8 ONNX 量測：'
-          '偽陽性預算 5% 下切點 11.45 命中 100%、實際誤傷 2.5%。'
-          '人類側同樣停用：中文以現代語料重測後 AUC 由 0.965 掉到 0.603，'
-          '英文尚未以現代語料重測，但成因（HC3 的 AI 樣本是 2022 年罐頭回覆）'
-          '與語言無關，沒有理由假設英文不受影響。在取得英文現代語料量測前，'
-          '不讓高困惑度充當人類證據。',
+          '2026-12-05 以可商用語料重測（舊值以 HC3 量出，HC3 不可商業發行）：'
+          'DACTYL 測試集（MIT；GPT-4o、Claude 3.5、Gemini 1.5、Llama 3.x、'
+          'DeepSeek-V3 等）真人與 AI 各 400 筆，以 production 的 INT8 ONNX、'
+          'App 相同的 192 token 截斷量測。真人中位數 24.5、AI 12.8、AUC 0.793；'
+          '偽陽性預算 5% 下切點 12.03 命中 44.8%、實際誤傷 5.0%。'
+          '人類側仍停用。重測：training/calibrate_multilingual_ppl.py',
     ),
   },
 };

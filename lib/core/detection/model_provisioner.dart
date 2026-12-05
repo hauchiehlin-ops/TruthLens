@@ -138,7 +138,7 @@ class ModelProvisioner {
     String? languageCode,
   }) async {
     final catalog = await catalogService.load();
-    const priority = ['transformer', 'statistical', 'adversarial', 'llm'];
+    const priority = ['transformer', 'statistical', 'adversarial'];
     // 只用掉七成可用空間：歷史紀錄與其他 origin 資料也共用同一份配額，
     // 而且用滿反而提高被瀏覽器回收的機率。
     final available = device.storageAvailableBytes;
@@ -167,12 +167,6 @@ class ModelProvisioner {
       for (final variant in candidates) {
         if (variant.minRamMb > device.totalRamMb) {
           entries.add(_entry(role, model.name, variant, BundleDecision.skipRam));
-          continue;
-        }
-        if (role == 'llm') {
-          entries.add(
-            _entry(role, model.name, variant, BundleDecision.skipOptional),
-          );
           continue;
         }
         if (budget != null && variant.sizeBytes > budget) {

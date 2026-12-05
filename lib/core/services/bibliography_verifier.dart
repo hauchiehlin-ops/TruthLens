@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 enum CitationMatchConfidence { high, uncertain, notFound }
@@ -124,30 +123,6 @@ class _KnownBibliographyRecord {
 }
 
 class BibliographyVerifier {
-  /// 取得代理 URL（Web 環境中用以繞過 CORS 限制）
-  static String _getProxiedUrl(String targetUrl) {
-    if (!kIsWeb) return targetUrl;
-
-    // Crossref 與 OpenAlex 兩個官方 API 都允許瀏覽器跨網域 GET。
-    // 直連可避免文獻核實被同源代理的部署、驗證或暫時故障連帶阻斷。
-    final targetHost = Uri.tryParse(targetUrl)?.host.toLowerCase();
-    if (targetHost == 'api.crossref.org' || targetHost == 'api.openalex.org') {
-      return targetUrl;
-    }
-
-    // `flutter run -d chrome` 沒有提供 Vercel Edge Function；本機 Web 開發時
-    // 改走正式代理，否則 DataCite、Semantic Scholar、Europe PMC 與 ERIC
-    // 都會請求到不存在的 localhost `/api/proxy`。
-    final appHost = Uri.base.host.toLowerCase();
-    if (appHost == 'localhost' || appHost == '127.0.0.1' || appHost == '::1') {
-      return 'https://truthlens.vercel.app/api/proxy?url='
-          '${Uri.encodeComponent(targetUrl)}';
-    }
-
-    final proxyPath = '/api/proxy?url=${Uri.encodeComponent(targetUrl)}';
-    return Uri.base.resolve(proxyPath).toString();
-  }
-
   static final RegExp _sectionHeading = RegExp(
     r'(?:\b(?:references|bibliography|works cited|literature cited|sources)\b|參考文獻|參考書目|引用文獻|主要參考文獻|文獻目錄)',
     caseSensitive: false,
@@ -1203,7 +1178,7 @@ class BibliographyVerifier {
       try {
         final baseUrl =
             'https://api.crossref.org/works/${Uri.encodeComponent(entry.doi!)}';
-        final proxiedUrl = _getProxiedUrl(baseUrl);
+        final proxiedUrl = baseUrl;
         final uri = Uri.parse(
           proxiedUrl,
         ).replace(queryParameters: {'mailto': 'support@omnitrace.app'});
@@ -1269,7 +1244,7 @@ class BibliographyVerifier {
             'mailto': 'support@omnitrace.app',
           };
           final uri = Uri.parse(
-            _getProxiedUrl('https://api.crossref.org/works'),
+            'https://api.crossref.org/works',
           ).replace(queryParameters: queryParams);
           final response = await _httpGetWithRetry(client, uri, timeout);
           if (response != null && response.statusCode == 200) {
@@ -1309,7 +1284,7 @@ class BibliographyVerifier {
         }
 
         final uri = Uri.parse(
-          _getProxiedUrl('https://api.crossref.org/works'),
+          'https://api.crossref.org/works',
         ).replace(queryParameters: queryParams);
 
         final response = await _httpGetWithRetry(client, uri, timeout);
@@ -1346,7 +1321,7 @@ class BibliographyVerifier {
           'mailto': 'support@omnitrace.app',
         };
         final uri = Uri.parse(
-          _getProxiedUrl('https://api.crossref.org/works'),
+          'https://api.crossref.org/works',
         ).replace(queryParameters: queryParams);
 
         final response = await _httpGetWithRetry(client, uri, timeout);
@@ -1378,7 +1353,7 @@ class BibliographyVerifier {
       final searchKw = _cleanSearchKeywords(searchTitle ?? entry.rawText);
       final openAlexUrl =
           'https://api.openalex.org/works?search=${Uri.encodeComponent(searchKw)}&per_page=5';
-      final proxiedUrl = _getProxiedUrl(openAlexUrl);
+      final proxiedUrl = openAlexUrl;
       final openAlexUri = Uri.parse(proxiedUrl);
       final oaResp = await _httpGetWithRetry(client, openAlexUri, timeout);
 
@@ -2072,7 +2047,7 @@ class BibliographyVerifier {
       );
       final response = await _httpGetWithRetry(
         client,
-        Uri.parse(_getProxiedUrl(remoteUri.toString())),
+        Uri.parse(remoteUri.toString()),
         timeout,
       );
       if (response == null) return null;
@@ -2139,7 +2114,7 @@ class BibliographyVerifier {
           );
       final response = await _httpGetWithRetry(
         client,
-        Uri.parse(_getProxiedUrl(remoteUri.toString())),
+        Uri.parse(remoteUri.toString()),
         timeout,
         maxRetries: 1,
       );
@@ -2187,7 +2162,7 @@ class BibliographyVerifier {
           );
       final response = await _httpGetWithRetry(
         client,
-        Uri.parse(_getProxiedUrl(remoteUri.toString())),
+        Uri.parse(remoteUri.toString()),
         timeout,
         maxRetries: 1,
       );
@@ -2228,7 +2203,7 @@ class BibliographyVerifier {
       );
       final response = await _httpGetWithRetry(
         client,
-        Uri.parse(_getProxiedUrl(remoteUri.toString())),
+        Uri.parse(remoteUri.toString()),
         timeout,
         maxRetries: 1,
       );
@@ -2270,7 +2245,7 @@ class BibliographyVerifier {
       ).replace(queryParameters: {'pageSize': '5'});
       final response = await _httpGetWithRetry(
         client,
-        Uri.parse(_getProxiedUrl(remoteUri.toString())),
+        Uri.parse(remoteUri.toString()),
         timeout,
         maxRetries: 1,
       );
@@ -2425,7 +2400,7 @@ class BibliographyVerifier {
       try {
         final response = await _httpGetWithRetry(
           client,
-          Uri.parse(_getProxiedUrl(uri.toString())),
+          Uri.parse(uri.toString()),
           timeout,
           maxRetries: 1,
         );

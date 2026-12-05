@@ -738,7 +738,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacySealNoticeText =>
-      'OmniTrace ゼロクラウドプライバシー認証：すべての推論処理はデバイス上で完了し、クラウド保存はありません。';
+      '端末内分析の表示：このレポートの AI 判定はすべてお使いの端末上で行われ、文書はどのサーバーにもアップロードされていません。';
 
   @override
   String get reportModelCalibrationTitle => 'モデルベンチマーク自動キャリブレーション';
@@ -2470,21 +2470,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get privacyWebOverview1 =>
-      'OmniTraceはブラウザタブ内で完全にWebアプリとして動作します。インストールは不要で、文書テキストと分析結果はお使いの端末から外部に出ることはなく、ダウンロードした検出モデルもサーバーではなくブラウザ自体のサンドボックスストレージ（OPFS）にキャッシュされます。';
-
-  @override
-  String get privacyWebOverview2 =>
-      'このページは、インポート・スキャン・貼り付けを積極的に選択したときのみ、対応するファイル、画像、クリップボードの内容を読み取ります。他のタブや他サイトのデータ、選択していないファイルを読み取ることはありません。';
-
-  @override
-  String get privacySectionOverviewWeb => '概要';
-
-  @override
-  String get privacyRemoveWeb =>
-      'ブラウザの設定でこのサイトのデータを消去する（またはサーバーには何も保存されないため、単にタブを閉じるだけでも構いません）';
-
-  @override
   String get privacyIosOverview1 =>
       'OmniTraceは、あなたの身元に紐づくデータを一切収集せず、追跡目的でデータを使用することもないため、App追跡透明性（ATT）の許可は必要ありません。';
 
@@ -2526,7 +2511,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacyDataHandling3 =>
-      '分析結果と履歴は、あなたのデバイス上のローカルデータベースにのみ保存されます。アプリをアンインストールするか履歴をクリアすると完全に削除され、OmniTraceはいかなるコピーも保持しません。';
+      '分析結果と履歴は、端末上のこのアプリ専用フォルダにのみ保存されます。記録には分析したテキスト、スコア、日時、文書を読み込んだ場合はそのファイル名が含まれます。アプリ内で履歴を消去するか、アプリを削除すると、これらのデータは削除されます。OmniTrace は一切のコピーを保持しません。';
 
   @override
   String get privacyNetworkIntro =>
@@ -2534,7 +2519,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacyNetwork1 =>
-      '1. モデルカタログとダウンロード：GitHub Releases／Hugging Faceに接続し、選択した検出モデルファイルをダウンロードします。モデルのダウンロードのみを行い、ユーザーデータをアップロードすることはありません。';
+      '1. モデルカタログとダウンロード：選択した検出モデルを GitHub Releases／Hugging Face からダウンロードします。ダウンロードのみで、ユーザーデータは一切アップロードしません。ダウンロードしたモデルはいつでも再取得できるため、iCloud や端末のバックアップには含めません。';
 
   @override
   String get privacyNetwork2 =>
@@ -2546,7 +2531,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacyNetwork4 =>
-      '4. Web OCRフォールバック：Web版のみ、設定されている場合はまずローカルOCRサーバーを使用します。Gemini APIキーを入力した場合、選択した画像やOCRが必要なPDFページのレンダリング画像はブラウザから直接GoogleのGemini APIに送信されます。キーはそのブラウザのローカルストレージにのみ保存されます。';
+      '4. 文字認識（OCR）：OS 標準の認識エンジン（iOS／iPadOS／macOS は Apple Vision、Android は Google ML Kit、Windows は Windows.Media.Ocr）を使用します。画像と認識されたテキストは端末上で処理され、アップロードされません。Android 版の ML Kit は、Google の規約に基づき、画像やテキストの内容を含まない利用統計を送信する場合があります。';
 
   @override
   String get privacyRightsIntro =>
@@ -2567,6 +2552,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get privacyDisclaimer =>
       'このページの内容は、OmniTraceが実際の機能動作に基づいて作成したプライバシーに関する説明であり、弁護士による審査を経た正式な法的文書ではありません。お住まいの地域の法規に基づく正式なコンプライアンス審査が必要な場合は、専門の法律相談をご利用ください。';
+
+  @override
+  String get privacyPurchaseApple =>
+      '購入と試用：iPhone、iPad、Mac では、7 日間の試用とプロ版の買い切り購入は App Store を通じて処理されます。支払い情報は Apple が管理し、OmniTrace がお客様の氏名、Apple アカウント、支払い情報を取得することはありません。アプリは端末上で購入状態を確認するだけです。';
 
   @override
   String get privacySectionOverviewIos => '概要（App Storeプライバシー「栄養成分表示」に相当）';
@@ -3882,4 +3871,76 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsFastScreeningSubtitle =>
       '文の多い文書では各段落を先にサンプリングし、疑わしい段落とその前後の段落だけを文ごとに分析します。大幅に高速化され、レポートには実際に分析した文の数が記載されます。オフにするとすべての文を分析します。';
+
+  @override
+  String get settingsPrivacyPolicyWebLink => 'プライバシーポリシー（ウェブサイト）';
+
+  @override
+  String get settingsSupportLink => 'サポート';
+
+  @override
+  String get proTitle => 'OmniTrace Pro';
+
+  @override
+  String get proSubtitle => '一度の購入ですべての機能をずっと使えます。サブスクリプションもアカウントも不要です。';
+
+  @override
+  String proStatusTrial(int days) {
+    return '無料トライアル：残り $days 日';
+  }
+
+  @override
+  String get proStatusExpired => '無料トライアルは終了しました';
+
+  @override
+  String get proStatusPurchased => 'Pro が有効になりました。ご支援ありがとうございます！';
+
+  @override
+  String proLockedExplain(int days) {
+    return '$days 日間の無料トライアルではすべての機能を使えます。終了後は Pro の購入が必要です。履歴はこのデバイスに安全に保存され、購入または復元するとすぐに再び利用できます。';
+  }
+
+  @override
+  String get proFeatureAnalysis => 'テキスト・画像・文書をデバイス上で無制限に分析';
+
+  @override
+  String get proFeatureReports => '文単位で説明可能なレポートと PDF 書き出し';
+
+  @override
+  String get proFeaturePrivacy => 'すべてデバイス内で処理。文書は一切アップロードされません';
+
+  @override
+  String proBuyButton(String price) {
+    return 'Pro を購入 · $price';
+  }
+
+  @override
+  String get proBuyButtonNoPrice => 'Pro を購入';
+
+  @override
+  String get proRestoreButton => '購入を復元';
+
+  @override
+  String get proStoreUnavailable => '現在 App Store に接続できません。接続を確認してもう一度お試しください。';
+
+  @override
+  String get proPurchaseSuccess => 'Pro が有効になりました。ご支援ありがとうございます！';
+
+  @override
+  String get proPurchasePending => '購入は承認待ちです。承認されると Pro が自動的に有効になります。';
+
+  @override
+  String get proPurchaseFailed => '購入を完了できませんでした。もう一度お試しください。';
+
+  @override
+  String get proRestoreSuccess => '購入を復元しました。Pro が有効です。';
+
+  @override
+  String get proRestoreNone => 'この Apple ID で以前の Pro の購入は見つかりませんでした。';
+
+  @override
+  String get proRestoreFailed => '購入を復元できませんでした。接続と Apple ID を確認してもう一度お試しください。';
+
+  @override
+  String get proOneTimeNote => 'Apple ID に請求される一回限りの支払いです。サブスクリプションではありません。';
 }

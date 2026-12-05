@@ -30,6 +30,7 @@ import '../../core/services/publication_evidence.dart';
 import '../../core/utils/ocr_post_processor.dart';
 import '../../core/utils/text_stats.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../paywall/paywall_screen.dart';
 import '../../shared/widgets/analysis_plan_card.dart';
 import '../../shared/widgets/app_copyright_footer.dart';
 import '../../shared/widgets/professional_report_header.dart' show EngineGroup;
@@ -418,6 +419,11 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
         return;
       }
     }
+
+    // 試用結束且未購買專業版（僅 Apple 平台）：導向付費牆，不開始分析。
+    if (!mounted) return;
+    if (!await ensureCanAnalyze(context)) return;
+    if (!mounted) return;
 
     final run = ++_analysisRun;
     final startedAt = DateTime.now();

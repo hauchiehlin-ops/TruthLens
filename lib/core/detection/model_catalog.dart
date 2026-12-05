@@ -141,8 +141,17 @@ class ModelVariant {
   );
 }
 
+/// 因授權不可商業發行而下架的變體（見 docs/training_data_licensing.md）。
+///
+/// catalog 解析時略過，已安裝者在 [ModelManager] 啟動掃描時刪除——
+/// 只從本地 catalog 移除不夠：遠端 catalog 與使用者裝置上的舊檔都會把它帶回來。
+const Set<String> retiredVariantIds = {
+  // 上游未宣告授權，且以 HC3（含 CC-BY-NC 子集）訓練。
+  'chatgpt-detector-roberta-onnx-int8',
+};
+
 class CatalogModel {
-  final String role; // transformer / statistical / adversarial / llm
+  final String role; // transformer / statistical / adversarial
   final String name;
   final List<ModelVariant> variants; // 依品質優先排序（最佳在前）
 
@@ -157,6 +166,8 @@ class CatalogModel {
     name: j['name'] as String,
     variants: (j['variants'] as List)
         .map((v) => ModelVariant.fromJson(v as Map<String, dynamic>))
+        // 遠端 catalog 可能仍是舊版，已下架的變體一律略過。
+        .where((v) => !retiredVariantIds.contains(v.id))
         .toList(),
   );
 
@@ -209,6 +220,8 @@ class ModelCatalog {
     catalogVersion: j['catalog_version'] as String? ?? 'unknown',
     models: (j['models'] as List)
         .map((m) => CatalogModel.fromJson(m as Map<String, dynamic>))
+        // App 版不提供端上 LLM：遠端 catalog 即使仍列出 llm 角色也一律略過。
+        .where((m) => m.role != 'llm')
         .toList(),
   );
 }

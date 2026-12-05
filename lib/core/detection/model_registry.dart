@@ -75,15 +75,6 @@ const kModelRegistry = <ModelSpec>[
     sizeBytes: 50 * 1024 * 1024,
     version: '0.0.0',
   ),
-  ModelSpec(
-    id: 'llm',
-    name: '報告生成 LLM（Gemma 2 · 2B, Q4_K_M）',
-    tier: ModelTier.optional,
-    backend: InferenceBackend.languageModel,
-    fileName: 'llm__gemma-2-2b-it-q4km.gguf',
-    sizeBytes: 1708582752,
-    version: '0.0.0',
-  ),
 ];
 
 ModelSpec? modelSpecFor(String id) {

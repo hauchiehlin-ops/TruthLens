@@ -9,16 +9,14 @@ class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
 
   static const _officialLinkUrls = [
-    'https://huggingface.co/onnx-community/chatgpt-detector-roberta-ONNX',
+    'https://huggingface.co/yuchuantian/AIGC_detector_zhv3',
     'https://huggingface.co/Xenova/distilgpt2',
     'https://github.com/hauchiehlin-ops/TruthLens/releases/tag/models-v1',
-    'https://huggingface.co/google/gemma-2-2b-it',
   ];
   static const _officialLinkNames = [
-    'onnx-community/chatgpt-detector-roberta-ONNX',
+    'yuchuantian/AIGC_detector_zhv3',
     'Xenova/distilgpt2',
     'OmniTrace GitHub Releases (models-v1)',
-    'google/gemma-2-2b-it',
   ];
 
   Future<void> _openLink(String url) async {

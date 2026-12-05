@@ -24,8 +24,16 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>用於拍攝文件照片，在裝置上進行文字辨識（OCR）；照片不會上傳。</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>用於從相簿選取含文字的圖片，在裝置上進行文字辨識（OCR）；圖片不會上傳。</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -66,15 +74,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>OmniTrace 需要相簿存取權限以載入包含文字的圖片進行離線 OCR 辨識。</string>
-	<key>NSCameraUsageDescription</key>
-	<string>OmniTrace 需要相機存取權限拍攝包含文字的文件照片進行離線 OCR 辨識。</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>OmniTrace 不需要存取您的地理位置。此宣告僅為符合 iOS 系統權限與元件靜態審查要求。</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>OmniTrace 不需要存取您的地理位置。此宣告僅為符合 iOS 系統權限與元件靜態審查要求。</string>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
 </dict>
 </plist>

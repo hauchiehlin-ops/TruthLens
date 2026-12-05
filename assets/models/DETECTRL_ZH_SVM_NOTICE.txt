@@ -1,8 +1,14 @@
 DetectRL-ZH character n-gram detector notice
 
-This bundled asset (detectrl_zh_char_svm.json) is trained by OmniTrace from two
+This bundled asset (detectrl_zh_char_svm.json) is trained by OmniTrace from three
 public corpora. The model file contains only learned vectorizer terms, IDF
 weights and linear coefficients — no corpus text is redistributed.
+
+LICENSING STATUS (2026-12-05): NOT cleared for commercial distribution.
+NLPCC 2025 states no licence and HC3-Chinese includes CC-BY-NC and
+unknown-licence subsets. This asset must be replaced by a model trained only on
+commercially licensed data before a paid release
+(docs/training_data_licensing.md).
 
 Training corpora
 ----------------
@@ -14,6 +20,13 @@ DetectRL-X
 NLPCC 2025 Shared Task 1 (DetectRL-ZH)
   https://github.com/NLP2CT/NLPCC-2025-Task1
   Generators: GPT-4o, GLM-4-flash, Qwen-turbo
+  License: none stated (all rights reserved by default)
+
+HC3-Chinese
+  https://huggingface.co/datasets/Hello-SimpleAI/HC3-Chinese
+  License: CC-BY-SA 4.0, with stricter subset licences inherited
+  (medicine: CC-BY-NC 4.0; several subsets unknown)
+  Generator: ChatGPT (2022)
 
 Calibration
 -----------

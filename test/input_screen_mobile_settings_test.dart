@@ -48,7 +48,7 @@ void main() {
 
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Workspace mode'), findsOneWidget);
-    expect(find.text('Automatic'), findsOneWidget);
+    expect(find.text('Command grid'), findsOneWidget);
 
     final scrollable = find.byType(Scrollable).first;
     await tester.dragUntilVisible(
