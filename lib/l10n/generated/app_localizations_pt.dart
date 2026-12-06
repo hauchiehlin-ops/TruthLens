@@ -2043,6 +2043,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Detector de inglês (dados de uso comercial · INT8)';
 
   @override
+  String get modelNameMultilingualDetector =>
+      'Detector multilíngue (árabe, alemão, espanhol, francês, português, russo · INT8)';
+
+  @override
   String get modelErrorNoSource =>
       'Esta variante ainda não tem fonte de transferência.';
 

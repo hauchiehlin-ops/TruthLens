@@ -2018,6 +2018,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modelNameEnDetector => 'English detector (commercial data · INT8)';
 
   @override
+  String get modelNameMultilingualDetector =>
+      'Multilingual detector (Arabic, German, Spanish, French, Portuguese, Russian · INT8)';
+
+  @override
   String get modelErrorNoSource => 'This variant has no download source yet.';
 
   @override

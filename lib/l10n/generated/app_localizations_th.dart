@@ -2024,6 +2024,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'ตัวตรวจจับภาษาอังกฤษ (ข้อมูลใช้เชิงพาณิชย์ได้ · INT8)';
 
   @override
+  String get modelNameMultilingualDetector =>
+      'ตัวตรวจจับหลายภาษา (อาหรับ เยอรมัน สเปน ฝรั่งเศส โปรตุเกส รัสเซีย · INT8)';
+
+  @override
   String get modelErrorNoSource => 'รุ่นนี้ยังไม่มีแหล่งดาวน์โหลด';
 
   @override

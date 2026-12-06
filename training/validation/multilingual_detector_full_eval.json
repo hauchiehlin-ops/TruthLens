@@ -1,0 +1,92 @@
+{
+  "drx_ar": {
+    "n_h": 6000,
+    "n_a": 6000,
+    "auc": 0.9904,
+    "fpr": 0.0013,
+    "fpr_upper_95": 0.0024,
+    "recall": 0.6245,
+    "pass": true
+  },
+  "drx_de": {
+    "n_h": 6000,
+    "n_a": 6000,
+    "auc": 0.9921,
+    "fpr": 0.0107,
+    "fpr_upper_95": 0.0131,
+    "recall": 0.8482,
+    "pass": false
+  },
+  "drx_es": {
+    "n_h": 6000,
+    "n_a": 6000,
+    "auc": 0.9951,
+    "fpr": 0.0085,
+    "fpr_upper_95": 0.0107,
+    "recall": 0.8763,
+    "pass": false
+  },
+  "drx_fr": {
+    "n_h": 6000,
+    "n_a": 6000,
+    "auc": 0.9954,
+    "fpr": 0.0063,
+    "fpr_upper_95": 0.0083,
+    "recall": 0.8442,
+    "pass": true
+  },
+  "drx_pt": {
+    "n_h": 6000,
+    "n_a": 6000,
+    "auc": 0.9939,
+    "fpr": 0.0055,
+    "fpr_upper_95": 0.0073,
+    "recall": 0.8482,
+    "pass": true
+  },
+  "drx_ru": {
+    "n_h": 6000,
+    "n_a": 6000,
+    "auc": 0.9772,
+    "fpr": 0.0037,
+    "fpr_upper_95": 0.0052,
+    "recall": 0.579,
+    "pass": true
+  },
+  "zh_drx_test": {
+    "n_h": 6000,
+    "n_a": 6000,
+    "auc": 0.971,
+    "fpr": 0.0073,
+    "fpr_upper_95": 0.0094,
+    "recall": 0.5828,
+    "pass": true
+  },
+  "zh_nlpcc_test": {
+    "n_h": 5501,
+    "n_a": 5499,
+    "auc": 0.815,
+    "fpr": 0.0442,
+    "fpr_upper_95": 0.049,
+    "recall": 0.411,
+    "pass": false
+  },
+  "zh_hc3_test": {
+    "n_h": 2636,
+    "n_a": 2450,
+    "auc": 0.8901,
+    "fpr": 0.0341,
+    "fpr_upper_95": 0.0405,
+    "recall": 0.4204,
+    "pass": false
+  },
+  "en_comm_test": {
+    "n_h": 3000,
+    "n_a": 3000,
+    "auc": 0.7133,
+    "fpr": 0.0003,
+    "fpr_upper_95": 0.0015,
+    "recall": 0.1053,
+    "pass": false
+  }
+}

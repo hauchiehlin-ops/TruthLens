@@ -52,16 +52,13 @@ void main() {
       'distilgpt2-ppl-int8',
       'omnitrace-adversarial-distil-int8',
       'omnitrace-en-detector-commercial-int8',
+      'omnitrace-multilingual-detector-v2-int8',
       'omnitrace-en-adversarial-commercial-int8',
     ];
     final han = RegExp('[一-鿿]');
     for (final id in knownIds) {
       final english = localizedModelName(id, '目錄中文名稱', en);
-      expect(
-        han.hasMatch(english),
-        isFalse,
-        reason: '$id 在英文介面下不得出現中文',
-      );
+      expect(han.hasMatch(english), isFalse, reason: '$id 在英文介面下不得出現中文');
       expect(
         localizedModelName(id, '目錄中文名稱', zh),
         isNot(english),

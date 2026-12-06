@@ -1891,6 +1891,7 @@
   "modelNameDistilgpt2Ppl": "DistilGPT2 perplexity model (INT8)",
   "modelNameAdversarial": "Rewrite detector (INT8)",
   "modelNameEnDetector": "English detector (commercial data · INT8)",
+  "modelNameMultilingualDetector": "Multilingual detector (Arabic, German, Spanish, French, Portuguese, Russian · INT8)",
   "modelErrorNoSource": "This variant has no download source yet.",
   "modelErrorStorageShort": "Not enough browser storage — about {mb} MB short. Remove models you no longer need, or free up disk space, then try again.",
   "@modelErrorStorageShort": {

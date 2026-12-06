@@ -2038,6 +2038,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Английский детектор (данные для коммерческого использования · INT8)';
 
   @override
+  String get modelNameMultilingualDetector =>
+      'Многоязычный детектор (арабский, немецкий, испанский, французский, португальский, русский · INT8)';
+
+  @override
   String get modelErrorNoSource =>
       'Для этого варианта пока нет источника загрузки.';
 

@@ -1,0 +1,302 @@
+{
+  "global_threshold": 0.981,
+  "target_fpr": 0.005,
+  "overall_test": {
+    "n_human": 2375,
+    "n_ai": 2375,
+    "auc": 0.9775,
+    "fpr": 0.0055,
+    "fpr_upper_95": 0.0086,
+    "recall": 0.6695
+  },
+  "per_language": {
+    "ar": {
+      "n_human": 200,
+      "n_ai": 200,
+      "auc": 0.9819,
+      "fpr": 0.005,
+      "fpr_upper_95": 0.0221,
+      "recall": 0.625,
+      "lang_threshold": 0.976,
+      "at_lang_threshold": {
+        "n_human": 200,
+        "n_ai": 200,
+        "auc": 0.9819,
+        "fpr": 0.005,
+        "fpr_upper_95": 0.0221,
+        "recall": 0.68
+      },
+      "contract_pass_global": false
+    },
+    "bg": {
+      "n_human": 97,
+      "n_ai": 97,
+      "auc": 0.964,
+      "fpr": 0.0206,
+      "fpr_upper_95": 0.0604,
+      "recall": 0.567,
+      "lang_threshold": 0.934,
+      "at_lang_threshold": {
+        "n_human": 97,
+        "n_ai": 97,
+        "auc": 0.964,
+        "fpr": 0.0412,
+        "fpr_upper_95": 0.0887,
+        "recall": 0.7423
+      },
+      "contract_pass_global": false
+    },
+    "de": {
+      "n_human": 200,
+      "n_ai": 200,
+      "auc": 0.9927,
+      "fpr": 0.005,
+      "fpr_upper_95": 0.0221,
+      "recall": 0.85,
+      "lang_threshold": 0.997,
+      "at_lang_threshold": {
+        "n_human": 200,
+        "n_ai": 200,
+        "auc": 0.9927,
+        "fpr": 0.0,
+        "fpr_upper_95": 0.0133,
+        "recall": 0.0
+      },
+      "contract_pass_global": false
+    },
+    "en": {
+      "n_human": 200,
+      "n_ai": 200,
+      "auc": 0.7413,
+      "fpr": 0.0,
+      "fpr_upper_95": 0.0133,
+      "recall": 0.13,
+      "lang_threshold": 0.962,
+      "at_lang_threshold": {
+        "n_human": 200,
+        "n_ai": 200,
+        "auc": 0.7413,
+        "fpr": 0.005,
+        "fpr_upper_95": 0.0221,
+        "recall": 0.205
+      },
+      "contract_pass_global": false
+    },
+    "es": {
+      "n_human": 200,
+      "n_ai": 200,
+      "auc": 0.9962,
+      "fpr": 0.0,
+      "fpr_upper_95": 0.0133,
+      "recall": 0.86,
+      "lang_threshold": 0.98,
+      "at_lang_threshold": {
+        "n_human": 200,
+        "n_ai": 200,
+        "auc": 0.9962,
+        "fpr": 0.0,
+        "fpr_upper_95": 0.0133,
+        "recall": 0.875
+      },
+      "contract_pass_global": false
+    },
+    "fr": {
+      "n_human": 200,
+      "n_ai": 200,
+      "auc": 0.9903,
+      "fpr": 0.015,
+      "fpr_upper_95": 0.0369,
+      "recall": 0.825,
+      "lang_threshold": 0.992,
+      "at_lang_threshold": {
+        "n_human": 200,
+        "n_ai": 200,
+        "auc": 0.9903,
+        "fpr": 0.01,
+        "fpr_upper_95": 0.0298,
+        "recall": 0.7
+      },
+      "contract_pass_global": false
+    },
+    "id": {
+      "n_human": 97,
+      "n_ai": 97,
+      "auc": 0.9983,
+      "fpr": 0.0,
+      "fpr_upper_95": 0.0271,
+      "recall": 0.9175,
+      "lang_threshold": 0.991,
+      "at_lang_threshold": {
+        "n_human": 97,
+        "n_ai": 97,
+        "auc": 0.9983,
+        "fpr": 0.0,
+        "fpr_upper_95": 0.0271,
+        "recall": 0.7629
+      },
+      "contract_pass_global": false
+    },
+    "it": {
+      "n_human": 97,
+      "n_ai": 97,
+      "auc": 0.9802,
+      "fpr": 0.0103,
+      "fpr_upper_95": 0.0449,
+      "recall": 0.701,
+      "lang_threshold": 0.955,
+      "at_lang_threshold": {
+        "n_human": 97,
+        "n_ai": 97,
+        "auc": 0.9802,
+        "fpr": 0.0103,
+        "fpr_upper_95": 0.0449,
+        "recall": 0.7732
+      },
+      "contract_pass_global": false
+    },
+    "ja": {
+      "n_human": 97,
+      "n_ai": 97,
+      "auc": 0.992,
+      "fpr": 0.0103,
+      "fpr_upper_95": 0.0449,
+      "recall": 0.7526,
+      "lang_threshold": 0.995,
+      "at_lang_threshold": {
+        "n_human": 97,
+        "n_ai": 97,
+        "auc": 0.992,
+        "fpr": 0.0,
+        "fpr_upper_95": 0.0271,
+        "recall": 0.4845
+      },
+      "contract_pass_global": false
+    },
+    "ko": {
+      "n_human": 96,
+      "n_ai": 96,
+      "auc": 0.9883,
+      "fpr": 0.0,
+      "fpr_upper_95": 0.0274,
+      "recall": 0.8646,
+      "lang_threshold": 0.712,
+      "at_lang_threshold": {
+        "n_human": 96,
+        "n_ai": 96,
+        "auc": 0.9883,
+        "fpr": 0.0312,
+        "fpr_upper_95": 0.0756,
+        "recall": 0.9479
+      },
+      "contract_pass_global": false
+    },
+    "ms": {
+      "n_human": 97,
+      "n_ai": 97,
+      "auc": 0.9984,
+      "fpr": 0.0,
+      "fpr_upper_95": 0.0271,
+      "recall": 0.8763,
+      "lang_threshold": 0.63,
+      "at_lang_threshold": {
+        "n_human": 97,
+        "n_ai": 97,
+        "auc": 0.9984,
+        "fpr": 0.0,
+        "fpr_upper_95": 0.0271,
+        "recall": 0.9485
+      },
+      "contract_pass_global": false
+    },
+    "pt": {
+      "n_human": 200,
+      "n_ai": 200,
+      "auc": 0.9905,
+      "fpr": 0.01,
+      "fpr_upper_95": 0.0298,
+      "recall": 0.84,
+      "lang_threshold": 0.981,
+      "at_lang_threshold": {
+        "n_human": 200,
+        "n_ai": 200,
+        "auc": 0.9905,
+        "fpr": 0.01,
+        "fpr_upper_95": 0.0298,
+        "recall": 0.84
+      },
+      "contract_pass_global": false
+    },
+    "ru": {
+      "n_human": 200,
+      "n_ai": 200,
+      "auc": 0.9767,
+      "fpr": 0.0,
+      "fpr_upper_95": 0.0133,
+      "recall": 0.555,
+      "lang_threshold": 0.977,
+      "at_lang_threshold": {
+        "n_human": 200,
+        "n_ai": 200,
+        "auc": 0.9767,
+        "fpr": 0.0,
+        "fpr_upper_95": 0.0133,
+        "recall": 0.575
+      },
+      "contract_pass_global": false
+    },
+    "th": {
+      "n_human": 97,
+      "n_ai": 97,
+      "auc": 0.9646,
+      "fpr": 0.0103,
+      "fpr_upper_95": 0.0449,
+      "recall": 0.1443,
+      "lang_threshold": 0.605,
+      "at_lang_threshold": {
+        "n_human": 97,
+        "n_ai": 97,
+        "auc": 0.9646,
+        "fpr": 0.0206,
+        "fpr_upper_95": 0.0604,
+        "recall": 0.7113
+      },
+      "contract_pass_global": false
+    },
+    "ur": {
+      "n_human": 97,
+      "n_ai": 97,
+      "auc": 0.9861,
+      "fpr": 0.0,
+      "fpr_upper_95": 0.0271,
+      "recall": 0.7423,
+      "lang_threshold": 0.978,
+      "at_lang_threshold": {
+        "n_human": 97,
+        "n_ai": 97,
+        "auc": 0.9861,
+        "fpr": 0.0,
+        "fpr_upper_95": 0.0271,
+        "recall": 0.7526
+      },
+      "contract_pass_global": false
+    },
+    "zh": {
+      "n_human": 200,
+      "n_ai": 200,
+      "auc": 0.9651,
+      "fpr": 0.005,
+      "fpr_upper_95": 0.0221,
+      "recall": 0.57,
+      "lang_threshold": 0.993,
+      "at_lang_threshold": {
+        "n_human": 200,
+        "n_ai": 200,
+        "auc": 0.9651,
+        "fpr": 0.005,
+        "fpr_upper_95": 0.0221,
+        "recall": 0.305
+      },
+      "contract_pass_global": false
+    }
+  }
+}

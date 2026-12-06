@@ -1059,6 +1059,7 @@
   "modelNameDistilgpt2Ppl": "DistilGPT2-Perplexitätsmodell (INT8)",
   "modelNameAdversarial": "Umschreibungs-Detektor (INT8)",
   "modelNameEnDetector": "Englischer Detektor (kommerziell nutzbare Daten · INT8)",
+  "modelNameMultilingualDetector": "Mehrsprachiger Detektor (Arabisch, Deutsch, Spanisch, Französisch, Portugiesisch, Russisch · INT8)",
   "modelErrorNoSource": "Für diese Variante gibt es noch keine Download-Quelle.",
   "modelErrorStorageShort": "Zu wenig Browser-Speicher — es fehlen etwa {mb} MB. Entfernen Sie nicht mehr benötigte Modelle oder geben Sie Speicherplatz frei.",
   "modelErrorChecksum": "Prüfsumme stimmt nicht überein — die Datei ist möglicherweise beschädigt.",

@@ -1059,6 +1059,7 @@
   "modelNameDistilgpt2Ppl": "Modelo de perplejidad DistilGPT2 (INT8)",
   "modelNameAdversarial": "Detector de reescritura (INT8)",
   "modelNameEnDetector": "Detector de inglés (datos de uso comercial · INT8)",
+  "modelNameMultilingualDetector": "Detector multilingüe (árabe, alemán, español, francés, portugués, ruso · INT8)",
   "modelErrorNoSource": "Esta variante todavía no tiene fuente de descarga.",
   "modelErrorStorageShort": "Almacenamiento del navegador insuficiente: faltan unos {mb} MB. Elimine modelos que ya no necesite o libere espacio en disco.",
   "modelErrorChecksum": "La suma de comprobación no coincide; el archivo podría estar dañado.",

@@ -1968,6 +1968,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get modelNameEnDetector => '英語検出器（商用可データ・INT8）';
 
   @override
+  String get modelNameMultilingualDetector =>
+      '多言語検出器（アラビア語・ドイツ語・スペイン語・フランス語・ポルトガル語・ロシア語・INT8）';
+
+  @override
   String get modelErrorNoSource => 'このバリアントにはまだダウンロード元がありません。';
 
   @override

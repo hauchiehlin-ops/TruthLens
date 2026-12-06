@@ -620,12 +620,23 @@ void _perplexityLanguageGate() {
     });
 
     test('未量測過的語言一律回傳 null，不拿別的語言門檻頂替', () {
+      // ur 量過但 AUC 0.464 未達標，刻意不列入校準表
+      expect(
+        PerplexityCalibration.bestModelFor('ur', const [
+          'distilgpt2-ppl-int8',
+          'qwen05b-ppl-int8',
+        ]),
+        isNull,
+      );
+    });
+
+    test('階段 C 量測過的語言由 Qwen 負責', () {
       expect(
         PerplexityCalibration.bestModelFor('th', const [
           'distilgpt2-ppl-int8',
           'qwen05b-ppl-int8',
         ]),
-        isNull,
+        'qwen05b-ppl-int8',
       );
     });
   });

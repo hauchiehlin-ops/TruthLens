@@ -1059,6 +1059,7 @@
   "modelNameDistilgpt2Ppl": "Model perpleksiti DistilGPT2 (INT8)",
   "modelNameAdversarial": "Pengesan tulisan semula (INT8)",
   "modelNameEnDetector": "Pengesan bahasa Inggeris (data komersial · INT8)",
+  "modelNameMultilingualDetector": "Pengesan pelbagai bahasa (Arab, Jerman, Sepanyol, Perancis, Portugis, Rusia · INT8)",
   "modelErrorNoSource": "Varian ini belum mempunyai sumber muat turun.",
   "modelErrorStorageShort": "Storan pelayar tidak mencukupi — kurang kira-kira {mb} MB. Buang model yang tidak diperlukan atau kosongkan ruang cakera.",
   "modelErrorChecksum": "Checksum tidak sepadan — fail mungkin rosak.",

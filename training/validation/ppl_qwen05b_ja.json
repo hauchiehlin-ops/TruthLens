@@ -1,0 +1,18 @@
+{
+  "ja": {
+    "usable": true,
+    "auc": 0.907,
+    "sample_count": 800,
+    "human_count": 400,
+    "ai_count": 400,
+    "human_median": 27.9,
+    "ai_median": 12.1,
+    "ai_cut_5pct": 12.24,
+    "tpr_5pct": 0.525,
+    "fpr_5pct": 0.05,
+    "ai_cut_10pct": 14.77,
+    "tpr_10pct": 0.715,
+    "fpr_10pct": 0.1,
+    "human_cut": 22.16
+  }
+}

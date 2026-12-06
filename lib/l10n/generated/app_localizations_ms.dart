@@ -2036,6 +2036,10 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pengesan bahasa Inggeris (data komersial · INT8)';
 
   @override
+  String get modelNameMultilingualDetector =>
+      'Pengesan pelbagai bahasa (Arab, Jerman, Sepanyol, Perancis, Portugis, Rusia · INT8)';
+
+  @override
   String get modelErrorNoSource =>
       'Varian ini belum mempunyai sumber muat turun.';
 

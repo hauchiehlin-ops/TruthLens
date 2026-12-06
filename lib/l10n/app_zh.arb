@@ -1073,6 +1073,7 @@
   "modelNameDistilgpt2Ppl": "DistilGPT2 困惑度模型（INT8）",
   "modelNameAdversarial": "改寫偵測模型（INT8）",
   "modelNameEnDetector": "英文偵測器（可商用資料・INT8）",
+  "modelNameMultilingualDetector": "多語偵測器（阿拉伯文、德文、西班牙文、法文、葡萄牙文、俄文・INT8）",
   "modelErrorNoSource": "此變體尚未提供下載來源。",
   "modelErrorStorageShort": "瀏覽器可用儲存空間不足，還差約 {mb} MB。請先移除不需要的模型，或清出磁碟空間後再試。",
   "modelErrorChecksum": "校驗和不符，檔案可能損毀。",

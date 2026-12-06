@@ -1952,6 +1952,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modelNameEnDetector => '英文偵測器（可商用資料・INT8）';
 
   @override
+  String get modelNameMultilingualDetector =>
+      '多語偵測器（阿拉伯文、德文、西班牙文、法文、葡萄牙文、俄文・INT8）';
+
+  @override
   String get modelErrorNoSource => '此變體尚未提供下載來源。';
 
   @override
@@ -5903,6 +5907,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get modelNameEnDetector => '英文检测器（可商用数据・INT8）';
 
   @override
+  String get modelNameMultilingualDetector =>
+      '多语检测器（阿拉伯文、德文、西班牙文、法文、葡萄牙文、俄文・INT8）';
+
+  @override
   String get modelErrorNoSource => '此变体尚未提供下载来源。';
 
   @override
@@ -9852,6 +9860,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get modelNameEnDetector => '英文偵測器（可商用資料・INT8）';
+
+  @override
+  String get modelNameMultilingualDetector =>
+      '多語偵測器（阿拉伯文、德文、西班牙文、法文、葡萄牙文、俄文・INT8）';
 
   @override
   String get modelErrorNoSource => '此變體尚未提供下載來源。';

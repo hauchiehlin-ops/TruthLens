@@ -133,6 +133,150 @@ const Map<String, Map<String, PerplexityThresholds>> _table = {
           '偽陽性預算 5% 下切點 12.03 命中 44.8%、實際誤傷 5.0%。'
           '人類側仍停用。重測：training/calibrate_multilingual_ppl.py',
     ),
+
+    // 2026-12-05／06 階段 C：其餘 12 語。de（AUC 0.639）與 ur（0.464）未達 0.65，不列入。
+    // ar／es／fr／pt／ru 用 DetectRL-X（MIT，多家商用 LLM 生成）；bg／id／it／ja／ko／ms／th
+    // 的 AI 側為本機 Qwen2.5-1.5B-Instruct 生成，與量測用的 Qwen2.5-0.5B 同家族，
+    // AUC 可能偏樂觀（見 docs/training_data_licensing.md 第九節）。
+    'ar': PerplexityThresholds(
+      aiCut: 11.85,
+      humanCut: null,
+      auc: 0.713,
+      sampleCount: 800,
+      provenance:
+          '2026-12-05 DetectRL-X 測試／開發集（MIT）真人與 AI 各 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 25.6、AI 17.2、'
+          'AUC 0.713；偽陽性預算 5% 下切點 11.85 命中 14.5%、實際誤傷 5.0%。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'es': PerplexityThresholds(
+      aiCut: 9.90,
+      humanCut: null,
+      auc: 0.692,
+      sampleCount: 800,
+      provenance:
+          '2026-12-05 DetectRL-X 測試／開發集（MIT）真人與 AI 各 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 18.5、AI 14.2、'
+          'AUC 0.692；偽陽性預算 5% 下切點 9.90 命中 13.0%、實際誤傷 5.0%。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'fr': PerplexityThresholds(
+      aiCut: 10.10,
+      humanCut: null,
+      auc: 0.668,
+      sampleCount: 800,
+      provenance:
+          '2026-12-05 DetectRL-X 測試／開發集（MIT）真人與 AI 各 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 18.8、AI 15.0、'
+          'AUC 0.668；偽陽性預算 5% 下切點 10.10 命中 10.8%、實際誤傷 5.0%。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'pt': PerplexityThresholds(
+      aiCut: 9.44,
+      humanCut: null,
+      auc: 0.702,
+      sampleCount: 800,
+      provenance:
+          '2026-12-05 DetectRL-X 測試／開發集（MIT）真人與 AI 各 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 18.6、AI 13.3、'
+          'AUC 0.702；偽陽性預算 5% 下切點 9.44 命中 12.2%、實際誤傷 5.0%。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'ru': PerplexityThresholds(
+      aiCut: 7.79,
+      humanCut: null,
+      auc: 0.718,
+      sampleCount: 800,
+      provenance:
+          '2026-12-05 DetectRL-X 測試／開發集（MIT）真人與 AI 各 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 15.7、AI 11.0、'
+          'AUC 0.718；偽陽性預算 5% 下切點 7.79 命中 15.2%、實際誤傷 5.0%。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'bg': PerplexityThresholds(
+      aiCut: 15.42,
+      humanCut: null,
+      auc: 0.655,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 30.0、AI 25.1、'
+          'AUC 0.655；偽陽性預算 5% 下切點 15.42 命中 7.2%、實際誤傷 5.0%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'id': PerplexityThresholds(
+      aiCut: 9.23,
+      humanCut: null,
+      auc: 0.906,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 20.5、AI 10.2、'
+          'AUC 0.906；偽陽性預算 5% 下切點 9.23 命中 32.2%、實際誤傷 5.0%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'it': PerplexityThresholds(
+      aiCut: 13.70,
+      humanCut: null,
+      auc: 0.921,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 28.0、AI 13.3、'
+          'AUC 0.921；偽陽性預算 5% 下切點 13.70 命中 55.5%、實際誤傷 5.0%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'ja': PerplexityThresholds(
+      aiCut: 12.24,
+      humanCut: null,
+      auc: 0.907,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 27.9、AI 12.1、'
+          'AUC 0.907；偽陽性預算 5% 下切點 12.24 命中 52.5%、實際誤傷 5.0%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'ko': PerplexityThresholds(
+      aiCut: 9.81,
+      humanCut: null,
+      auc: 0.847,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 20.4、AI 12.0、'
+          'AUC 0.847；偽陽性預算 5% 下切點 9.81 命中 18.0%、實際誤傷 4.8%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'ms': PerplexityThresholds(
+      aiCut: 9.98,
+      humanCut: null,
+      auc: 0.705,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 15.5、AI 12.7、'
+          'AUC 0.705；偽陽性預算 5% 下切點 9.98 命中 21.0%、實際誤傷 4.8%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'th': PerplexityThresholds(
+      aiCut: 6.14,
+      humanCut: null,
+      auc: 0.867,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 12.1、AI 6.8、'
+          'AUC 0.867；偽陽性預算 5% 下切點 6.14 命中 34.8%、實際誤傷 4.8%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
   },
 };
 

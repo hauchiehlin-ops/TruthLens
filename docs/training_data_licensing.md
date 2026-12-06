@@ -398,11 +398,13 @@ cd training
 | Transformer `zh_detector_commercial3`（`zh_commercial3`） | 0.949 | 誤報 0.48%（上界 0.65%）、召回 88.1% ✅ | 誤報 0.49%（上界 0.67%）、召回 **46.2%** ❌ | 誤報 **5.1%**（上界 5.8%）、召回 84.9% ❌ | ❌ 未通過 |
 | Transformer `zh_detector_commercial4`（`zh_commercial4`：＋維基首段 10,200、最短 80 字） | 0.682 | 誤報 0.57%（上界 0.75%）、召回 83.7% ✅ | 誤報 **6.54%**（上界 **7.11%**）、召回 71.5% ❌ | 誤報 **6.30%**（上界 **7.12%**）、召回 85.3% ❌ | ❌ 未通過 |
 | 中文改寫偵測 `zh_adversarial_commercial`（`zh_commercial3`＋3 種改寫） | 0.972 | `adv_test`：誤報 0.35%（上界 0.54%）、召回 **96.25%** ✅ | 誤報 1.09%（上界 **1.35%**）、召回 51.3% ❌ | 誤報 **6.18%**（上界 **7.00%**）、召回 84.1% ❌ | ❌ 未通過 |
-| 字元 SVM v3 `zh_char_svm_commercial3` | — | 訓練中 | — | — | 待評估 |
+| 字元 SVM v3 `zh_char_svm_commercial3`（`zh_commercial3`） | `0.186059`（dev 0.5%） | 誤報 **0.77%**（46/6,000）、召回 **94.2%** ✅ | 誤報 **1.33%**（73/5,501）、召回 **78.3%** ❌ | 誤報 **5.39%**（142/2,636）、召回 **76.6%** ❌ | ❌ 未通過 |
 
 **判讀**：
 - `zh_detector_commercial4` 雖在 `threshold=0.95` 時把 HC3 誤報壓到 0.46%（上界 0.73%、召回 58.5%），但因 `zh_commercial4/dev.json` 的 0.5% 誤報門檻大幅下移至 0.682，依合約在 dev 選門檻後於 NLPCC 與 HC3 均超標（~6.3–6.5%）；且 `commercial4` 係針對 HC3 誤報樣本補維基首段，仍須注意外部驗證過擬合風險。
 - `zh_adversarial_commercial` 在同分布 `adv_test`（含 `llm_humanized` 96.25% 召回、`rule_laundered` 誤報 0.31%）表現優異，但因底層人類語料為 `zh_commercial3`，外部 NLPCC（上界 1.35%）與 HC3（上界 7.00%）未過 1% 合約。
+
+**決策（2026-12-06）**：中文採**選項 A**——三個商業版重訓模型均未通過外部 ≤ 1% 誤報合約，全數不發布；App 中文維持現役可商用 `aigc-detector-zhv3`（Apache-2.0）＋統計／規則引擎，待日後取得 C-ReD 授權或補齊純淨中文問答語料後再重訓。
 
 ## 九、多語言（階段 C，2026-12-05 起）
 
@@ -415,9 +417,17 @@ cd training
     - `pt`：AUC 0.702 ✅，`aiCut`（5% FPR）= **9.44**（命中 12.2%），`humanCut` = 27.69
     - `ru`：AUC 0.718 ✅，`aiCut`（5% FPR）= **7.79**（命中 15.2%），`humanCut` = 21.73
     - `de`：AUC 0.639 ❌（未達 0.65，不採用）
-  - 其餘 8 語言（`ja`、`ko`、`th`、`id`、`ms`、`it`、`bg`、`ur`）：已由 Wikipedia（CC-BY-SA）與 FineWeb-2（ODC-By，2022-11 前）擷取各 700 篇真人文本（`training/data/multilingual/human_8langs.jsonl`），目前正以 `Qwen/Qwen2.5-1.5B-Instruct`（Apache-2.0，MPS）生成對應 AI 文本，完成後即補跑困惑度校準並整理可貼入 `lib/core/detection/perplexity_calibration.dart` 的 Dart 片段。
+  - 其餘 8 語言（`ja`、`ko`、`th`、`id`、`ms`、`it`、`bg`、`ur`；Wikipedia CC-BY-SA＋FineWeb-2 ODC-By 2022-11 前真人 400 筆 vs 本機 `Qwen2.5-1.5B-Instruct` Apache-2.0 生成 400 筆，註：同家族生成）：
+    - `bg`：AUC 0.655 ✅，`aiCut` = **15.42**（命中 7.2%），`humanCut` = 38.70
+    - `id`：AUC 0.906 ✅，`aiCut` = **9.23**（命中 32.2%），`humanCut` = 16.33
+    - `it`：AUC 0.921 ✅，`aiCut` = **13.70**（命中 55.5%），`humanCut` = 20.40
+    - `ja`：AUC 0.907 ✅，`aiCut` = **12.24**（命中 52.5%），`humanCut` = 22.16
+    - `ko`：AUC 0.847 ✅，`aiCut` = **9.81**（命中 18.0%），`humanCut` = 18.71
+    - `ms`：AUC 0.705 ✅，`aiCut` = **9.98**（命中 21.0%），`humanCut` = 22.95
+    - `th`：AUC 0.867 ✅，`aiCut` = **6.14**（命中 34.8%），`humanCut` = 10.04
+    - `ur`：AUC 0.464 ❌（未達 0.65，不採用；真人中位數 13.9、AI 14.8）
 
-可貼入 `lib/core/detection/perplexity_calibration.dart` 的 `_table['qwen05b-ppl-int8']` 片段（已通過 6 語言中的 5 語言；`de` AUC 0.639 < 0.65 不納入）：
+可貼入 `lib/core/detection/perplexity_calibration.dart` 的 `_table['qwen05b-ppl-int8']` 片段（14 語中 12 語通過；`de` 0.639、`ur` 0.464 不納入）：
 
 ```dart
     'ar': PerplexityThresholds(
@@ -475,7 +485,171 @@ cd training
           'AUC 0.718；偽陽性預算 5% 下切點 7.79 命中 15.2%、實際誤傷 5.0%。'
           '重測：training/calibrate_multilingual_ppl.py',
     ),
+    'bg': PerplexityThresholds(
+      aiCut: 15.42,
+      humanCut: null,
+      auc: 0.655,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 30.0、AI 25.1、'
+          'AUC 0.655；偽陽性預算 5% 下切點 15.42 命中 7.2%、實際誤傷 5.0%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'id': PerplexityThresholds(
+      aiCut: 9.23,
+      humanCut: null,
+      auc: 0.906,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 20.5、AI 10.2、'
+          'AUC 0.906；偽陽性預算 5% 下切點 9.23 命中 32.2%、實際誤傷 5.0%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'it': PerplexityThresholds(
+      aiCut: 13.70,
+      humanCut: null,
+      auc: 0.921,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 28.0、AI 13.3、'
+          'AUC 0.921；偽陽性預算 5% 下切點 13.70 命中 55.5%、實際誤傷 5.0%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'ja': PerplexityThresholds(
+      aiCut: 12.24,
+      humanCut: null,
+      auc: 0.907,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 27.9、AI 12.1、'
+          'AUC 0.907；偽陽性預算 5% 下切點 12.24 命中 52.5%、實際誤傷 5.0%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'ko': PerplexityThresholds(
+      aiCut: 9.81,
+      humanCut: null,
+      auc: 0.847,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 20.4、AI 12.0、'
+          'AUC 0.847；偽陽性預算 5% 下切點 9.81 命中 18.0%、實際誤傷 4.8%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'ms': PerplexityThresholds(
+      aiCut: 9.98,
+      humanCut: null,
+      auc: 0.705,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 15.5、AI 12.7、'
+          'AUC 0.705；偽陽性預算 5% 下切點 9.98 命中 21.0%、實際誤傷 4.8%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
+    'th': PerplexityThresholds(
+      aiCut: 6.14,
+      humanCut: null,
+      auc: 0.867,
+      sampleCount: 800,
+      provenance:
+          '2026-12-06 Wikipedia（CC-BY-SA）＋FineWeb-2（ODC-By，2022-11 前）真人 400 筆、'
+          '本機 Qwen2.5-1.5B-Instruct（Apache-2.0）生成 400 筆，以 production 的 '
+          'Qwen2.5-0.5B INT8 ONNX、192 token 截斷量測。真人中位數 12.1、AI 6.8、'
+          'AUC 0.867；偽陽性預算 5% 下切點 6.14 命中 34.8%、實際誤傷 4.8%（註：同家族生成）。'
+          '重測：training/calibrate_multilingual_ppl.py',
+    ),
 ```
+
+### C.4 步驟 2：Binoculars 16 語言評估（`Qwen/Qwen2.5-0.5B` vs `0.5B-Instruct`，fp16 MPS，192 token）
+
+結果存於 [binoculars_multilingual.json](file:///Users/barretlin/TruthLens-main/training/validation/binoculars_multilingual.json)（每語言 800 篇、`zh` 739 篇，依 `group_id` 50/50 切分 dev/test，dev 1% FPR 選門檻）：
+
+| 語言 | Bino AUC | 裸 PPL AUC | ΔAUC | Bino@1% 召回 | Bino 門檻 |
+|---|---|---|---|---|---|
+| `ar` | **0.813** | 0.717 | **+0.096** | 18.0% | 0.7961 |
+| `bg` | **0.812** | 0.624 | **+0.189** | 14.5% | 0.8435 |
+| `de` | **0.667** | 0.643 | +0.024 | 8.5% | 0.8612 |
+| `en` | **0.806** | 0.802 | +0.004 | **37.3%**（PPL 15.8%） | 0.8667 |
+| `es` | 0.661 | 0.701 | -0.040 | 6.5% | 0.8212 |
+| `fr` | 0.657 | 0.676 | -0.019 | 10.5% | 0.8312 |
+| `id` | **0.948** | 0.891 | **+0.056** | 13.5% | 0.7751 |
+| `it` | **0.964** | 0.902 | **+0.062** | **61.0%** | 0.8444 |
+| `ja` | **0.987** | 0.936 | **+0.051** | **83.5%** | 0.8141 |
+| `ko` | **0.967** | 0.877 | **+0.089** | **71.0%** | 0.7896 |
+| `ms` | **0.807** | 0.710 | **+0.098** | 18.5% | 0.7888 |
+| `pt` | 0.655 | 0.704 | -0.050 | 3.0% | 0.8157 |
+| `ru` | **0.778** | 0.721 | **+0.056** | 9.5% | 0.8040 |
+| `th` | **0.918** | 0.862 | **+0.056** | 13.5% | 0.7468 |
+| `ur` | 0.271 | 0.242 | +0.029 | 0.0% | 0.5374 |
+| `zh` | 0.527 | **0.710** | **-0.182** | 3.6% | 0.8757 |
+
+- **結論與建議（是否接上 `BinocularsScorer`）**：
+  - **建議僅作為 `optional` 增強且逐語言啟用，不可全面取代裸 PPL**。
+  - 在 9 個語言（`ar`、`bg`、`id`、`it`、`ja`、`ko`、`ms`、`ru`、`th`）AUC 顯著高於裸 PPL（ΔAUC +0.051 至 +0.189），且在 `en` 的 1% FPR 召回從 15.8% 升至 37.3%。
+  - 但在 **`zh` 嚴重退化**（AUC 0.710 → 0.527），在 `es`、`fr`、`pt` 亦略低於裸 PPL，在 `ur` 同樣失效。
+  - 代價為額外約 500 MB INT8 Instruct 模型下載與 2 倍推論時間；若主工作階段決定接上，應標為 `install: optional`，且路由層僅對上述顯著勝出的語言啟用（`zh`／`es`／`fr`／`pt`／`ur` 停用）。
+
+### C.5 步驟 3：多語 AI 文字偵測模型（`distilbert-base-multilingual-cased`，INT8 ONNX 129 MiB）
+
+- **v1**（1 epoch，[multilingual_detector_full_eval.json](file:///Users/barretlin/TruthLens-main/training/validation/multilingual_detector_full_eval.json)，dev 門檻 `0.981`）：僅 `ar`（上界 0.24%、召回 62.5%）、`fr`（0.83%、84.4%）、`pt`（0.73%、84.8%）、`ru`（0.52%、57.9%）通過；`es`（1.07%）與 `de`（1.31%）微幅超標。
+- **v2（最終交接版：補入純淨中文問答＋2 epochs）**：
+  - 產物：`training/artifacts/multilingual_detector_v2_onnx/multilingual_detector_int8.onnx`（**135,746,769 B**，`sha256`: `52ca958ec77e1af25a59647c9b1f18e09857725cefbf92883b5f2a8056bfe0f2`）＋ `tokenizer.json`（**2,919,627 B**，`sha256`: `3c4ee679d4ab7ec61f5b6804d52fc523ed6cf252365c8636b178e1e71522be0a`，與英文商業版共用同一份 tokenizer）。
+  - 訓練資料：16 語言逐語言、逐來源 1:1 平衡（train 25,282／dev 4,250，[prepare_multilingual_detector.py](file:///Users/barretlin/TruthLens-main/training/prepare_multilingual_detector.py)）；中文補入 `fineweb2_zh`（2022-11 前、ODC-By）3,000 篇純淨問答（與 NLPCC／HC3 20 字片段去重，[zh_commercial_qa_extra.json](file:///Users/barretlin/TruthLens-main/training/data/zh_commercial_qa_extra.json)）並將中文訓練量升至 4,000 篇。
+  - 門檻：由 `dev.json` 0.5% FPR 選定為 **`0.998`**。
+  - **v2 完整測試集評測**（[multilingual_detector_v2_full_eval.json](file:///Users/barretlin/TruthLens-main/training/validation/multilingual_detector_v2_full_eval.json)）：
+
+| 語言／集 | $N_h$ | $N_a$ | AUC | FPR | Wilson 95% 上界 | 召回 | 判定 |
+|---|---|---|---|---|---|---|---|
+| `drx_ar` | 6,000 | 6,000 | 0.995 | 0.08% | **0.17%** | **66.9%** | ✅ 通過 |
+| `drx_de` | 6,000 | 6,000 | 0.996 | 0.45% | **0.62%** | **82.6%** | ✅ 通過 |
+| `drx_es` | 6,000 | 6,000 | 0.997 | 0.32% | **0.46%** | **87.3%** | ✅ 通過 |
+| `drx_fr` | 6,000 | 6,000 | 0.997 | 0.30% | **0.44%** | **82.6%** | ✅ 通過 |
+| `drx_pt` | 6,000 | 6,000 | 0.997 | 0.25% | **0.38%** | **85.9%** | ✅ 通過 |
+| `drx_ru` | 6,000 | 6,000 | 0.986 | 0.42% | **0.58%** | **67.4%** | ✅ 通過 |
+| `zh_drx_test`／`nlpcc`／`hc3` | 6k／5.5k／2.6k | 6k／5.5k／2.45k | 0.982／0.833／0.890 | 1.85%／8.78%／4.21% | 2.16%／9.43%／4.90% | 79.6%／57.8%／50.2% | ❌ 外部未過 |
+| `en_comm_test` | 3,000 | 3,000 | 0.770 | 0.00% | 0.09% | 5.5% | ❌ 召回不足 |
+
+- 其餘 8 語（`bg`/`id`/`it`/`ja`/`ko`/`ms`/`th`/`ur`，[multilingual_detector_v2_test.json](file:///Users/barretlin/TruthLens-main/training/validation/multilingual_detector_v2_test.json)）：`id`（0%／90.7%）、`ms`（0%／89.7%）、`ur`（0%／80.4%）表現強，但因該測試集 $N_h = 96\text{–}97 < 270$，數學上無法達成 Wilson 上界 $\le 1\%$，且 AI 側為單一模型生成，暫不列入發布語言。
+- **交接給主工作階段之發布規格**：
+  - **授權**：`Apache-2.0（基底 distilbert-base-multilingual-cased）＋ MIT（DetectRL-X、DACTYL）／Apache-2.0（MAGE、Qwen2.5-1.5B-Instruct、oasst、WebQA、CSL）／CC-BY-SA（Wikipedia）／ODC-By（FineWeb-2、WildChat）`
+  - **建議 `languages`**：**`["ar", "de", "es", "fr", "pt", "ru"]`**（6 語皆通過 $N_h=6,000$ 合約；若只列原指定 4 語則為 `["ar", "fr", "pt", "ru"]`，`en` 與 `zh` 由各自專用模型負責）。
+  - **門檻**：`0.998`；序列長度 `192` token；WordPiece tokenizer（與英文商業版相同）；AI 在 label 1。尚未上傳，待主工作階段／使用者確認後發布。
+
+### 執行紀錄（2026-12-06）：多語偵測模型發布、困惑度常數接上、Binoculars 暫不接
+
+- **多語偵測模型 v2 已發布**：
+  - 位置：`TruthLens-models` release [`v2`](https://github.com/hauchiehlin-ops/TruthLens-models/releases/tag/v2) 的 `multilingual_detector_int8.onnx`。下載回來核對 sha256 為 `52ca958e…f0f2`，一致。
+  - tokenizer 沿用 v1 的 `en_detector_commercial_tokenizer.json`：同一份 WordPiece，sha256 `3c4ee679…`。
+  - App 與遠端兩份 catalog 已同步（`catalog_version` 2026-12-06），遠端 commit `c8469de`。
+  - 變體 `omnitrace-multilingual-detector-v2-int8`：門檻 0.998，`languages: ["ar","de","es","fr","pt","ru"]`。
+  - 設為 **`install: optional`**：只有這 6 種語言的文件用得到，由 App 在遇到該語言文件時詢問下載，不讓每位使用者都先下載 136 MB。
+  - 14 種語系新增模型名稱 `modelNameMultilingualDetector`。
+  - 路由不必改：`variant_router` 會依文件語言挑選「已驗證」該語言的變體。
+- **困惑度常數**：第九節的 12 語常數已貼入 `perplexity_calibration.dart` 的 `_table['qwen05b-ppl-int8']`。
+  - 統計引擎的語言閘門是查表決定的，因此安裝 Qwen 後就會生效。
+  - 測試 `engine_evidence_test` 原本用 `th` 當「未量測語言」的例子，已改用 `ur`（量過但 AUC 0.464，刻意不列入），並新增 `th` 由 Qwen 負責的正向測試。
+  - ⚠️ bg／id／it／ja／ko／ms／th 的 AI 側是 Qwen2.5-1.5B 生成，與量測用的 Qwen2.5-0.5B 同家族，AUC 可能偏樂觀。表內註解已寫明。之後若取得非 Qwen 的 AI 文本，應重測。
+- **Binoculars：本次不接上**。原因如下：
+  1. `BinocularsScorer` 只有評分數學。App 還沒有第二個（Instruct）模型的推論路徑，Instruct 的 INT8 ONNX 也尚未匯出、上傳。
+  2. C.4 的門檻是在 fp16 PyTorch 上量的。本專案規定門檻必須用 App 實際執行的 INT8 產物量測。
+  3. Binoculars 表現最好的語言（ja 0.987、ko 0.967、it 0.964），AI 側正是 Qwen 生成，與觀察者模型同家族，分數很可能被高估。在非 Qwen 生成的語言上，1% 誤報下的召回多在 3%–18%。
+
+  若要重啟，步驟為：
+  - 匯出 Qwen2.5-0.5B-Instruct 的 INT8 ONNX。
+  - 用 production 產物，在非 Qwen 生成的資料上重量（DetectRL-X 的 5 語＋英文 DACTYL）。
+  - 確認勝過裸困惑度後，再以 `install: optional`、逐語言啟用的方式接上（排除 zh／es／fr／pt／ur）。
+- **驗證**：`flutter test` 768 項全數通過，`flutter analyze` 無 error。
 
 ### 中文 Transformer 結果與重新校準（2026-12-05）
 

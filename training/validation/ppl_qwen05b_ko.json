@@ -1,0 +1,18 @@
+{
+  "ko": {
+    "usable": true,
+    "auc": 0.8472,
+    "sample_count": 800,
+    "human_count": 400,
+    "ai_count": 400,
+    "human_median": 20.45,
+    "ai_median": 12.01,
+    "ai_cut_5pct": 9.81,
+    "tpr_5pct": 0.18,
+    "fpr_5pct": 0.0475,
+    "ai_cut_10pct": 11.42,
+    "tpr_10pct": 0.4075,
+    "fpr_10pct": 0.1,
+    "human_cut": 18.71
+  }
+}

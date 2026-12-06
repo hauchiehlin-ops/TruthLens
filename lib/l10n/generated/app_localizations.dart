@@ -3233,6 +3233,12 @@ abstract class AppLocalizations {
   /// **'English detector (commercial data · INT8)'**
   String get modelNameEnDetector;
 
+  /// No description provided for @modelNameMultilingualDetector.
+  ///
+  /// In en, this message translates to:
+  /// **'Multilingual detector (Arabic, German, Spanish, French, Portuguese, Russian · INT8)'**
+  String get modelNameMultilingualDetector;
+
   /// No description provided for @modelErrorNoSource.
   ///
   /// In en, this message translates to:

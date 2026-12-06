@@ -1,5 +1,5 @@
 {
-  "catalog_version": "2026-12-05",
+  "catalog_version": "2026-12-06",
   "_comment": "隨 App 打包的預設 catalog；App 啟動時會嘗試抓遠端最新版（公開模型倉庫 TruthLens-models 的 model_catalog.json）覆蓋。variants 依品質由高至低排序。模型檔放在 TruthLens-models 的 Releases，只收可商業發行的模型。",
   "models": [
     {
@@ -108,6 +108,35 @@
               "note": "單篇探針：逐句平均 0.41、最高 0.94，未跨過門檻。樣本數不足以作為排序依據，只供呈現。"
             }
           ]
+        },
+        {
+          "id": "omnitrace-multilingual-detector-v2-int8",
+          "name": "多語偵測器（阿拉伯文、德文、西班牙文、法文、葡萄牙文、俄文・INT8）",
+          "backend": "transformer",
+          "tokenizer": "bert-wordpiece",
+          "ai_label_index": 1,
+          "languages": [
+            "ar",
+            "de",
+            "es",
+            "fr",
+            "pt",
+            "ru"
+          ],
+          "quant": "int8",
+          "size_bytes": 135746769,
+          "min_ram_mb": 2048,
+          "tier": "low",
+          "install": "optional",
+          "url": "https://github.com/hauchiehlin-ops/TruthLens-models/releases/download/v2/multilingual_detector_int8.onnx",
+          "tokenizer_url": "https://github.com/hauchiehlin-ops/TruthLens-models/releases/download/v1/en_detector_commercial_tokenizer.json",
+          "sha256": "52ca958ec77e1af25a59647c9b1f18e09857725cefbf92883b5f2a8056bfe0f2",
+          "ai_evidence_threshold": 0.998,
+          "version": "2.0",
+          "source": "training/ 16 語逐語言逐來源平衡資料微調 distilbert-base-multilingual-cased",
+          "page_url": "https://github.com/hauchiehlin-ops/TruthLens-models/releases/tag/v2",
+          "license": "基礎模型 Apache-2.0；訓練語料 DetectRL-X、DACTYL（MIT）＋MAGE、Qwen2.5-1.5B-Instruct 生成文、oasst、WebQA、CSL（Apache-2.0）＋Wikipedia（CC-BY-SA）＋FineWeb-2、WildChat（ODC-By），不含 HC3／PAN25／NLPCC",
+          "note": "門檻 0.998 由 dev 集 0.5% 誤報校準。DetectRL-X test（每語言真人 6,000 篇）誤報上界 0.17%–0.62%、召回 66.9%–87.3%。只宣稱通過合約的 6 種語言；英文與中文由各自專用模型負責。詳見 docs/training_data_licensing.md 第九節。"
         }
       ]
     },

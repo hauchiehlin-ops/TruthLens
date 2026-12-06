@@ -2038,6 +2038,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Detektor bahasa Inggris (data komersial · INT8)';
 
   @override
+  String get modelNameMultilingualDetector =>
+      'Detektor multibahasa (Arab, Jerman, Spanyol, Prancis, Portugis, Rusia · INT8)';
+
+  @override
   String get modelErrorNoSource => 'Varian ini belum memiliki sumber unduhan.';
 
   @override

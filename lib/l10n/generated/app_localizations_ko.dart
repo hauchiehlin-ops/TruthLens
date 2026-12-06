@@ -1973,6 +1973,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get modelNameEnDetector => '영어 탐지기 (상업용 데이터 · INT8)';
 
   @override
+  String get modelNameMultilingualDetector =>
+      '다국어 탐지기 (아랍어·독일어·스페인어·프랑스어·포르투갈어·러시아어 · INT8)';
+
+  @override
   String get modelErrorNoSource => '이 변형은 아직 다운로드 소스가 없습니다.';
 
   @override

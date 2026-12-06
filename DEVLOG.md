@@ -1,5 +1,16 @@
 # OmniTrace 開發日誌（DEVLOG）
 
+## 2026-12-06 — 多語偵測模型上線（ar/de/es/fr/pt/ru）、12 語困惑度門檻接上
+
+**做了什麼**（細節見 `docs/training_data_licensing.md` 第九節「執行紀錄（2026-12-06）」）
+- 多語偵測模型 v2 上傳到 `TruthLens-models` release `v2`，App 與遠端 catalog 同步新增變體 `omnitrace-multilingual-detector-v2-int8`
+  （門檻 0.998、6 種語言、`install: optional`），14 種語系補模型名稱。
+- 12 語 Qwen2.5-0.5B 困惑度門檻貼入 `perplexity_calibration.dart`（de、ur 未達 AUC 0.65，不列入）。
+- Binoculars 暫不接上：門檻是在 fp16 上量的，不是在 INT8 上；最強的幾個語言與觀察者模型同家族；App 也沒有第二個模型的推論路徑。
+
+**教訓**
+- 用來量測的模型與生成 AI 文本的模型同家族時，困惑度與 Binoculars 的 AUC 都會被高估。報告中標註「同家族生成」的數字，應視為上限。
+
 ## 2026-12-06 — zhv3 門檻 0.97 → 0.981，三個外部集都守住 1% 誤報
 
 **做了什麼**
@@ -40,14 +51,18 @@
 - **中文方案 B 評測**（細節與完整數字見 `docs/training_data_licensing.md` 第八節）：
   - `zh_detector_commercial4`（`zh_commercial4`：補維基首段 10,200 篇、最短長度 80 字）完成訓練、匯出 INT8 ONNX 與三項測試：dev 0.5% 誤報選定門檻 0.682，DetectRL-X test 誤報上界 0.75%、召回 83.7%；但外部 NLPCC 誤報上界 **7.11%**（召回 71.5%）、HC3 誤報上界 **7.12%**（召回 85.3%），**未通過 ≤ 1% 合約，不發布**。
   - `zh_adversarial_commercial`（DetectRL-X 三種 LLM 改寫＋`zh_commercial3`）完成匯出與評測：門檻 0.972，`adv_test` 誤報上界 0.54%、召回 96.25%；外部 NLPCC 誤報上界 **1.35%**（召回 51.3%）、HC3 誤報上界 **7.00%**（召回 84.1%），**未通過 ≤ 1% 合約，不發布**。
-  - `zh_char_svm_commercial3` 仍在背景訓練中。
+  - `zh_char_svm_commercial3`（`zh_commercial3`，2.28 MiB）重訓完成：DetectRL-X test 誤報 0.77%、召回 94.2% ✅；但外部 NLPCC 誤報 **1.33%**（73/5,501，召回 78.3%，較 v2 的 8.4% 大幅下降）、HC3 誤報 **5.39%**（142/2,636，召回 76.6%，較 v2 的 11.3% 減半），仍未通過 ≤ 1% 合約，不放回 `assets/models/`。
 - **階段 C（多語言能力）啟動**（見 `docs/training_data_licensing.md` 第九節）：
   - 更新 `training/calibrate_multilingual_ppl.py` 支援依 `lang` 欄位逐語言校準與 `--json-out`。
-  - 以 Qwen2.5-0.5B INT8 ONNX（192 token）完成 DetectRL-X 6 語言困惑度校準：`ar`（0.713）、`es`（0.692）、`fr`（0.668）、`pt`（0.702）、`ru`（0.718）達 AUC ≥ 0.65，`de`（0.639）不採用。
-  - 新增 `training/prepare_multilingual_human.py` 與 `training/generate_local_ai.py`，已從 Wikipedia／FineWeb-2（2022-11 前）取得其餘 8 語言（`ja`、`ko`、`th`、`id`、`ms`、`it`、`bg`、`ur`）各 700 篇真人文本，目前正於 MPS 以 `Qwen/Qwen2.5-1.5B-Instruct`（Apache-2.0）生成對應 AI 文本。
+  - 以 Qwen2.5-0.5B INT8 ONNX（192 token）完成全 14 新語言困惑度校準（12 語達 AUC ≥ 0.65：`ar` 0.713、`bg` 0.655、`es` 0.692、`fr` 0.668、`id` 0.906、`it` 0.921、`ja` 0.907、`ko` 0.847、`ms` 0.705、`pt` 0.702、`ru` 0.718、`th` 0.867；`de` 0.639 與 `ur` 0.464 未達標不採用），Dart 校準片段已寫入 `docs/training_data_licensing.md` 第九節。
+  - 完成 C.4 Binoculars 16 語言評分與對比（`Qwen2.5-0.5B` vs `0.5B-Instruct`，12,739 筆，結果存於 `training/validation/binoculars_multilingual.json`）：9 語（`ar`/`bg`/`id`/`it`/`ja`/`ko`/`ms`/`ru`/`th`）AUC 顯著優於裸 PPL（+0.051～+0.189）、`en` 1% FPR 召回 15.8%→37.3%，但 `zh` 退化至 0.527（裸 PPL 0.710）；建議僅以 `optional` 逐語言啟用，詳見 `docs/training_data_licensing.md` 第九節。
+
+  - 完成 C.5 多語偵測器訓練與評估：
+    - v1（1 epoch，門檻 `0.981`）通過 `ar`/`fr`/`pt`/`ru` 4 語合約；
+    - **v2（補入 `fineweb2_zh` 2022-11 前純淨中文問答 3,000 篇並訓 2 epochs，門檻 `0.998`，INT8 ONNX 135,746,769 B，sha256 `52ca958e…bfe0f2`）**於 DetectRL-X 完整測試集（每語 6,000 對）通過 **`ar`**（上界 0.17%、召回 66.9%）、**`de`**（0.62%、82.6%）、**`es`**（0.46%、87.3%）、**`fr`**（0.44%、82.6%）、**`pt`**（0.38%、85.9%）、**`ru`**（0.58%、67.4%）**共 6 語合約**；中文外部集（NLPCC 9.43%、HC3 4.90%）與英文（召回 5.5%）未過，兩者仍由專用模型負責。已備妥交接資訊待主工作階段發布。
 
 **未處理**
-- 等待 `zh_char_svm_commercial3` 與 8 語言 AI 生成完成，接續完成其餘 8 語言困惑度校準與 C.4 Binoculars 評估。
+- C.5 v2 多語偵測器（通過 `ar`/`de`/`es`/`fr`/`pt`/`ru` 6 語合約）待主工作階段／使用者上傳發布；中文三個商業版重訓模型皆未過外部 ≤ 1% 合約。
 
 ## 2026-12-05 — 偵測模型改用可商用資料：英文重訓完成、中文未達標
 
